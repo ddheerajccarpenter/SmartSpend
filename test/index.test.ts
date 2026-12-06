@@ -51,8 +51,14 @@ vi.mock("next/link", () => ({
 }));
 
 it("keeps Cloudflare Worker entrypoint configured for vinext without hardcoded secrets", () => {
-	expect(cloudflareConfig.worker?.name).toBe("smartspend");
-	expect(cloudflareConfig.worker?.entrypoint).toBe("vinext/server/fetch-handler");
+	const prodCfg = cloudflareConfig({ mode: "production", isPreview: false });
+	expect(prodCfg.worker?.name).toBe("smartspend");
+	expect(prodCfg.worker?.entrypoint).toBe("vinext/server/fetch-handler");
+	expect(prodCfg.worker?.env).not.toHaveProperty("SUPABASE_URL");
+
+	const devCfg = cloudflareConfig({ mode: "development", isPreview: false });
+	expect(devCfg.worker?.env).toHaveProperty("SUPABASE_URL");
+	expect(devCfg.worker?.env).toHaveProperty("SUPABASE_PUBLISHABLE_KEY");
 });
 
 it("defines exact light and dark theme tokens from Phase 1 specification", () => {

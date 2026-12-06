@@ -1,6 +1,6 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
 	worker: defineWorker({
 		name: "smartspend",
 		entrypoint: "vinext/server/fetch-handler",
@@ -13,8 +13,12 @@ export default defineConfig({
 		},
 		env: {
 			ASSETS: bindings.assets(),
-			SUPABASE_URL: bindings.secret(),
-			SUPABASE_PUBLISHABLE_KEY: bindings.secret(),
+			...(mode === "development"
+				? {
+						SUPABASE_URL: bindings.secret(),
+						SUPABASE_PUBLISHABLE_KEY: bindings.secret(),
+					}
+				: {}),
 		},
 	}),
-});
+}));
