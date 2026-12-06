@@ -36,17 +36,20 @@ export async function POST(request: Request) {
 		return auth.json({ error: parsed.error.issues[0]?.message ?? "Invalid Room settings." }, 400);
 	}
 
-	await ensureUserProfile(auth.supabase, auth.user);
-	const { data: profile } = await auth.supabase
-		.from("profiles")
-		.select("display_name")
-		.eq("id", auth.user.id)
-		.maybeSingle();
-
-	const ownerLabel =
-		(profile && typeof profile.display_name === "string" && profile.display_name.trim()) ||
-		auth.user.displayName ||
-		"Owner";
+	let ownerLabel = auth.user.displayName || "Owner";
+	try {
+		await ensureUserProfile(auth.supabase, auth.user);
+		const { data: profile } = await auth.supabase
+			.from("profiles")
+			.select("display_name")
+			.eq("id", auth.user.id)
+			.maybeSingle();
+		if (profile && typeof profile.display_name === "string" && profile.display_name.trim()) {
+			ownerLabel = profile.display_name.trim();
+		}
+	} catch {
+		// Profile lookup is non-fatal when creating a Room in KV.
+	}
 
 	try {
 		const room = await createRoom({

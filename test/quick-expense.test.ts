@@ -21,6 +21,10 @@ it.each([
 	["₹500 groceries and ₹90 snacks.", [50000, 9000], ["Food", "Food"]],
 	["Paid 7500 for room rent.", [750000], ["Housing"]],
 	["Bought tea for 20 and biscuits for 30.", [2000, 3000], ["Food", "Food"]],
+	["Spent 2 lakh on tuition", [20_000_000], ["Education"]],
+	["Aaj 1.5 lakh rent", [15_000_000], ["Housing"]],
+	["Paid lakh rupees for hostel", [10_000_000], ["Housing"]],
+	["50k dinner and 200 auto", [5_000_000, 20_000], ["Food", "Transport"]],
 ] as const)("saves clear note %s", async (text, amounts, categories) => {
 	const rows = await parse(text);
 	expect(rows.map((r) => r.amountMinor)).toEqual(amounts);

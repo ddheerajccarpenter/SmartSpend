@@ -7,6 +7,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import "./globals.css";
 import { ClipboardScope } from "@/components/ClipboardScope";
+import { ToastViewport } from "@/components/ui/Toast";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 				<ClipboardScope />
 				<ThemeProvider>
 					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>
+					<ToastViewport />
 				</ThemeProvider>
 			</body>
 		</html>

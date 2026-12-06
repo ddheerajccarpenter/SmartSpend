@@ -16,6 +16,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, DateInput, TextField } from "@/components/ui/Inputs";
 import { ErrorState, StatusPill } from "@/components/ui/States";
+import { pushToast } from "@/components/ui/Toast";
 import {
 	EXPENSE_CATEGORIES,
 	getCategoryIcon,
@@ -209,6 +210,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 			if (payload.categoryRules) setRules(payload.categoryRules);
 			if (payload.wallets) setWallets(payload.wallets);
 			setOkMsg(successText);
+			pushToast({ title: successText, tone: "success" });
 		} catch (err) {
 			setErrMsg(err instanceof Error ? err.message : "Action failed.");
 		} finally {
@@ -237,6 +239,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 			if (payload.goals) setGoals(payload.goals);
 			if (payload.categoryRules) setRules(payload.categoryRules);
 			if (payload.wallets) setWallets(payload.wallets);
+			pushToast({ title: "Removed successfully", tone: "info" });
 		} catch (err) {
 			setErrMsg(err instanceof Error ? err.message : "Unable to remove item.");
 		} finally {

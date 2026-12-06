@@ -25,6 +25,13 @@ describe("Integer paise money conversion & formatting", () => {
 	it("converts decimal rupees to exact integer paise without float drift", () => {
 		expect(parseRupeesToPaise("19.99")).toBe(1999);
 		expect(parseRupeesToPaise("10,000")).toBe(1_000_000);
+		expect(parseRupeesToPaise("2 lakh")).toBe(20_000_000);
+		expect(parseRupeesToPaise("1.5 lac")).toBe(15_000_000);
+		expect(parseRupeesToPaise("lakh")).toBe(10_000_000);
+		expect(parseRupeesToPaise("ek lakh")).toBe(10_000_000);
+		expect(parseRupeesToPaise("dedh lakh")).toBe(15_000_000);
+		expect(parseRupeesToPaise("50k")).toBe(5_000_000);
+		expect(parseRupeesToPaise("1 crore")).toBe(1_000_000_000);
 		expect(parseRupeesToPaise("0.01")).toBe(1);
 		expect(parseRupeesToPaise("1000000000")).toBe(MAX_AMOUNT_MINOR);
 		expect(parseRupeesToPaise("0", { allowZero: true })).toBe(0);

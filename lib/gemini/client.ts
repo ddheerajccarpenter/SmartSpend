@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { CATEGORY_NAMES } from "@/lib/finance/categories";
+import { expandIndianAmountExpressions } from "@/lib/finance/money";
 import {
 	ASK_RESPONSE_JSON_SCHEMA,
 	OBSERVATIONS_RESPONSE_JSON_SCHEMA,
@@ -230,8 +231,8 @@ export async function parseNaturalLanguageExpense(
 		"You are SmartSpend's structured expense parser for college students in India.",
 		"Convert English, Hindi (Latin script), or Hinglish text or spoken audio into one structured expense JSON object.",
 		`Allowed categories: ${CATEGORY_NAMES.join(", ")}.`,
-		`User currency is ${input.currency}. Convert whole currency units into integer minor units (1 rupee = 100 paise, e.g. ₹80 or '80 rupaye' -> 8000, '45.50' -> 4550).`,
-		`Reference today's date in timezone ${input.timeZone}: ${input.todayDate}. Resolve 'today'/'aaj' to ${input.todayDate}, and resolve relative terms like 'yesterday'/'kal' accordingly in YYYY-MM-DD format. If no date is stated, use ${input.todayDate}.`,
+		`User currency is ${input.currency}. Convert whole currency units into integer minor units (1 rupee = 100 paise, e.g. ₹80 or '80 rupaye' -> 8000, '45.50' -> 4550). Indian scale words MUST be scaled properly: 'lakh' / 'lac' = 100,000 units (so '2 lakh' = 200,000 rupees = 20000000 minor units, '1.5 lakh' = 150,000 rupees = 15000000 minor units, 'lakh' / 'ek lakh' = 100,000 rupees = 10000000 minor units), 'crore' / 'cr' = 10,000,000 units, 'hazar' / 'thousand' / 'k' = 1,000 units.`,
+		`Reference today's date in timezone ${input.timeZone}: ${input.todayDate}. Resolve 'today'/'aaj' to ${input.todayDate}, and resolve relative terms like 'yesterday'/'kal' accordingly in YYYY-MM-DD format. If no date is stated, ALWAYS default expenseDate to ${input.todayDate} and NEVER ask for date clarification.`,
 		"Keep description concise and readable in English/Hinglish (e.g. 'Auto fare', 'Chai and samosa', 'Hostel mess fee').",
 		"If audio is provided, put a short plain transcription in `transcript`.",
 		"If the input contains no spend amount or is not an expense entry, set status='needs_clarification' with amountMinor=null and a brief helpful `note`. Only set status='out_of_scope' if the input is completely unrelated to logging an expense (e.g., general trivia or code generation).",
@@ -239,7 +240,7 @@ export async function parseNaturalLanguageExpense(
 
 	const parts: GeminiContentPart[] = [];
 	if (input.text) {
-		parts.push({ text: `Expense input text: ${input.text}` });
+		parts.push({ text: `Expense input text: ${expandIndianAmountExpressions(input.text)}` });
 	}
 	if (input.audioBase64 && input.audioMimeType) {
 		const cleanMime = input.audioMimeType.split(";")[0]?.trim() || "audio/webm";

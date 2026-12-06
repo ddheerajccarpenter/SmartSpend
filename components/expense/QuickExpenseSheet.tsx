@@ -11,6 +11,7 @@ import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
 import { BottomSheet, Modal } from "@/components/ui/Modal";
 import { ErrorState } from "@/components/ui/States";
+import { CURRENCY_SYMBOL_MAP } from "@/lib/finance/preferences";
 
 type QuickExpenseSheetProps = {
 	open: boolean;
@@ -38,14 +39,16 @@ export function QuickExpenseSheet({
 	presentation = "sheet",
 	onSaved,
 }: QuickExpenseSheetProps) {
-	const { summary, createExpense, updateExpense } = useFinance();
+	const { summary, preferences, createExpense, updateExpense } = useFinance();
 	const defaultDate =
 		summary?.todayDate ?? getTodayDateInTimeZone(summary?.profile.timezone ?? DEFAULT_TIMEZONE);
+	const activeCurrency = preferences.displayCurrency ?? summary?.profile.currency ?? "INR";
 
 	const [amount, setAmount] = useState("");
 	const [description, setDescription] = useState(initialText);
 	const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0].id);
 	const [date, setDate] = useState<string>(defaultDate);
+	const [showDateEditor, setShowDateEditor] = useState(false);
 	const [transcriptNote, setTranscriptNote] = useState<string | null>(null);
 	const [clientRequestId, setClientRequestId] = useState<string>(generateRequestId);
 	const [submitting, setSubmitting] = useState(false);
@@ -67,12 +70,15 @@ export function QuickExpenseSheet({
 			setDescription(editingExpense.description);
 			setCategory(editingExpense.category);
 			setDate(editingExpense.expense_date);
+			setShowDateEditor(editingExpense.expense_date !== defaultDate);
 			setTranscriptNote(null);
 		} else if (initialDraft) {
+			const nextDate = initialDraft.expenseDate ?? defaultDate;
 			setAmount(initialDraft.amount ?? "");
 			setDescription(initialDraft.description ?? initialText);
 			setCategory(initialDraft.category ?? EXPENSE_CATEGORIES[0].id);
-			setDate(initialDraft.expenseDate ?? defaultDate);
+			setDate(nextDate);
+			setShowDateEditor(nextDate !== defaultDate);
 			setTranscriptNote(initialDraft.transcript ?? null);
 			setClientRequestId(generateRequestId());
 		} else {
@@ -80,6 +86,7 @@ export function QuickExpenseSheet({
 			setDescription(initialText);
 			setCategory(EXPENSE_CATEGORIES[0].id);
 			setDate(defaultDate);
+			setShowDateEditor(false);
 			setTranscriptNote(null);
 			setClientRequestId(generateRequestId());
 		}
@@ -157,11 +164,12 @@ export function QuickExpenseSheet({
 
 				<AmountField
 					label="Amount"
+					currencySymbol={CURRENCY_SYMBOL_MAP[activeCurrency]}
 					placeholder="0.00"
 					value={amount}
 					disabled={Boolean(editingExpense?.linked_commitment_id) || submitting}
 					onChange={(event) => setAmount(event.target.value)}
-					helperText="Enter an amount using the numeric keypad."
+					helperText="Supports numbers, 50k, 1.5 lakh, or 1 crore."
 				/>
 
 				<TextField
@@ -178,12 +186,44 @@ export function QuickExpenseSheet({
 					onChange={(val) => setCategory(val as ExpenseCategory)}
 				/>
 
-				<DateInput
-					label="Date"
-					value={date}
-					disabled={submitting}
-					onChange={(event) => setDate(event.target.value)}
-				/>
+				{showDateEditor ? (
+					<div className="flex flex-col gap-1.5">
+						<DateInput
+							label="Date"
+							value={date}
+							disabled={submitting}
+							onChange={(event) => setDate(event.target.value)}
+						/>
+						<div className="flex justify-end">
+							<button
+								type="button"
+								onClick={() => {
+									setDate(defaultDate);
+									setShowDateEditor(false);
+								}}
+								className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+							>
+								Reset to today ({defaultDate})
+							</button>
+						</div>
+					</div>
+				) : (
+					<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+						<span className="text-[var(--text-muted)]">
+							Date:{" "}
+							<strong className="font-semibold text-[var(--text)]">
+								{date === defaultDate ? "Today" : date}
+							</strong>
+						</span>
+						<button
+							type="button"
+							onClick={() => setShowDateEditor(true)}
+							className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+						>
+							Change date
+						</button>
+					</div>
+				)}
 
 				{formError ? <ErrorState title="Unable to save" description={formError} /> : null}
 

@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
 import { IconButton } from "@/components/ui/Buttons";
+import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
 import { notifyFinanceChanged, useFinance } from "@/lib/finance/client-context";
 import { formatPaise } from "@/lib/finance/money";
@@ -199,7 +200,13 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 					distinctDates.length === 1 && distinctDates[0] && distinctDates[0] !== today
 						? ` for ${distinctDates[0]}`
 						: "";
-				setStatus(`${countLabel}${amountSuffix}${dateSuffix}`);
+				const msg = `${countLabel}${amountSuffix}${dateSuffix}`;
+				setStatus(msg);
+				pushToast({
+					title: "Added successfully",
+					detail: msg,
+					tone: "success",
+				});
 			}
 		} catch (e) {
 			if (e instanceof DOMException && e.name === "AbortError") {
@@ -239,6 +246,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 			}
 			setUndo("");
 			setStatus("Expenses undone.");
+			pushToast({ title: "Expense batch undone", tone: "info" });
 			notifyFinanceChanged();
 			await refresh();
 		} catch (e) {

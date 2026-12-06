@@ -19,6 +19,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
 import { MobileAppShell } from "@/components/mobile/MobileAppShell";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
@@ -31,6 +32,7 @@ import {
 	SectionHeader,
 	StatusPill,
 } from "@/components/ui/States";
+import { pushToast } from "@/components/ui/Toast";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/finance/categories";
 import { useFinance } from "@/lib/finance/client-context";
 import { formatPaise, parseRupeesToPaise } from "@/lib/finance/money";
@@ -56,6 +58,7 @@ function fmtMoney(minor: number, currency: DisplayCurrency): string {
 
 function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: boolean }) {
 	const router = useRouter();
+	const viewportActive = useIsViewportActive();
 	const { summary } = useFinance();
 	const myUserId = summary?.profile.id ?? "";
 	const todayDate = summary?.todayDate ?? new Date().toISOString().slice(0, 10);
@@ -74,6 +77,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 	const [expAmount, setExpAmount] = useState("");
 	const [expCategory, setExpCategory] = useState<ExpenseCategory>("Food");
 	const [expDate, setExpDate] = useState(todayDate);
+	const [showExpDateEditor, setShowExpDateEditor] = useState(false);
 	const [expSplitMethod, setExpSplitMethod] = useState<RoomSplitMethod>("equal");
 	const [expPayerId, setExpPayerId] = useState("");
 	const [selectedParticipants, setSelectedParticipants] = useState<Record<string, boolean>>({});
@@ -128,6 +132,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 	}, [roomId]);
 
 	useEffect(() => {
+		if (!viewportActive) return;
 		void loadRoom();
 		const interval = setInterval(() => {
 			if (!document.hidden) void loadRoom();
@@ -142,7 +147,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 			window.removeEventListener("focus", onFocus);
 			document.removeEventListener("visibilitychange", onFocus);
 		};
-	}, [loadRoom]);
+	}, [loadRoom, viewportActive]);
 
 	const activeMembers = useMemo(
 		() => view?.room.members.filter((m) => m.status === "active") ?? [],
@@ -165,6 +170,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 			setExpAmount(prefill ? String(prefill.totalAmountMinor / 100) : "");
 			setExpCategory(prefill?.category ?? "Food");
 			setExpDate(todayDate);
+			setShowExpDateEditor(false);
 			setExpSplitMethod(prefill?.splitMethod ?? view.room.defaultSplitMethod);
 			setExpPayerId(myUserId || activeMembers[0]?.userId || "");
 			const allChecked: Record<string, boolean> = {};
@@ -249,9 +255,15 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 			});
 			const data = (await res.json().catch(() => ({}))) as SanitizedRoomView & { error?: string };
 			if (!res.ok || !data.room) throw new Error(data.error || "Unable to add shared expense.");
+			const addedTitle = expTitle.trim();
 			setView(data);
 			setExpOpen(false);
 			setActionOk("Shared expense recorded.");
+			pushToast({
+				title: "Shared expense added",
+				detail: addedTitle,
+				tone: "success",
+			});
 		} catch (err) {
 			setActionErr(err instanceof Error ? err.message : "Unable to add shared expense.");
 		} finally {
@@ -289,10 +301,16 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 				error?: string;
 			};
 			if (!res.ok || !data.view) throw new Error(data.error || "Unable to submit proposal.");
+			const sentDesc = itemDesc.trim();
 			setView(data.view);
 			setSettleOpen(false);
 			setActiveTab("settle");
 			setActionOk("Settlement proposal sent to creditor.");
+			pushToast({
+				title: "Settle Differently proposal sent",
+				detail: sentDesc,
+				tone: "success",
+			});
 		} catch (err) {
 			setActionErr(err instanceof Error ? err.message : "Unable to submit proposal.");
 		} finally {
@@ -322,7 +340,12 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 			const data = (await res.json().catch(() => ({}))) as SanitizedRoomView & { error?: string };
 			if (!res.ok || !data.room) throw new Error(data.error || "Unable to update settlement.");
 			setView(data);
-			setActionOk(`Settlement updated (${action.replace("_", " ")}).`);
+			const okLabel = `Settlement ${action.replace("_", " ")} updated`;
+			setActionOk(`${okLabel}.`);
+			pushToast({
+				title: okLabel,
+				tone: action === "cancel" || action === "reject" ? "info" : "success",
+			});
 		} catch (err) {
 			setActionErr(err instanceof Error ? err.message : "Unable to update settlement.");
 		} finally {
@@ -342,6 +365,10 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 			const data = (await res.json().catch(() => ({}))) as SanitizedRoomView & { error?: string };
 			if (!res.ok || !data.room) throw new Error(data.error || "Unable to update share.");
 			setView(data);
+			pushToast({
+				title: decision === "accepted" ? "Shared split accepted" : "Shared split disputed",
+				tone: decision === "accepted" ? "success" : "info",
+			});
 		} catch (err) {
 			setActionErr(err instanceof Error ? err.message : "Unable to respond.");
 		} finally {
@@ -437,7 +464,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 				</div>
 
 				<div
-					className="flex gap-1.5 overflow-x-auto pb-1"
+					className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 					role="tablist"
 					aria-label="Room sections"
 				>
@@ -1220,6 +1247,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												if (next.room) {
 													setView(next);
 													setShopName("");
+													pushToast({ title: "Added to shared shopping list", tone: "success" });
 												}
 											});
 									}}
@@ -1295,7 +1323,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 						onChange={(e) => setExpAmount(e.target.value)}
 						placeholder="1200"
 					/>
-					<div className="grid grid-cols-2 gap-2">
+					<div className="flex flex-col gap-2">
 						<div>
 							<label htmlFor={expCatId} className="font-primary text-xs font-semibold uppercase">
 								Category
@@ -1313,7 +1341,43 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								))}
 							</select>
 						</div>
-						<DateInput label="Date" value={expDate} onChange={(e) => setExpDate(e.target.value)} />
+						{showExpDateEditor ? (
+							<div className="flex flex-col gap-1">
+								<DateInput
+									label="Date"
+									value={expDate}
+									onChange={(e) => setExpDate(e.target.value)}
+								/>
+								<div className="flex justify-end">
+									<button
+										type="button"
+										onClick={() => {
+											setExpDate(todayDate);
+											setShowExpDateEditor(false);
+										}}
+										className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+									>
+										Reset to today ({todayDate})
+									</button>
+								</div>
+							</div>
+						) : (
+							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+								<span className="text-[var(--text-muted)]">
+									Date:{" "}
+									<strong className="font-semibold text-[var(--text)]">
+										{expDate === todayDate ? "Today" : expDate}
+									</strong>
+								</span>
+								<button
+									type="button"
+									onClick={() => setShowExpDateEditor(true)}
+									className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+								>
+									Change date
+								</button>
+							</div>
+						)}
 					</div>
 					<div className="grid grid-cols-2 gap-2">
 						<div>

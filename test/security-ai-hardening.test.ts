@@ -556,3 +556,18 @@ describe("AI Personal Finance Advisor & grounded advice", () => {
 		expect(toolReply.output.highlights.some((h) => h.includes("Daily burn"))).toBe(true);
 	});
 });
+
+describe("sql/fifth.sql hardening & schema invariants", () => {
+	it("fixes room owner delete FK, adds audit logs, advisor snapshots, and atomic room RPC with strict RLS", () => {
+		const sql = readFileSync("sql/fifth.sql", "utf8");
+		expect(sql).toContain("ON DELETE CASCADE");
+		expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.ai_advisor_snapshots");
+		expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.action_audit_logs");
+		expect(sql).toContain("CREATE OR REPLACE FUNCTION public.create_room_with_owner");
+		expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
+		expect(sql).toContain("TO authenticated");
+		expect(sql).toContain("FROM anon, public;");
+		expect(sql).not.toMatch(/DROP TABLE\s+.*\s+CASCADE/i);
+		expect(sql).not.toMatch(/USING\s*\(\s*true\s*\)/i);
+	});
+});

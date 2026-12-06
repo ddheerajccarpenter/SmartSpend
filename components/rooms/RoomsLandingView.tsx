@@ -12,6 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
+import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
 import { MobileAppShell } from "@/components/mobile/MobileAppShell";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
@@ -24,6 +25,8 @@ import {
 	SectionHeader,
 	StatusPill,
 } from "@/components/ui/States";
+import { pushToast } from "@/components/ui/Toast";
+import { useFinance } from "@/lib/finance/client-context";
 import {
 	CURRENCY_SYMBOL_MAP,
 	DISPLAY_CURRENCIES,
@@ -48,6 +51,11 @@ function fmtRoomMoney(minor: number, currency: DisplayCurrency): string {
 
 function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 	const router = useRouter();
+	const viewportActive = useIsViewportActive();
+	const { summary, preferences } = useFinance();
+	const defaultCurrency: DisplayCurrency =
+		preferences.displayCurrency ?? summary?.profile.currency ?? "INR";
+
 	const [rooms, setRooms] = useState<RoomSummaryCard[]>([]);
 	const [notifications, setNotifications] = useState<RoomNotificationRecord[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -57,7 +65,8 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
 	const [roomType, setRoomType] = useState<RoomType>("Flat");
-	const [currencyCode, setCurrencyCode] = useState<DisplayCurrency>("INR");
+	const [currencyCode, setCurrencyCode] = useState<DisplayCurrency>(defaultCurrency);
+	const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
 	const [budgetDraft, setBudgetDraft] = useState("");
 	const [splitMethod, setSplitMethod] = useState<RoomSplitMethod>("equal");
 	const [requireApproval, setRequireApproval] = useState(true);
@@ -102,6 +111,14 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 	}, []);
 
 	useEffect(() => {
+		if (!createOpen) {
+			setCurrencyCode(defaultCurrency);
+			setShowCurrencyPicker(false);
+		}
+	}, [defaultCurrency, createOpen]);
+
+	useEffect(() => {
+		if (!viewportActive) return;
 		void loadRooms();
 		if (typeof window !== "undefined") {
 			const params = new URLSearchParams(window.location.search);
@@ -111,7 +128,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 				setJoinOpen(true);
 			}
 		}
-	}, [loadRooms]);
+	}, [loadRooms, viewportActive]);
 
 	const handleCreateRoom = async () => {
 		setCreateErr(null);
@@ -150,10 +167,17 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 			if (!res.ok || !data.room?.id) {
 				throw new Error(data.error || "Unable to create Room.");
 			}
+			const createdTitle = name.trim();
 			setCreateOpen(false);
 			setName("");
 			setDescription("");
 			setBudgetDraft("");
+			setShowCurrencyPicker(false);
+			pushToast({
+				title: "Room created successfully",
+				detail: createdTitle,
+				tone: "success",
+			});
 			router.push(`/rooms/${data.room.id}`);
 		} catch (err) {
 			setCreateErr(err instanceof Error ? err.message : "Unable to create Room.");
@@ -186,9 +210,15 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 				return;
 			}
 			if (data.preview?.roomId) {
+				const joinedName = data.preview.roomName;
 				setJoinOpen(false);
 				setInviteInput("");
 				setJoinPreview(null);
+				pushToast({
+					title: "Joined Room successfully",
+					detail: joinedName,
+					tone: "success",
+				});
 				router.push(`/rooms/${data.preview.roomId}`);
 			}
 		} catch (err) {
@@ -204,6 +234,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ markNotificationsRead: true }),
 		}).catch(() => undefined);
+		pushToast({ title: "Notifications cleared", tone: "info" });
 		void loadRooms();
 	};
 
@@ -358,16 +389,28 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						</div>
 						<ul className="mt-3 flex flex-col gap-2">
 							{notifications.slice(0, 6).map((n) => (
-								<li
-									key={n.id}
-									className={`rounded-2xl border px-3.5 py-2.5 text-xs ${
-										n.readAt
-											? "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
-											: "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)]"
-									}`}
-								>
-									<span className="font-primary font-semibold">{n.roomName}: </span>
-									<span>{n.message}</span>
+								<li key={n.id}>
+									<Link
+										href={`/rooms/${n.roomId}`}
+										className={`ss-pressable ss-focus block rounded-2xl border px-3.5 py-2.5 text-xs ${
+											n.readAt
+												? "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
+												: "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)]"
+										}`}
+									>
+										<div className="flex items-start justify-between gap-2">
+											<p className="min-w-0 break-words">
+												<span className="font-primary font-semibold">{n.roomName}: </span>
+												<span>{n.message}</span>
+											</p>
+											{!n.readAt ? (
+												<span
+													aria-label="Unread"
+													className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]"
+												/>
+											) : null}
+										</div>
+									</Link>
 								</li>
 							))}
 						</ul>
@@ -404,7 +447,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						onChange={(e) => setDescription(e.target.value)}
 						maxLength={300}
 					/>
-					<div className="grid grid-cols-2 gap-2.5">
+					<div className="flex flex-col gap-2.5">
 						<div className="flex flex-col gap-1">
 							<label htmlFor={typeId} className="font-primary text-xs font-semibold uppercase">
 								Room type
@@ -422,23 +465,52 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								))}
 							</select>
 						</div>
-						<div className="flex flex-col gap-1">
-							<label htmlFor={curId} className="font-primary text-xs font-semibold uppercase">
-								Currency
-							</label>
-							<select
-								id={curId}
-								value={currencyCode}
-								onChange={(e) => setCurrencyCode(e.target.value as DisplayCurrency)}
-								className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{DISPLAY_CURRENCIES.map((c) => (
-									<option key={c} value={c}>
-										{c}
-									</option>
-								))}
-							</select>
-						</div>
+						{showCurrencyPicker ? (
+							<div className="flex flex-col gap-1">
+								<div className="flex items-center justify-between">
+									<label htmlFor={curId} className="font-primary text-xs font-semibold uppercase">
+										Room currency
+									</label>
+									<button
+										type="button"
+										onClick={() => {
+											setCurrencyCode(defaultCurrency);
+											setShowCurrencyPicker(false);
+										}}
+										className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+									>
+										Use default ({defaultCurrency})
+									</button>
+								</div>
+								<select
+									id={curId}
+									value={currencyCode}
+									onChange={(e) => setCurrencyCode(e.target.value as DisplayCurrency)}
+									className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
+								>
+									{DISPLAY_CURRENCIES.map((c) => (
+										<option key={c} value={c}>
+											{c}
+										</option>
+									))}
+								</select>
+							</div>
+						) : (
+							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+								<span className="text-[var(--text-muted)]">
+									Currency:{" "}
+									<strong className="font-semibold text-[var(--text)]">{currencyCode}</strong>{" "}
+									(default)
+								</span>
+								<button
+									type="button"
+									onClick={() => setShowCurrencyPicker(true)}
+									className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+								>
+									Change
+								</button>
+							</div>
+						)}
 					</div>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 						<AmountField

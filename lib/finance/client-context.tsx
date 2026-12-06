@@ -23,6 +23,7 @@ import {
 	normalizePeriodMonth,
 } from "@/lib/finance/dates";
 import { DEFAULT_USER_PREFERENCES, type UserPreferences } from "@/lib/finance/preferences";
+import { pushToast } from "@/components/ui/Toast";
 import { getBrowserSupabaseClient, resetBrowserSupabaseClientCache } from "@/lib/supabase/client";
 import { useSupabasePublicEnv } from "@/lib/supabase/config-context";
 import type { CommitmentRow, ExpenseRow, MonthlyBudgetRow, ProfileRow } from "@/lib/supabase/types";
@@ -276,6 +277,11 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(periodMonth);
+			pushToast({
+				title: "Expense added successfully",
+				detail: input.description || undefined,
+				tone: "success",
+			});
 		},
 		[loadSummary, periodMonth],
 	);
@@ -295,6 +301,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Expense updated successfully", tone: "success" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -305,6 +312,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				method: "DELETE",
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Expense deleted", tone: "info" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -316,6 +324,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(input.periodMonth);
+			pushToast({ title: "Monthly budget saved", tone: "success" });
 		},
 		[loadSummary],
 	);
@@ -333,6 +342,11 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(input.periodMonth);
+			pushToast({
+				title: "Commitment added",
+				detail: input.name,
+				tone: "success",
+			});
 		},
 		[loadSummary],
 	);
@@ -352,6 +366,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Commitment updated", tone: "success" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -362,6 +377,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				method: "DELETE",
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Commitment removed", tone: "info" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -373,17 +389,19 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input ?? {}),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Commitment marked paid", tone: "success" });
 		},
 		[loadSummary, periodMonth],
 	);
 
 	const unpayCommitment = useCallback(
-		async (id: string, deleteExpense: boolean) => {
+		async (id: string, deleteExpenseFlag: boolean) => {
 			await requestJson(`/api/commitments/${encodeURIComponent(id)}/unpay`, {
 				method: "POST",
-				body: JSON.stringify({ deleteExpense }),
+				body: JSON.stringify({ deleteExpense: deleteExpenseFlag }),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Commitment marked unpaid", tone: "info" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -395,6 +413,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(input),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Profile saved", tone: "success" });
 		},
 		[loadSummary, periodMonth],
 	);
@@ -406,6 +425,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				body: JSON.stringify(patch),
 			});
 			await loadSummary(periodMonth);
+			pushToast({ title: "Preferences saved", tone: "success" });
 		},
 		[loadSummary, periodMonth],
 	);

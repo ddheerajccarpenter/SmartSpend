@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CATEGORY_NAMES, type ExpenseCategory } from "@/lib/finance/categories";
 import { isValidIsoDate } from "@/lib/finance/dates";
-import { parseRupeesToPaise } from "@/lib/finance/money";
+import { expandIndianAmountExpressions, parseRupeesToPaise } from "@/lib/finance/money";
 import { isoDateSchema } from "@/lib/finance/schemas";
 import { callGeminiStructuredJson } from "./client";
 import type { GeminiServerConfig } from "./env";
@@ -271,11 +271,7 @@ export async function interpretExpenses(
 	requireGemini = false,
 	userRules: Array<{ keyword: string; category: ExpenseCategory }> = [],
 ): Promise<InterpretedExpenseRow[]> {
-	const normalized = text
-		.replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406))
-		.replace(/(?<![\d,])(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?![\d,])/g, (amount) =>
-			amount.replaceAll(",", ""),
-		);
+	const normalized = expandIndianAmountExpressions(text);
 
 	if (/\b(?:tomorrow|next\s+week|next\s+month)\b|आने\s+वाला\s+कल/i.test(normalized)) {
 		throw new Error("Enter expenses you have already paid.");
@@ -319,10 +315,10 @@ export async function interpretExpenses(
 			config,
 			systemInstruction: [
 				"Extract only actual paid expenses from English, Hindi, or Hinglish. Keep input order.",
-				"Return each amount as its exact decimal rupee string (INR).",
+				"Return each amount as its exact decimal rupee string (INR). Note: 1 lakh / lac = 100000, 1 crore / cr = 10000000, 1 hazar / k = 1000.",
 				"Classify train tickets, bus, auto, cab, metro, and petrol/fuel fares as Transport; medicines/doctor as Health; rent/hostel as Housing; groceries/meals/tea/snacks as Food; books/stationery as Education; utility/internet/recharge bills as Bills. Use Other only if unclear.",
-				`Today is ${today} and yesterday is ${yesterday}. Resolve 'today'/'aaj' to ${today}. Resolve 'yesterday' to ${yesterday}. Resolve Hindi/Hinglish 'kal' to ${yesterday} when the sentence describes a completed/past spend (e.g. 'khaya', 'kharch', 'laga', 'bharaya', 'diya', or past items).`,
-				"Return a concise non-empty `clarification` if a date is genuinely ambiguous (e.g. future vs past 'kal' with no past context), or if an expense amount is missing, hypothetical, non-INR, or a refund. Never guess or invent amounts. Keep descriptions concise and faithful.",
+				`Today is ${today} and yesterday is ${yesterday}. Default any undated expense to ${today}. Resolve 'today'/'aaj' to ${today}. Resolve 'yesterday' to ${yesterday}. Resolve Hindi/Hinglish 'kal' to ${yesterday} when the sentence describes a completed/past spend (e.g. 'khaya', 'kharch', 'laga', 'bharaya', 'diya', or past items).`,
+				"Never ask for a date clarification when the expense date is simply omitted (use today). Return a concise non-empty `clarification` only if an expense amount is missing, hypothetical, non-INR, or a refund. Never guess or invent amounts. Keep descriptions concise and faithful.",
 			].join(" "),
 			parts: [{ text: normalized }],
 			outputSchema: output,
