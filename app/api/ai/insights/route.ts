@@ -91,7 +91,7 @@ export async function POST(request: Request) {
 		getUserRecurringRules(auth.user.id),
 		getUserSavingsGoals(auth.user.id),
 	]);
-	const context = buildGroundedFinancialContext(summaryResult.data);
+	const context = buildGroundedFinancialContext(summaryResult.data, { recurring, goals });
 	const geminiConfig = getGeminiServerConfig();
 
 	if (parsed.data.mode === "observations") {

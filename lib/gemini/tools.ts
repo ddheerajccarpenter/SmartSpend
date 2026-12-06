@@ -1,3 +1,4 @@
+import { computeExpenseAdvisorReport } from "@/lib/finance/advisor";
 import type { ExpenseCategory } from "@/lib/finance/categories";
 import { formatPaise } from "@/lib/finance/money";
 import type { LoadedFinancialSummary } from "@/lib/finance/summary-server";
@@ -7,7 +8,12 @@ import {
 	generateGroundedObservations,
 } from "@/lib/gemini/client";
 import type { GeminiServerConfig } from "@/lib/gemini/env";
-import type { AskOutput, ObservationsOutput } from "@/lib/gemini/schemas";
+import {
+	isObviouslyOutOfScopeQuestion,
+	OUT_OF_SCOPE_REFUSAL,
+	type AskOutput,
+	type ObservationsOutput,
+} from "@/lib/gemini/schemas";
 import {
 	estimateRecurringMonthlyMinor,
 	type CategoryRule,
@@ -154,23 +160,97 @@ export function tryAnswerDeterministicQuestion(
 	return null;
 }
 
+export function buildDeterministicAdvisorReply(
+	summary: LoadedFinancialSummary,
+	recurring: RecurringRule[] = [],
+	goals: SavingsGoal[] = [],
+): AskOutput {
+	const currency = summary.profile.currency || "INR";
+	const advisor = computeExpenseAdvisorReport(
+		{
+			currency,
+			todayDate: summary.todayDate,
+			periodMonth: summary.periodMonth,
+			budgetMinor: summary.budget ? Number(summary.budget.amount_minor) : null,
+			safeToSpend: summary.safeToSpend,
+			dailyAllowance: summary.dailyAllowance,
+			monthlyExpenseTotalMinor: summary.monthlyExpenseTotalMinor,
+			previousMonthExpenseTotalMinor: summary.previousMonthExpenseTotalMinor,
+			weeklyExpenseTotalMinor: summary.weeklyExpenseTotalMinor,
+			unpaidCommitmentTotalMinor: summary.unpaidCommitmentTotalMinor,
+			categoryItems: summary.categoryBreakdown.items,
+			monthExpenses: summary.monthExpenses,
+		},
+		recurring,
+		goals,
+	);
+
+	if (summary.monthExpenses.length === 0) {
+		return {
+			inScope: true,
+			answer: `You have no recorded expenses in ${summary.periodMonth.slice(0, 7)} yet. Log a few transactions and set a monthly budget so SmartSpend can compute your daily burn pace and savings advice.`,
+			highlights: [],
+		};
+	}
+
+	const firstRec = advisor.recommendations[0];
+	const secondRec = advisor.recommendations[1];
+	const parts = [
+		`At ${formatPaise(advisor.actualDailyBurnMinor, currency)}/day over ${advisor.elapsedDays} elapsed day(s), your month is projecting toward ${formatPaise(advisor.projectedMonthSpendMinor, currency)} (${advisor.paceLabel}).`,
+		firstRec ? `${firstRec.title}: ${firstRec.detail}` : "",
+		secondRec ? `${secondRec.title}.` : "",
+	].filter(Boolean);
+
+	const highlights: string[] = [
+		`Daily burn: ${formatPaise(advisor.actualDailyBurnMinor, currency)}/day`,
+		advisor.targetDailyMinor !== null
+			? `Target allowance: ${formatPaise(advisor.targetDailyMinor, currency)}/day`
+			: `Projected month: ${formatPaise(advisor.projectedMonthSpendMinor, currency)}`,
+	];
+	if (advisor.topCategory) {
+		highlights.push(
+			`15% ${advisor.topCategory.category} trim = ${formatPaise(advisor.topCategoryTrimSavingsMinor, currency)} saved`,
+		);
+	}
+
+	return {
+		inScope: true,
+		answer: parts.join(" "),
+		highlights: highlights.slice(0, 3),
+	};
+}
+
 export function buildDeterministicFallbackObservations(
 	summary: LoadedFinancialSummary,
 ): ObservationsOutput {
 	const currency = summary.profile.currency || "INR";
+	const advisor = computeExpenseAdvisorReport({
+		currency,
+		todayDate: summary.todayDate,
+		periodMonth: summary.periodMonth,
+		budgetMinor: summary.budget ? Number(summary.budget.amount_minor) : null,
+		safeToSpend: summary.safeToSpend,
+		dailyAllowance: summary.dailyAllowance,
+		monthlyExpenseTotalMinor: summary.monthlyExpenseTotalMinor,
+		previousMonthExpenseTotalMinor: summary.previousMonthExpenseTotalMinor,
+		weeklyExpenseTotalMinor: summary.weeklyExpenseTotalMinor,
+		unpaidCommitmentTotalMinor: summary.unpaidCommitmentTotalMinor,
+		categoryItems: summary.categoryBreakdown.items,
+		monthExpenses: summary.monthExpenses,
+	});
 	const top = summary.categoryBreakdown.items[0];
 	const observations: string[] = [
-		`Recorded ${summary.monthExpenses.length} expense(s) totaling ${formatPaise(summary.monthlyExpenseTotalMinor, currency)} this month.`,
+		`Recorded ${summary.monthExpenses.length} expense(s) totaling ${formatPaise(summary.monthlyExpenseTotalMinor, currency)} (${formatPaise(advisor.actualDailyBurnMinor, currency)}/day average).`,
 	];
 	if (top) {
 		observations.push(
-			`${top.category} leads spending at ${formatPaise(top.amountMinor, currency)} (${top.sharePercent}%).`,
+			`${top.category} leads spending at ${formatPaise(top.amountMinor, currency)} (${top.sharePercent}%). Trimming it by 15% frees ${formatPaise(advisor.topCategoryTrimSavingsMinor, currency)}.`,
 		);
 	}
 	if (summary.safeToSpend.safeToSpendMinor !== null) {
 		observations.push(
 			summary.safeToSpend.safeToSpendMinor >= 0
-				? `${formatPaise(summary.safeToSpend.safeToSpendMinor, currency)} remains safe to spend after unpaid commitments.`
+				? `${formatPaise(summary.safeToSpend.safeToSpendMinor, currency)} remains safe to spend (${advisor.paceLabel}).`
 				: `Spending and unpaid commitments exceed the monthly budget by ${formatPaise(Math.abs(summary.safeToSpend.safeToSpendMinor), currency)}.`,
 		);
 	}
@@ -207,22 +287,39 @@ export async function answerQuestionWithTools(
 	recurring: RecurringRule[],
 	goals: SavingsGoal[],
 ): Promise<{ output: AskOutput; deterministic: boolean }> {
-	const deterministicReply = tryAnswerDeterministicQuestion(question, summary, recurring, goals);
-	if (deterministicReply) {
-		return { output: deterministicReply, deterministic: true };
-	}
-	if (!geminiConfig.configured) {
+	if (isObviouslyOutOfScopeQuestion(question)) {
 		return {
 			output: {
-				inScope: true,
-				answer: `Gemini assistant is currently unavailable, but your database shows ${formatPaise(summary.monthlyExpenseTotalMinor, summary.profile.currency)} spent in ${summary.periodMonth.slice(0, 7)}${summary.safeToSpend.safeToSpendMinor !== null ? ` and ${formatPaise(summary.safeToSpend.safeToSpendMinor, summary.profile.currency)} safe to spend` : ""}.`,
-				highlights: summary.categoryBreakdown.items
-					.slice(0, 3)
-					.map((c) => `${c.category}: ${formatPaise(c.amountMinor, summary.profile.currency)}`),
+				inScope: false,
+				answer: OUT_OF_SCOPE_REFUSAL,
+				highlights: [],
 			},
 			deterministic: true,
 		};
 	}
-	const output = await answerSmartSpendQuestion(geminiConfig, question, groundedContext);
-	return { output, deterministic: false };
+
+	const deterministicReply = tryAnswerDeterministicQuestion(question, summary, recurring, goals);
+	if (deterministicReply) {
+		return { output: deterministicReply, deterministic: true };
+	}
+
+	if (!geminiConfig.configured) {
+		return {
+			output: buildDeterministicAdvisorReply(summary, recurring, goals),
+			deterministic: true,
+		};
+	}
+
+	try {
+		const output = await answerSmartSpendQuestion(geminiConfig, question, groundedContext);
+		return { output, deterministic: false };
+	} catch (err) {
+		if (err instanceof GeminiRequestError) {
+			return {
+				output: buildDeterministicAdvisorReply(summary, recurring, goals),
+				deterministic: true,
+			};
+		}
+		throw err;
+	}
 }

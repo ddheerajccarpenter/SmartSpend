@@ -42,7 +42,7 @@ function DesktopBottomDock() {
 			aria-label="Desktop primary navigation"
 			className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-6"
 		>
-			<div className="pointer-events-auto relative grid w-full max-w-lg grid-cols-4 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 backdrop-blur-sm">
+			<div className="pointer-events-auto relative grid w-full max-w-2xl grid-cols-5 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 backdrop-blur-sm">
 				<ActiveNavigationPill
 					activeIndex={routeIndex}
 					totalCount={APP_NAV_DESTINATIONS.length}

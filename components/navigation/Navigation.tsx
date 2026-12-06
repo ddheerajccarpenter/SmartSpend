@@ -144,7 +144,7 @@ export function MobileBottomNavigation() {
 				onPointerUp={(event) => finishPointer(event, false)}
 				onPointerCancel={(event) => finishPointer(event, true)}
 				style={{ touchAction: "none" }}
-				className="relative mx-auto grid max-w-md grid-cols-4 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5"
+				className="relative mx-auto grid max-w-lg grid-cols-5 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5"
 			>
 				<ActiveNavigationPill
 					activeIndex={routeIndex >= 0 ? activeIndex : -1}

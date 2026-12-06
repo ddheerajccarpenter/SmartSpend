@@ -4,7 +4,14 @@ import { sanitizeRedirectPath } from "@/lib/finance/schemas";
 import { getRequestId } from "@/lib/observability";
 import { createMiddlewareSupabaseClient, getVerifiedUserIdentity } from "@/lib/supabase/server";
 
-const PROTECTED_PREFIXES = ["/home", "/activity", "/budget", "/insights", "/settings"] as const;
+const PROTECTED_PREFIXES = [
+	"/home",
+	"/activity",
+	"/budget",
+	"/rooms",
+	"/insights",
+	"/settings",
+] as const;
 
 const CONTENT_SECURITY_POLICY = [
 	"default-src 'self'",

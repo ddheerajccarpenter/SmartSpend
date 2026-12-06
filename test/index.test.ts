@@ -93,11 +93,12 @@ it("defines exact light and dark theme tokens from Phase 1 specification", () =>
 	});
 });
 
-it("defines the four primary authenticated navigation destinations", () => {
+it("defines the primary authenticated navigation destinations including Rooms", () => {
 	expect(APP_NAV_DESTINATIONS.map((item) => item.href)).toEqual([
 		"/home",
 		"/activity",
 		"/budget",
+		"/rooms",
 		"/insights",
 	]);
 });

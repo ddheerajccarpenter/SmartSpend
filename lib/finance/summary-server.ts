@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { computeExpenseAdvisorReport } from "@/lib/finance/advisor";
 import {
 	calculateCategorySummaries,
 	calculateDailyAllowance,
@@ -13,9 +14,10 @@ import {
 	shiftPeriodMonth,
 } from "@/lib/finance/dates";
 import { formatPaise } from "@/lib/finance/money";
-import type { GroundedFinancialContext } from "@/lib/gemini/client";
+import type { RecurringRule, SavingsGoal } from "@/lib/finance/planning-types";
 import type { UserPreferences } from "@/lib/finance/preferences";
 import { getUserPreferences } from "@/lib/server/user-state-store";
+import type { GroundedFinancialContext } from "@/lib/gemini/client";
 import { sanitizeSupabaseError } from "@/lib/supabase/api-helpers";
 import { ensureUserProfile, type VerifiedUserIdentity } from "@/lib/supabase/server";
 import type { CommitmentRow, ExpenseRow, MonthlyBudgetRow, ProfileRow } from "@/lib/supabase/types";
@@ -213,11 +215,30 @@ export async function loadFinancialSummaryForUser(
  */
 export function buildGroundedFinancialContext(
 	summary: LoadedFinancialSummary,
+	extra?: { recurring?: RecurringRule[]; goals?: SavingsGoal[] },
 ): GroundedFinancialContext {
 	const currency = summary.profile.currency || "INR";
 	const budgetMinor = summary.budget ? Number(summary.budget.amount_minor) : null;
 	const safeMinor = summary.safeToSpend.safeToSpendMinor;
 	const dailyMinor = summary.dailyAllowance.amountMinor;
+	const advisor = computeExpenseAdvisorReport(
+		{
+			currency,
+			todayDate: summary.todayDate,
+			periodMonth: summary.periodMonth,
+			budgetMinor,
+			safeToSpend: summary.safeToSpend,
+			dailyAllowance: summary.dailyAllowance,
+			monthlyExpenseTotalMinor: summary.monthlyExpenseTotalMinor,
+			previousMonthExpenseTotalMinor: summary.previousMonthExpenseTotalMinor,
+			weeklyExpenseTotalMinor: summary.weeklyExpenseTotalMinor,
+			unpaidCommitmentTotalMinor: summary.unpaidCommitmentTotalMinor,
+			categoryItems: summary.categoryBreakdown.items,
+			monthExpenses: summary.monthExpenses,
+		},
+		extra?.recurring ?? [],
+		extra?.goals ?? [],
+	);
 
 	return {
 		currency,
@@ -247,5 +268,25 @@ export function buildGroundedFinancialContext(
 			date: exp.expense_date,
 			formattedAmount: formatPaise(exp.amount_minor, currency),
 		})),
+		advisorSignals: {
+			paceStatus: advisor.paceStatus,
+			paceLabel: advisor.paceLabel,
+			elapsedDays: advisor.elapsedDays,
+			remainingDays: advisor.remainingDays,
+			actualDailyBurnFormatted: formatPaise(advisor.actualDailyBurnMinor, currency),
+			projectedMonthSpendFormatted: formatPaise(advisor.projectedMonthSpendMinor, currency),
+			recurringMonthlyFormatted: formatPaise(advisor.recurringMonthlyMinor, currency),
+			goalsRemainingFormatted: formatPaise(advisor.goalsTotalRemainingMinor, currency),
+			topRepeatedItems: advisor.topRepeatedItems.map((item) => ({
+				label: item.label,
+				category: item.category,
+				count: item.count,
+				formattedTotal: formatPaise(item.totalMinor, currency),
+			})),
+			recommendations: advisor.recommendations.map((rec) => ({
+				title: rec.title,
+				detail: rec.detail,
+			})),
+		},
 	};
 }

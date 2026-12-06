@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { computeExpenseAdvisorReport } from "@/lib/finance/advisor";
 import { buildContextualGreeting } from "@/lib/finance/greeting";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/finance/preferences";
+import { buildGroundedFinancialContext } from "@/lib/finance/summary-server";
 import { interpretExpenses } from "@/lib/gemini/expense-batch";
 import { OUT_OF_SCOPE_REFUSAL } from "@/lib/gemini/schemas";
 import {
 	answerQuestionWithTools,
+	buildDeterministicAdvisorReply,
 	buildDeterministicFallbackObservations,
 } from "@/lib/gemini/tools";
 import {
@@ -369,5 +372,187 @@ describe("sql/third.sql RLS & security policy invariants", () => {
 		expect(sql).toContain("WITH CHECK ((SELECT auth.uid()) = user_id)");
 		expect(sql).not.toMatch(/DROP TABLE\s+.*\s+CASCADE/i);
 		expect(sql).not.toMatch(/USING\s*\(\s*true\s*\)/i);
+	});
+});
+
+describe("AI Personal Finance Advisor & grounded advice", () => {
+	it("computes burn pace, projection, and grounded recommendations strictly from expenses", () => {
+		const report = computeExpenseAdvisorReport(
+			{
+				currency: "INR",
+				todayDate: "2026-12-06",
+				periodMonth: "2026-12-01",
+				budgetMinor: 100_000, // ₹1,000
+				safeToSpend: {
+					monthlyBudgetMinor: 100_000,
+					monthlyExpenseTotalMinor: 60_000,
+					unpaidCommitmentTotalMinor: 0,
+					safeToSpendMinor: 40_000,
+					state: "positive",
+				},
+				dailyAllowance: {
+					amountMinor: 1_538, // floor(40000 / 26)
+					remainingDays: 26,
+					totalDays: 31,
+					status: "current",
+				},
+				monthlyExpenseTotalMinor: 60_000, // ₹600 over 6 days => ₹100/day
+				previousMonthExpenseTotalMinor: 40_000,
+				weeklyExpenseTotalMinor: 60_000,
+				unpaidCommitmentTotalMinor: 0,
+				categoryItems: [
+					{ category: "Food", amountMinor: 48_000, sharePercent: 80, count: 3 },
+					{ category: "Transport", amountMinor: 12_000, sharePercent: 20, count: 1 },
+				],
+				monthExpenses: [
+					{
+						category: "Food",
+						amount_minor: 20_000,
+						description: "Campus dinner",
+						expense_date: "2026-12-05",
+					},
+					{
+						category: "Food",
+						amount_minor: 18_000,
+						description: "Campus dinner",
+						expense_date: "2026-12-06",
+					},
+					{
+						category: "Food",
+						amount_minor: 10_000,
+						description: "Snacks",
+						expense_date: "2026-12-06",
+					},
+					{
+						category: "Transport",
+						amount_minor: 12_000,
+						description: "Auto pass",
+						expense_date: "2026-12-04",
+					},
+				],
+			},
+			[],
+			[
+				{
+					id: "00000000-0000-4000-8000-000000000001",
+					name: "Emergency fund",
+					targetMinor: 50_000,
+					contributedMinor: 10_000,
+					targetDate: "2027-03-01",
+					monthlyContributionMinor: null,
+					createdAt: "2026-12-01T00:00:00Z",
+				},
+			],
+		);
+
+		expect(report.elapsedDays).toBe(6);
+		expect(report.actualDailyBurnMinor).toBe(10_000);
+		expect(report.projectedMonthSpendMinor).toBe(310_000);
+		expect(report.paceStatus).toBe("over-pace");
+		expect(report.topCategory?.category).toBe("Food");
+		expect(report.topCategoryTrimSavingsMinor).toBe(7_200);
+		expect(report.topRepeatedItems[0]?.label).toBe("Campus dinner");
+		expect(report.topRepeatedItems[0]?.count).toBe(2);
+		expect(report.recommendations.length).toBeGreaterThanOrEqual(2);
+		expect(report.recommendations[1]?.title).toContain("Food");
+	});
+
+	it("builds deterministic grounded advisor replies and context signals when Gemini is offline", async () => {
+		const summary = {
+			profile: {
+				id: "u",
+				display_name: "",
+				currency: "INR" as const,
+				timezone: "Asia/Kolkata",
+				created_at: "",
+				updated_at: "",
+			},
+			email: null,
+			todayDate: "2026-12-06",
+			currentMonth: "2026-12-01",
+			periodMonth: "2026-12-01",
+			weekRange: { start: "2026-11-30", end: "2026-12-06" },
+			budget: {
+				id: "b1",
+				user_id: "u",
+				period_month: "2026-12-01",
+				amount_minor: 300_000,
+				created_at: "",
+				updated_at: "",
+			},
+			safeToSpend: {
+				monthlyBudgetMinor: 300_000,
+				monthlyExpenseTotalMinor: 90_000,
+				unpaidCommitmentTotalMinor: 0,
+				safeToSpendMinor: 210_000,
+				state: "positive" as const,
+			},
+			dailyAllowance: {
+				amountMinor: 8_076,
+				remainingDays: 26,
+				totalDays: 31,
+				status: "current" as const,
+			},
+			monthlyExpenseTotalMinor: 90_000,
+			previousMonthExpenseTotalMinor: 80_000,
+			weeklyExpenseTotalMinor: 90_000,
+			unpaidCommitmentTotalMinor: 0,
+			paidCommitmentTotalMinor: 0,
+			categoryBreakdown: {
+				totalMinor: 90_000,
+				items: [{ category: "Food" as const, amountMinor: 90_000, sharePercent: 100, count: 2 }],
+			},
+			monthExpenses: [
+				{
+					id: "e1",
+					user_id: "u",
+					amount_minor: 50_000,
+					description: "Mess bill",
+					category: "Food" as const,
+					expense_date: "2026-12-05",
+					source: "manual" as const,
+					client_request_id: null,
+					linked_commitment_id: null,
+					created_at: "",
+					updated_at: "",
+				},
+				{
+					id: "e2",
+					user_id: "u",
+					amount_minor: 40_000,
+					description: "Snacks",
+					category: "Food" as const,
+					expense_date: "2026-12-06",
+					source: "manual" as const,
+					client_request_id: null,
+					linked_commitment_id: null,
+					created_at: "",
+					updated_at: "",
+				},
+			],
+			recentExpenses: [],
+			commitments: [],
+			preferences: DEFAULT_USER_PREFERENCES,
+		};
+
+		const context = buildGroundedFinancialContext(summary);
+		expect(context.advisorSignals?.actualDailyBurnFormatted).toBe("₹150");
+		expect(context.advisorSignals?.recommendations.length).toBeGreaterThan(0);
+
+		const directReply = buildDeterministicAdvisorReply(summary);
+		expect(directReply.inScope).toBe(true);
+		expect(directReply.answer).toContain("₹150/day");
+
+		const toolReply = await answerQuestionWithTools(
+			{ configured: false, apiKey: "", model: "gemini-3.5-flash-lite" },
+			"How can I save more this month?",
+			summary,
+			context,
+			[],
+			[],
+		);
+		expect(toolReply.deterministic).toBe(true);
+		expect(toolReply.output.inScope).toBe(true);
+		expect(toolReply.output.highlights.some((h) => h.includes("Daily burn"))).toBe(true);
 	});
 });

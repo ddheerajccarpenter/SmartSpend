@@ -55,6 +55,7 @@ import {
 	TransactionRow,
 } from "@/components/financial/FinancialDisplay";
 import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
+import { ExpenseAdvisorCard } from "@/components/financial/ExpenseAdvisorCard";
 import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { SpendingCalendarCard } from "@/components/financial/SpendingCalendarCard";
 import { SettingsWorkspace } from "@/components/settings/SettingsPanels";
@@ -829,8 +830,9 @@ function DesktopBudgetContent() {
 }
 
 const DESKTOP_SUGGESTIONS = [
+	"How can I save more this month?",
+	"Will my budget last?",
 	"Where did I spend most?",
-	"What can I spend today?",
 	"How is my budget?",
 ] as const;
 
@@ -922,6 +924,15 @@ function DesktopInsightsContent() {
 				</div>
 
 				<div className="col-span-5 flex flex-col gap-5">
+					<ExpenseAdvisorCard
+						asking={ai.asking}
+						onAskPrompt={(promptText) => {
+							setQuestion(promptText);
+							void ai.askQuestion(promptText).then((ok) => {
+								if (ok) setQuestion("");
+							});
+						}}
+					/>
 					<InsightCard
 						title="Spending observations"
 						description={

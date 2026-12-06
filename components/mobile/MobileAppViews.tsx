@@ -45,6 +45,7 @@ import {
 } from "@/components/ai/AssistantPresentation";
 import { BudgetPlanningWorkspace, BudgetThresholdBanner } from "@/components/budget/PlanningPanels";
 import { ExpenseHome } from "@/components/expense/ExpenseHome";
+import { ExpenseAdvisorCard } from "@/components/financial/ExpenseAdvisorCard";
 import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
 import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { SpendingCalendarCard } from "@/components/financial/SpendingCalendarCard";
@@ -832,8 +833,9 @@ function MobileBudgetContent() {
 }
 
 const PHONE_SUGGESTIONS = [
+	"How can I save more this month?",
+	"Will my budget last?",
 	"Where did I spend most?",
-	"What can I spend today?",
 	"How is my budget?",
 ] as const;
 
@@ -920,6 +922,16 @@ function MobileInsightsContent() {
 					))}
 				</div>
 			</CategoryChartContainer>
+
+			<ExpenseAdvisorCard
+				asking={ai.asking}
+				onAskPrompt={(promptText) => {
+					setQuestion(promptText);
+					void ai.askQuestion(promptText).then((ok) => {
+						if (ok) setQuestion("");
+					});
+				}}
+			/>
 
 			<InsightCard
 				title="Spending observations"

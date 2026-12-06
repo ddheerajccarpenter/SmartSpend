@@ -93,6 +93,7 @@ export const ALLOWED_INTERNAL_PREFIXES = [
 	"/home",
 	"/activity",
 	"/budget",
+	"/rooms",
 	"/insights",
 	"/settings",
 ] as const;

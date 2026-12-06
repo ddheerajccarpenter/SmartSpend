@@ -1,5 +1,11 @@
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-import { faChartSimple, faHouse, faReceipt, faWallet } from "@fortawesome/free-solid-svg-icons";
+import {
+	faChartSimple,
+	faHouse,
+	faReceipt,
+	faUsers,
+	faWallet,
+} from "@fortawesome/free-solid-svg-icons";
 
 export {
 	EXPENSE_CATEGORIES,
@@ -45,7 +51,7 @@ export const DESIGN_TOKENS = {
 } as const;
 
 export type AppNavDestination = {
-	href: "/home" | "/activity" | "/budget" | "/insights";
+	href: "/home" | "/activity" | "/budget" | "/rooms" | "/insights";
 	label: string;
 	shortLabel: string;
 	icon: IconDefinition;
@@ -55,5 +61,6 @@ export const APP_NAV_DESTINATIONS: readonly AppNavDestination[] = [
 	{ href: "/home", label: "Home", shortLabel: "Home", icon: faHouse },
 	{ href: "/activity", label: "Activity", shortLabel: "Activity", icon: faReceipt },
 	{ href: "/budget", label: "Budget", shortLabel: "Budget", icon: faWallet },
+	{ href: "/rooms", label: "Rooms", shortLabel: "Rooms", icon: faUsers },
 	{ href: "/insights", label: "Insights", shortLabel: "Insights", icon: faChartSimple },
 ] as const;
