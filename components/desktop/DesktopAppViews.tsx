@@ -14,14 +14,20 @@ import {
 	shiftPeriodMonth,
 } from "@/lib/finance/dates";
 import { formatPaise, paiseToEditableString, parseRupeesToPaise } from "@/lib/finance/money";
-import { type ActivityPeriodFilter, useActivityFeed } from "@/lib/finance/use-activity-feed";
+import {
+	type ActivityPeriodFilter,
+	type ActivitySortOrder,
+	useActivityFeed,
+} from "@/lib/finance/use-activity-feed";
 import { useInsightsAi } from "@/lib/gemini/use-expense-ai";
 import type { CommitmentRow } from "@/lib/supabase/types";
 import {
+	faArrowDownWideShort,
 	faCalendar,
 	faChartSimple,
 	faChevronLeft,
 	faChevronRight,
+	faDownload,
 	faMagnifyingGlass,
 	faPlus,
 	faReceipt,
@@ -36,6 +42,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { ExpenseHome } from "@/components/expense/ExpenseHome";
+import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
 import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -96,6 +103,9 @@ export function DesktopHomeView() {
 					onClarify={(note, defaultDate) =>
 						openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
 					}
+					onManual={(defaultDate) =>
+						openQuickExpense({ expenseDate: defaultDate || undefined }, null)
+					}
 				/>
 			)}
 		</DesktopAppShell>
@@ -103,9 +113,16 @@ export function DesktopHomeView() {
 }
 
 const PERIOD_LABELS: Array<{ value: ActivityPeriodFilter; label: string }> = [
-	{ value: "month", label: "This month" },
+	{ value: "today", label: "Today" },
 	{ value: "week", label: "This week" },
+	{ value: "month", label: "This month" },
 	{ value: "all", label: "All" },
+];
+
+const SORT_LABELS: Array<{ value: ActivitySortOrder; label: string }> = [
+	{ value: "newest", label: "Newest first" },
+	{ value: "highest", label: "Highest amount" },
+	{ value: "lowest", label: "Lowest amount" },
 ];
 
 export function DesktopActivityView() {
@@ -128,6 +145,7 @@ function DesktopActivityContent({
 	const feed = useActivityFeed();
 	const searchId = useId();
 	const periodId = useId();
+	const sortId = useId();
 	const currency = summary?.profile.currency ?? "INR";
 
 	return (
@@ -141,10 +159,18 @@ function DesktopActivityContent({
 							: "Filter and review expenses across periods and categories."
 					}
 					action={
-						<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-							<FontAwesomeIcon icon={faPlus} className="text-xs" />
-							<span>Add expense</span>
-						</PrimaryButton>
+						<div className="flex items-center gap-2">
+							{feed.expenses.length > 0 ? (
+								<SecondaryButton size="sm" onClick={feed.exportCsv}>
+									<FontAwesomeIcon icon={faDownload} className="text-xs" />
+									<span>Export CSV</span>
+								</SecondaryButton>
+							) : null}
+							<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
+								<FontAwesomeIcon icon={faPlus} className="text-xs" />
+								<span>Add expense</span>
+							</PrimaryButton>
+						</div>
 					}
 				/>
 
@@ -190,9 +216,41 @@ function DesktopActivityContent({
 							))}
 						</select>
 					</div>
+
+					<div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4">
+						<FontAwesomeIcon
+							icon={faArrowDownWideShort}
+							aria-hidden="true"
+							className="text-xs text-[var(--text-muted)]"
+						/>
+						<label htmlFor={sortId} className="sr-only">
+							Sort expenses
+						</label>
+						<select
+							id={sortId}
+							value={feed.sortOrder}
+							onChange={(event) => feed.setSortOrder(event.target.value as ActivitySortOrder)}
+							className="font-primary min-h-10 bg-transparent text-xs font-semibold text-[var(--text)] outline-none"
+						>
+							{SORT_LABELS.map((item) => (
+								<option key={item.value} value={item.value}>
+									{item.label}
+								</option>
+							))}
+						</select>
+					</div>
 				</div>
 
 				<div className="mt-3 flex flex-wrap gap-2">
+					{feed.hasActiveFilters ? (
+						<button
+							type="button"
+							onClick={feed.clearFilters}
+							className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border-dashed)] bg-[var(--surface-2)] px-4 text-xs font-semibold text-[var(--text)]"
+						>
+							Reset filters
+						</button>
+					) : null}
 					<button
 						type="button"
 						aria-pressed={feed.selectedCategory === "all"}
@@ -256,17 +314,22 @@ function DesktopActivityContent({
 				/>
 			) : (
 				<div className="flex flex-col gap-2.5">
-					{feed.expenses.map((expense) => (
-						<TransactionRow
+					{feed.expenses.map((expense, index) => (
+						<div
 							key={expense.id}
-							icon={getCategoryIcon(expense.category)}
-							description={expense.description || expense.category}
-							categoryLabel={expense.category}
-							date={expense.expense_date}
-							amount={formatPaise(expense.amount_minor, currency)}
-							onEdit={() => openQuickExpense("", expense)}
-							onDelete={() => void feed.handleDelete(expense.id)}
-						/>
+							style={{ "--stagger-index": Math.min(index, 8) } as React.CSSProperties}
+							className="ss-stagger-item min-w-0"
+						>
+							<TransactionRow
+								icon={getCategoryIcon(expense.category)}
+								description={expense.description || expense.category}
+								categoryLabel={expense.category}
+								date={expense.expense_date}
+								amount={formatPaise(expense.amount_minor, currency)}
+								onEdit={() => openQuickExpense("", expense)}
+								onDelete={() => void feed.handleDelete(expense.id)}
+							/>
+						</div>
 					))}
 					{feed.expenses.length < feed.totalCount ? (
 						<div className="pt-2">
@@ -446,9 +509,18 @@ function DesktopBudgetContent() {
 				<div className="border-b border-[var(--border)] pb-4">
 					<SectionHeader
 						title={`Budget · ${formatMonthLabel(periodMonth)}`}
-						subtitle="Monthly limit, reserved commitments, and daily allowance."
+						subtitle={
+							daily?.status === "current"
+								? `Monthly limit, reserved commitments, and daily allowance · ${daily.remainingDays} day(s) left.`
+								: "Monthly limit, reserved commitments, and daily allowance."
+						}
 						action={
 							<div className="flex items-center gap-2">
+								{summary?.currentMonth && periodMonth !== summary.currentMonth ? (
+									<SecondaryButton size="sm" onClick={() => setPeriodMonth(summary.currentMonth)}>
+										Current month
+									</SecondaryButton>
+								) : null}
 								<IconButton
 									icon={faChevronLeft}
 									label="Previous month"
@@ -491,6 +563,28 @@ function DesktopBudgetContent() {
 							percent={progressPercent}
 							emptyText="Set a monthly budget to see usage progress."
 						/>
+						{budgetMinor !== null ? (
+							<div className="ss-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
+								<span className="text-[var(--text-muted)]">
+									Spent:{" "}
+									<strong className="tabular-nums text-[var(--text)]">
+										{formatPaise(summary?.monthlyExpenseTotalMinor ?? 0, currency)}
+									</strong>
+								</span>
+								<span className="text-[var(--text-muted)]">
+									Reserved:{" "}
+									<strong className="tabular-nums text-[var(--text)]">
+										{formatPaise(summary?.unpaidCommitmentTotalMinor ?? 0, currency)}
+									</strong>
+								</span>
+								<span className="text-[var(--text-muted)]">
+									Paid:{" "}
+									<strong className="tabular-nums text-[var(--text)]">
+										{formatPaise(summary?.paidCommitmentTotalMinor ?? 0, currency)}
+									</strong>
+								</span>
+							</div>
+						) : null}
 					</div>
 
 					<div className="col-span-7 flex flex-col gap-5">
@@ -803,6 +897,7 @@ function DesktopInsightsContent() {
 						/>
 					</div>
 					<SpendingByDay />
+					<MonthlyRecapCard />
 					<CategoryChartContainer title="Category breakdown" hasData={categories.length > 0}>
 						<div className="flex flex-col gap-3">
 							{categories.map((item) => (
@@ -818,7 +913,7 @@ function DesktopInsightsContent() {
 									</div>
 									<div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
 										<div
-											className="h-full rounded-full bg-[var(--accent)]"
+											className="ss-bar-grow h-full rounded-full bg-[var(--accent)]"
 											style={{ width: `${Math.min(100, item.sharePercent)}%` }}
 										/>
 									</div>

@@ -160,7 +160,7 @@ export function DesktopPublicView() {
 						</div>
 
 						<div className="mt-5 flex flex-col gap-3.5">
-							<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+							<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
 								<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 									<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
 									<span className="font-primary uppercase tracking-wide">Expense entry</span>
@@ -170,7 +170,7 @@ export function DesktopPublicView() {
 								</p>
 							</div>
 
-							<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+							<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
 								<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 									<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
 									<span className="font-primary uppercase tracking-wide">Voice entry</span>
@@ -180,7 +180,7 @@ export function DesktopPublicView() {
 								</p>
 							</div>
 
-							<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+							<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 										<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />

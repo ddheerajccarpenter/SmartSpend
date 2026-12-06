@@ -1,6 +1,19 @@
-import { expect, it, vi } from "vite-plus/test";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vite-plus/test";
 import { ExpenseHome } from "@/components/expense/ExpenseHome";
+
+vi.mock("next/link", () => ({
+	default: ({
+		href,
+		children,
+		...props
+	}: {
+		href: string;
+		children?: ReactNode;
+		[key: string]: unknown;
+	}) => createElement("a", { href, ...props }, children),
+}));
 vi.mock("@/lib/finance/client-context", () => ({
 	useFinance: () => ({
 		summary: {
@@ -46,4 +59,12 @@ it("renders text and voice entry with only the selected day's expenses on Home",
 		expect(html).toContain(value);
 	for (const value of ["Previous day", "Budget overview", "Safe to spend"])
 		expect(html).not.toContain(value);
+	expect(html).toContain("Earlier day");
+	expect(html).toContain("Next day");
+});
+
+it("renders quick example chips and manual add trigger when provided", () => {
+	const html = renderToStaticMarkup(<ExpenseHome onEdit={() => {}} onManual={() => {}} />);
+	expect(html).toContain("Manual");
+	expect(html).toContain("₹84 bus and ₹45 cab");
 });

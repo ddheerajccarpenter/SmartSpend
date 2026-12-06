@@ -61,7 +61,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 			{menuOpen ? (
 				<nav
 					aria-label="Phone navigation menu"
-					className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+					className="ss-dropdown-enter border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
 				>
 					<div className="flex flex-col gap-1">
 						<Link
@@ -243,7 +243,7 @@ export function MobilePublicView() {
 							</p>
 						</div>
 
-						<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
+						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
 							<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
 								<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
 								<span className="font-primary uppercase">Voice entry</span>
@@ -253,7 +253,7 @@ export function MobilePublicView() {
 							</p>
 						</div>
 
-						<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
+						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
 							<div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text)]">
 								<span className="inline-flex items-center gap-1.5">
 									<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />

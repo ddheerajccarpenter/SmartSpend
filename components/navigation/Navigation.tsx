@@ -165,13 +165,18 @@ export function MobileBottomNavigation() {
 									suppressClickRef.current = false;
 								}
 							}}
-							className={`ss-focus relative z-10 flex min-h-12 flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-medium transition-colors duration-150 ${
+							className={`group ss-focus relative z-10 flex min-h-12 flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-medium transition-all duration-150 active:scale-95 ${
 								isSelected
 									? "text-[var(--accent-fg)]"
 									: "text-[var(--text-muted)] hover:text-[var(--text)]"
 							}`}
 						>
-							<FontAwesomeIcon icon={item.icon} className="text-sm" />
+							<FontAwesomeIcon
+								icon={item.icon}
+								className={`text-sm transition-transform duration-150 ${
+									isSelected ? "scale-105" : "group-hover:-translate-y-0.5"
+								}`}
+							/>
 							<span className="font-primary leading-none">{item.shortLabel}</span>
 						</Link>
 					);

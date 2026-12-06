@@ -46,7 +46,9 @@ export async function GET(request: Request) {
 		.order("created_at", { ascending: false })
 		.range(offset, offset + limit - 1);
 
-	if (period === "week") {
+	if (period === "today") {
+		query = query.eq("expense_date", todayDate);
+	} else if (period === "week") {
 		const week = getWeekDateRange(todayDate);
 		query = query.gte("expense_date", week.start).lte("expense_date", week.end);
 	} else if (period === "month") {

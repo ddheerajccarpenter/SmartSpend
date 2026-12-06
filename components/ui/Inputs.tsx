@@ -147,7 +147,10 @@ export function CategorySelector({ label = "Category", value, onChange }: Catego
 									: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
 							}`}
 						>
-							<FontAwesomeIcon icon={category.icon} className="text-xs" />
+							<FontAwesomeIcon
+								icon={category.icon}
+								className={`text-xs transition-transform duration-150 ${active ? "scale-110" : ""}`}
+							/>
 							<span className="font-primary">{category.label}</span>
 						</button>
 					);

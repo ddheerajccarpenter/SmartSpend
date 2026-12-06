@@ -1,12 +1,16 @@
 "use client";
 import {
 	faArrowRight,
+	faChevronLeft,
+	faChevronRight,
 	faCompress,
 	faExpand,
 	faMicrophone,
+	faPlus,
 	faStop,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
 import { IconButton } from "@/components/ui/Buttons";
@@ -23,6 +27,7 @@ import type { ExpenseRow } from "@/lib/supabase/types";
 type ExpenseHomeProps = {
 	onEdit: (row: ExpenseRow) => void;
 	onClarify?: (note: string, defaultDate: string) => void;
+	onManual?: (defaultDate: string) => void;
 };
 
 type SavedBatchItem = {
@@ -32,13 +37,57 @@ type SavedBatchItem = {
 	expenseDate: string;
 };
 
+type PipelineStage =
+	| "idle"
+	| "mic"
+	| "listening"
+	| "encoding"
+	| "transcribing"
+	| "extracting"
+	| "saving";
+
+const QUICK_EXAMPLES = ["₹84 bus and ₹45 cab", "₹150 lunch", "Auto 60"] as const;
+
+const PIPELINE_STEPS: Array<{ id: PipelineStage; label: string }> = [
+	{ id: "listening", label: "Listen" },
+	{ id: "encoding", label: "Audio" },
+	{ id: "transcribing", label: "Gemini AI" },
+	{ id: "saving", label: "Save" },
+];
+
 function formatElapsedSeconds(seconds: number): string {
 	const mins = Math.floor(seconds / 60);
 	const secs = seconds % 60;
 	return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
+function shiftIsoDay(isoDate: string, deltaDays: number): string {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+	const dt = new Date(`${isoDate}T12:00:00Z`);
+	dt.setUTCDate(dt.getUTCDate() + deltaDays);
+	return dt.toISOString().slice(0, 10);
+}
+
+function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
+	switch (stage) {
+		case "mic":
+			return "Waiting for microphone permission…";
+		case "listening":
+			return `Listening live (${formatElapsedSeconds(elapsedSeconds)} / 0:30) — speak naturally, brief pauses won't cut you off.`;
+		case "encoding":
+			return "Preparing & optimizing your audio clip…";
+		case "transcribing":
+			return "Gemini is transcribing English, Hindi, or Hinglish speech…";
+		case "extracting":
+			return "Extracting amounts, dates & categories…";
+		case "saving":
+			return "Confirming persistence in your Supabase ledger…";
+		default:
+			return "";
+	}
+}
+
+export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const { summary, refresh, deleteExpense, setPeriodMonth } = useFinance();
 	const [text, setText] = useState("");
 	const [status, setStatus] = useState("");
@@ -47,6 +96,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 	const [busy, setBusy] = useState(false);
 	const [undo, setUndo] = useState("");
 	const [listening, setListening] = useState(false);
+	const [stage, setStage] = useState<PipelineStage>("idle");
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
 	const lock = useRef(false);
 	const stop = useRef<null | (() => void)>(null);
@@ -90,6 +140,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 		setBusy(true);
 		setStatusIsError(false);
 		setNeedsClarification(false);
+		setStage(source === "ai_voice" ? "saving" : "extracting");
 		setStatus(source === "ai_voice" ? "Saving expense…" : "Understanding and saving…");
 
 		const prior = pending.current;
@@ -132,6 +183,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			}
 
 			setUndo(data.result.undone ? "" : batch.requestId);
+			setStage("saving");
 			notifyFinanceChanged();
 			await refresh();
 			if (!mounted.current) return;
@@ -163,6 +215,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			}
 			lock.current = false;
 			if (mounted.current) {
+				setStage("idle");
 				setBusy(false);
 			}
 		}
@@ -217,6 +270,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 		setBusy(true);
 		setStatusIsError(false);
 		setNeedsClarification(false);
+		setStage("mic");
 		setStatus("Waiting for microphone permission…");
 
 		let stream: MediaStream | undefined;
@@ -227,6 +281,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			if (!mounted.current) {
 				release();
 				lock.current = false;
+				setStage("idle");
 				setBusy(false);
 				return;
 			}
@@ -272,6 +327,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 				cancelled = true;
 				finish();
 				if (mounted.current) {
+					setStage("idle");
 					setErrorStatus(new Error("Recording interrupted. Try again or type your expense."));
 				}
 			};
@@ -287,20 +343,26 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 				}
 
 				try {
-					if (!mounted.current || cancelled) return;
+					if (!mounted.current || cancelled) {
+						if (mounted.current) setStage("idle");
+						return;
+					}
 					if (bytes > 3_500_000)
 						throw new Error("Recording too large. Keep clips under 30 seconds.");
 					if (chunks.length === 0 || bytes < 64) {
 						throw new Error("No audio recorded. Speak clearly and try again.");
 					}
 
-					setStatus("Understanding expense…");
+					setStage("encoding");
+					setStatus("Preparing audio…");
 					const prepared = await prepareAudioForTranscription(chunks, recorder.mimeType);
 					if (!mounted.current || cancelled) return;
 
 					const controller = new AbortController();
 					activeAbort.current = controller;
 
+					setStage("transcribing");
+					setStatus("Understanding expense…");
 					const res = await fetch("/api/ai/transcribe", {
 						method: "POST",
 						headers: { "Content-Type": prepared.contentType },
@@ -322,15 +384,18 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 					await save(data.transcript, "ai_voice");
 				} catch (e) {
 					if (e instanceof DOMException && e.name === "AbortError") {
+						if (mounted.current) setStage("idle");
 						return;
 					}
 					if (mounted.current) {
+						setStage("idle");
 						setErrorStatus(e);
 					}
 				} finally {
 					activeAbort.current = null;
 					lock.current = false;
 					if (mounted.current) {
+						setStage("idle");
 						setBusy(false);
 					}
 				}
@@ -339,6 +404,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			recorder.start(500);
 			stopMeter = stopAfterSpeech(stream, finish);
 			setListening(true);
+			setStage("listening");
 			setStatus("Listening…");
 		} catch (e) {
 			stopMeter();
@@ -347,6 +413,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			cancelCapture.current = null;
 			lock.current = false;
 			if (mounted.current) {
+				setStage("idle");
 				setBusy(false);
 				setListening(false);
 				const msg =
@@ -369,11 +436,44 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 		(best, row) => (!best || row.amount_minor > best.amount_minor ? row : best),
 		undefined,
 	);
+	const remainingMinor = summary?.safeToSpend?.safeToSpendMinor;
+	const activeStepOrder =
+		stage === "mic" || stage === "listening"
+			? 0
+			: stage === "encoding"
+				? 1
+				: stage === "transcribing" || stage === "extracting"
+					? 2
+					: stage === "saving"
+						? 3
+						: -1;
 
 	return (
 		<div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-5">
 			<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
-				<h1 className="font-display text-xl">Add an expense</h1>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<h1 className="font-display text-xl">Add an expense</h1>
+					<div className="flex items-center gap-1.5">
+						{typeof remainingMinor === "number" ? (
+							<Link
+								href="/budget"
+								className="ss-pressable ss-focus font-primary inline-flex min-h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-semibold text-[var(--text)]"
+							>
+								Left: {formatPaise(remainingMinor)}
+							</Link>
+						) : null}
+						{onManual ? (
+							<button
+								type="button"
+								onClick={() => onManual(day || summary?.todayDate || "")}
+								className="ss-pressable ss-state-layer ss-focus font-primary inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-[11px] font-semibold text-[var(--text)]"
+							>
+								<FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+								<span>Manual</span>
+							</button>
+						) : null}
+					</div>
+				</div>
 				<form
 					className="my-3 flex w-full min-w-0 items-center gap-2"
 					onSubmit={(e) => {
@@ -391,7 +491,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 							}
 						}}
 						aria-label="Expense note"
-						className={`min-w-0 w-full flex-1 resize-none border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-base leading-snug text-[var(--text)] placeholder:text-[var(--text-muted)] sm:px-4 sm:py-4 sm:text-lg ${
+						className={`ss-focus min-w-0 w-full flex-1 resize-none border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-base leading-snug text-[var(--text)] placeholder:text-[var(--text-muted)] transition-[border-radius,border-color] duration-200 sm:px-4 sm:py-4 sm:text-lg ${
 							expanded ? "rounded-2xl" : "rounded-full"
 						}`}
 						placeholder="₹84 bus and ₹45 cab"
@@ -419,11 +519,27 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 						disabled={busy || !text.trim()}
 					/>
 				</form>
+
+				{!text && !busy && !listening ? (
+					<div className="mb-3 flex flex-wrap items-center gap-1.5">
+						{QUICK_EXAMPLES.map((sample) => (
+							<button
+								key={sample}
+								type="button"
+								onClick={() => setText(sample)}
+								className="ss-pressable ss-focus rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+							>
+								{sample}
+							</button>
+						))}
+					</div>
+				) : null}
+
 				<button
 					type="button"
 					disabled={busy && !listening}
 					onClick={() => void record()}
-					className={`ss-focus ss-pressable flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
+					className={`ss-focus ss-pressable ss-state-layer flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
 						listening ? "ss-voice-listening" : ""
 					}`}
 				>
@@ -436,33 +552,73 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 							? `Stop and save (${formatElapsedSeconds(elapsedSeconds)})`
 							: "Speak an expense"}
 					</span>
-				</button>
-				{listening && (
-					<div className="mt-2.5 flex items-center justify-between gap-2">
-						<span className="text-xs text-[var(--text-muted)]">
-							Recording up to 0:30 · Tap above when finished
+					{listening ? (
+						<span aria-hidden="true" className="inline-flex items-center gap-1">
+							<span className="ss-eq-bar" />
+							<span className="ss-eq-bar" />
+							<span className="ss-eq-bar" />
 						</span>
-						<button
-							className="ss-focus font-primary min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)]"
-							type="button"
-							onClick={() => {
-								cancelCapture.current?.();
-								setStatusIsError(false);
-								setStatus("Cancelled.");
-							}}
-						>
-							Cancel
-						</button>
-					</div>
-				)}
+					) : null}
+				</button>
+
+				{stage !== "idle" ? (
+					<aside
+						role="status"
+						aria-live="polite"
+						className="ss-row-enter ss-surface-secondary mt-3 rounded-2xl p-3.5"
+					>
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<div className="flex flex-wrap items-center gap-1.5">
+								{PIPELINE_STEPS.map((step, idx) => {
+									const isCurrent = idx === activeStepOrder;
+									const isDone = activeStepOrder > idx;
+									return (
+										<span
+											key={step.id}
+											className={`font-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+												isCurrent
+													? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
+													: isDone
+														? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+														: "text-[var(--text-muted)]"
+											}`}
+										>
+											{step.label}
+										</span>
+									);
+								})}
+							</div>
+							{listening ? (
+								<button
+									className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)]"
+									type="button"
+									onClick={() => {
+										cancelCapture.current?.();
+										setStage("idle");
+										setStatusIsError(false);
+										setStatus("Cancelled.");
+									}}
+								>
+									Cancel
+								</button>
+							) : null}
+						</div>
+						<p className="mt-2 text-xs text-[var(--text)]">
+							{describeStage(stage, elapsedSeconds)}
+						</p>
+						<div className="ss-progress-indeterminate mt-2 h-1 w-full rounded-full bg-[var(--border)]" />
+					</aside>
+				) : null}
+
 				<p className="mt-2 text-xs text-[var(--text-muted)]">
 					Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished to
 					save.
 				</p>
-				{status ? (
+				{status && stage === "idle" ? (
 					<div
+						key={status}
 						role="status"
-						className={`ss-row-enter mt-2 flex flex-wrap items-center gap-2 text-sm ${
+						className={`ss-status-pop mt-2 flex flex-wrap items-center gap-2 text-sm ${
 							statusIsError ? "text-[var(--danger)]" : "text-[var(--text)]"
 						}`}
 					>
@@ -480,7 +636,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 						{needsClarification && onClarify && text.trim() ? (
 							<button
 								type="button"
-								className="ss-focus font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]"
+								className="ss-pressable ss-focus font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]"
 								onClick={() => onClarify(text.trim(), day || summary?.todayDate || "")}
 							>
 								Edit details
@@ -495,12 +651,20 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 						{day === summary?.todayDate ? "Today" : day} ·{" "}
 						{formatPaise(rows.reduce((n, r) => n + r.amount_minor, 0))}
 					</h2>
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-1.5">
+						{day ? (
+							<IconButton
+								icon={faChevronLeft}
+								label="Earlier day"
+								size="sm"
+								onClick={() => setSelected(shiftIsoDay(day, -1))}
+							/>
+						) : null}
 						{selected && summary?.todayDate && selected !== summary.todayDate ? (
 							<button
 								type="button"
 								onClick={() => setSelected("")}
-								className="ss-focus font-primary min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)]"
+								className="ss-pressable ss-focus font-primary min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)]"
 							>
 								Today
 							</button>
@@ -512,25 +676,38 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 							onChange={(e) => setSelected(e.target.value)}
 							className="ss-focus tabular-nums min-h-10 max-w-full rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
 						/>
+						{day ? (
+							<IconButton
+								icon={faChevronRight}
+								label="Next day"
+								size="sm"
+								onClick={() => setSelected(shiftIsoDay(day, 1))}
+							/>
+						) : null}
 					</div>
 				</div>
 				<div className="mt-3 grid grid-cols-1 gap-2">
-					{rows.map((row) => (
-						<TransactionRow
+					{rows.map((row, index) => (
+						<div
 							key={row.id}
-							icon={getCategoryIcon(row.category)}
-							description={row.description || row.category}
-							categoryLabel={
-								row.category +
-								(rows.length > 1 && day === summary?.todayDate && row.id === largest?.id
-									? " · Largest today"
-									: "")
-							}
-							date={row.expense_date}
-							amount={formatPaise(row.amount_minor)}
-							onEdit={() => onEdit(row)}
-							onDelete={() => void deleteExpense(row.id).catch((e) => setErrorStatus(e))}
-						/>
+							style={{ "--stagger-index": Math.min(index, 8) } as React.CSSProperties}
+							className="ss-stagger-item min-w-0"
+						>
+							<TransactionRow
+								icon={getCategoryIcon(row.category)}
+								description={row.description || row.category}
+								categoryLabel={
+									row.category +
+									(rows.length > 1 && day === summary?.todayDate && row.id === largest?.id
+										? " · Largest today"
+										: "")
+								}
+								date={row.expense_date}
+								amount={formatPaise(row.amount_minor)}
+								onEdit={() => onEdit(row)}
+								onDelete={() => void deleteExpense(row.id).catch((e) => setErrorStatus(e))}
+							/>
+						</div>
 					))}
 					{!rows.length && (
 						<p className="text-sm text-[var(--text-muted)]">No expenses for this day.</p>

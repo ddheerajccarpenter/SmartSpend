@@ -39,6 +39,7 @@
 	--motion-normal: 180ms;
 	--motion-exit: 150ms;
 	--ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-md3: cubic-bezier(0.2, 0, 0, 1);
 
 	--nav-mobile-height: 68px;
 }
@@ -153,22 +154,33 @@ button {
 		border-radius var(--motion-fast) var(--ease-tactile),
 		background-color var(--motion-fast) ease,
 		border-color var(--motion-fast) ease,
+		box-shadow var(--motion-fast) ease,
 		opacity var(--motion-fast) ease;
 }
 
+@media (hover: hover) {
+	.ss-pressable:hover:not(:disabled) {
+		transform: translateY(-1px);
+	}
+}
+
 .ss-pressable:active:not(:disabled) {
-	transform: scale(0.97);
+	transform: scale(0.96);
 }
 
 .ss-card-interactive {
 	transition:
 		transform var(--motion-fast) var(--ease-tactile),
 		border-color var(--motion-fast) ease,
-		background-color var(--motion-fast) ease;
+		background-color var(--motion-fast) ease,
+		box-shadow var(--motion-fast) ease;
 }
 
-.ss-card-interactive:hover {
-	border-color: var(--border-dashed);
+@media (hover: hover) {
+	.ss-card-interactive:hover {
+		transform: translateY(-1px);
+		border-color: var(--border-dashed);
+	}
 }
 
 .ss-card-interactive:active {
@@ -324,6 +336,161 @@ html[data-theme="dark"] .ss-voice-listening {
 	animation: ss-voice-ring-dark 1.5s ease-out infinite;
 }
 
+/* Interactive confirmation & chip pop */
+@keyframes ss-pop-in {
+	0% {
+		opacity: 0;
+		transform: scale(0.95) translateY(4px);
+	}
+	65% {
+		opacity: 1;
+		transform: scale(1.015) translateY(0);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+.ss-status-pop {
+	animation: ss-pop-in 220ms var(--ease-tactile) both;
+}
+
+/* Interactive dropdown / drawer reveal */
+@keyframes ss-dropdown-down {
+	from {
+		opacity: 0;
+		transform: translateY(-6px) scaleY(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scaleY(1);
+	}
+}
+
+.ss-dropdown-enter {
+	transform-origin: top center;
+	animation: ss-dropdown-down 180ms var(--ease-tactile) both;
+}
+
+/* Live equalizer bars inside Speak button while recording */
+@keyframes ss-eq-bar {
+	0%,
+	100% {
+		transform: scaleY(0.35);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+.ss-eq-bar {
+	display: inline-block;
+	width: 3px;
+	height: 16px;
+	border-radius: 9999px;
+	background-color: currentColor;
+	transform-origin: center;
+	animation: ss-eq-bar 680ms ease-in-out infinite;
+}
+
+.ss-eq-bar:nth-child(2) {
+	animation-delay: 140ms;
+}
+
+.ss-eq-bar:nth-child(3) {
+	animation-delay: 280ms;
+}
+
+/* Indeterminate progress bar for active voice/AI background steps */
+@keyframes ss-progress-sweep {
+	0% {
+		transform: translateX(-100%) scaleX(0.45);
+	}
+	50% {
+		transform: translateX(35%) scaleX(0.65);
+	}
+	100% {
+		transform: translateX(120%) scaleX(0.45);
+	}
+}
+
+.ss-progress-indeterminate {
+	position: relative;
+	overflow: hidden;
+}
+
+.ss-progress-indeterminate::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background-color: var(--accent);
+	transform-origin: left center;
+	animation: ss-progress-sweep 1.25s var(--ease-md3) infinite;
+	will-change: transform;
+}
+
+/* Pill / chip selection micro-pop */
+@keyframes ss-chip-pop {
+	0% {
+		transform: scale(0.95);
+	}
+	60% {
+		transform: scale(1.03);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+.ss-chip-pop {
+	animation: ss-chip-pop 160ms var(--ease-md3) both;
+}
+
+/* Bar grow reveal */
+@keyframes ss-bar-grow {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+.ss-bar-grow {
+	transform-origin: left center;
+	animation: ss-bar-grow 320ms var(--ease-md3) both;
+}
+
+/* MD3 state-layer overlay for tactile controls */
+.ss-state-layer {
+	position: relative;
+	overflow: hidden;
+}
+
+.ss-state-layer::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background-color: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 150ms var(--ease-md3);
+}
+
+@media (hover: hover) {
+	.ss-state-layer:hover:not(:disabled)::after {
+		opacity: 0.08;
+	}
+}
+
+.ss-state-layer:focus-visible::after,
+.ss-state-layer:active:not(:disabled)::after {
+	opacity: 0.12;
+}
+
 .ss-safe-bottom {
 	padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
@@ -343,7 +510,8 @@ html[data-theme="dark"] .ss-voice-listening {
 		scroll-behavior: auto;
 	}
 
-	.ss-skeleton::after {
+	.ss-skeleton::after,
+	.ss-progress-indeterminate::after {
 		display: none;
 	}
 

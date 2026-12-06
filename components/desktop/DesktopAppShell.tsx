@@ -56,13 +56,18 @@ function DesktopBottomDock() {
 							key={item.href}
 							href={item.href}
 							aria-current={active ? "page" : undefined}
-							className={`ss-focus font-primary relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors duration-150 ${
+							className={`group ss-focus font-primary relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold transition-all duration-150 active:scale-95 ${
 								active
 									? "text-[var(--accent-fg)]"
 									: "text-[var(--text-muted)] hover:text-[var(--text)]"
 							}`}
 						>
-							<FontAwesomeIcon icon={item.icon} className="text-xs" />
+							<FontAwesomeIcon
+								icon={item.icon}
+								className={`text-xs transition-transform duration-150 ${
+									active ? "scale-110" : "group-hover:-translate-y-0.5"
+								}`}
+							/>
 							<span>{item.label}</span>
 						</Link>
 					);

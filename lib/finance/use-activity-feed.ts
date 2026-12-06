@@ -1,19 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { useFinance } from "@/lib/finance/client-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 
-export type ActivityPeriodFilter = "month" | "week" | "all";
+export type ActivityPeriodFilter = "today" | "week" | "month" | "all";
+export type ActivitySortOrder = "newest" | "highest" | "lowest";
+
+function escapeCsvCell(value: string): string {
+	if (/[",\n\r]/.test(value)) {
+		return `"${value.replaceAll('"', '""')}"`;
+	}
+	return value;
+}
 
 export function useActivityFeed() {
 	const viewportActive = useIsViewportActive();
 	const { periodMonth, summary, deleteExpense } = useFinance();
 	const [period, setPeriod] = useState<ActivityPeriodFilter>("month");
+	const [sortOrder, setSortOrder] = useState<ActivitySortOrder>("newest");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategory, setSelectedCategory] = useState("all");
-	const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
+	const [rawExpenses, setRawExpenses] = useState<ExpenseRow[]>([]);
 	const [totalCount, setTotalCount] = useState(0);
 	const [totalMinor, setTotalMinor] = useState(0);
 	const [loading, setLoading] = useState(true);
@@ -54,7 +63,7 @@ export function useActivityFeed() {
 					throw new Error(payload.error || "Unable to load expenses.");
 				}
 				const rows = payload.expenses ?? [];
-				setExpenses((prev) => (append ? [...prev, ...rows] : rows));
+				setRawExpenses((prev) => (append ? [...prev, ...rows] : rows));
 				setTotalCount(payload.count ?? rows.length);
 				setTotalMinor((prev) =>
 					append
@@ -79,6 +88,15 @@ export function useActivityFeed() {
 		return () => clearTimeout(timer);
 	}, [fetchExpenses, summary, viewportActive]);
 
+	const expenses = useMemo(() => {
+		if (sortOrder === "newest") return rawExpenses;
+		const copy = [...rawExpenses];
+		copy.sort((a, b) =>
+			sortOrder === "highest" ? b.amount_minor - a.amount_minor : a.amount_minor - b.amount_minor,
+		);
+		return copy;
+	}, [rawExpenses, sortOrder]);
+
 	const handleDelete = useCallback(
 		async (id: string) => {
 			setActionError(null);
@@ -92,9 +110,50 @@ export function useActivityFeed() {
 		[deleteExpense, fetchExpenses],
 	);
 
+	const hasActiveFilters =
+		period !== "month" ||
+		sortOrder !== "newest" ||
+		selectedCategory !== "all" ||
+		searchQuery.trim().length > 0;
+
+	const clearFilters = useCallback(() => {
+		setPeriod("month");
+		setSortOrder("newest");
+		setSelectedCategory("all");
+		setSearchQuery("");
+	}, []);
+
+	const exportCsv = useCallback(() => {
+		if (!expenses.length || typeof document === "undefined") return;
+		const header = ["Date", "Description", "Category", "Amount (INR)", "Source"];
+		const lines = [
+			header.join(","),
+			...expenses.map((row) =>
+				[
+					row.expense_date,
+					escapeCsvCell(row.description || row.category),
+					escapeCsvCell(row.category),
+					(row.amount_minor / 100).toFixed(2),
+					row.source,
+				].join(","),
+			),
+		];
+		const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `smartspend-${period}-${periodMonth.slice(0, 7)}.csv`;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+	}, [expenses, period, periodMonth]);
+
 	return {
 		period,
 		setPeriod,
+		sortOrder,
+		setSortOrder,
 		searchQuery,
 		setSearchQuery,
 		selectedCategory,
@@ -106,9 +165,12 @@ export function useActivityFeed() {
 		loadingMore,
 		error,
 		actionError,
+		hasActiveFilters,
+		clearFilters,
+		exportCsv,
 		clearActionError: () => setActionError(null),
 		reload: () => void fetchExpenses(0, false),
-		loadMore: () => void fetchExpenses(expenses.length, true),
+		loadMore: () => void fetchExpenses(rawExpenses.length, true),
 		handleDelete,
 	};
 }

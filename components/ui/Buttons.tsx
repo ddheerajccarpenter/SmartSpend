@@ -26,7 +26,7 @@ export function PrimaryButton({
 	return (
 		<button
 			type={type}
-			className={`ss-pressable ss-focus font-primary inline-flex items-center justify-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
+			className={`ss-pressable ss-state-layer ss-focus font-primary inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
 			{...props}
 		>
 			{children}
@@ -53,7 +53,7 @@ export function SecondaryButton({
 	return (
 		<button
 			type={type}
-			className={`ss-pressable ss-focus font-primary inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
+			className={`ss-pressable ss-state-layer ss-focus font-primary inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
 			{...props}
 		>
 			{children}
@@ -96,7 +96,7 @@ export function IconButton({
 			type={type}
 			aria-label={label}
 			title={label}
-			className={`ss-pressable ss-focus inline-flex shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${variantClass} ${className}`}
+			className={`ss-pressable ss-state-layer ss-focus inline-flex shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${variantClass} ${className}`}
 			{...props}
 		>
 			<FontAwesomeIcon icon={icon} />
