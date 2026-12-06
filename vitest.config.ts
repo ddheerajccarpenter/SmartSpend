@@ -1,6 +1,6 @@
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-	plugins: [cloudflareTest({ config: true })],
+	plugins: [react()],
 });

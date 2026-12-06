@@ -1,16 +1,25 @@
 {
 	"compilerOptions": {
 		"target": "es2024",
-		"lib": ["es2024"],
-		"module": "preserve",
-		"moduleResolution": "bundler",
-		"types": ["@cloudflare/vitest-plugin/types"],
+		"lib": ["dom", "dom.iterable", "es2024"],
+		"allowJs": false,
+		"skipLibCheck": true,
 		"strict": true,
 		"noEmit": true,
+		"esModuleInterop": true,
+		"module": "preserve",
+		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true,
+		"resolveJsonModule": true,
 		"isolatedModules": true,
 		"verbatimModuleSyntax": true,
-		"skipLibCheck": true
+		"jsx": "preserve",
+		"incremental": true,
+		"types": ["vinext/types", "node"],
+		"paths": {
+			"@/*": ["./*"]
+		}
 	},
-	"include": ["src", "test", "cloudflare.config.ts", ".cloudflare/types"]
+	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".cloudflare/types"],
+	"exclude": ["node_modules", "dist", ".vinext", ".next"]
 }

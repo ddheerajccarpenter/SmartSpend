@@ -25,6 +25,7 @@ node_modules/
 dist/
 .wrangler/
 .cloudflare/
+next-env.d.ts
 
 # Logs and local OS files
 *.log
