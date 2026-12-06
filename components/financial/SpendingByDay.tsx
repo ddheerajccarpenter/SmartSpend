@@ -21,7 +21,7 @@ export function SpendingByDay() {
 						>
 							<time>{day}</time>
 							<div
-								className="h-2 rounded-full bg-[var(--accent)]"
+								className="h-2 rounded-full bg-[var(--accent)] transition-[width] duration-300 ease-[var(--ease-tactile)]"
 								style={{ width: (100 * total) / max + "%" }}
 							/>
 							<span>{formatPaise(total)}</span>

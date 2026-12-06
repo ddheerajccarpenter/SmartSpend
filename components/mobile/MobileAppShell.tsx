@@ -14,7 +14,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { QuickExpenseSheet } from "@/components/expense/QuickExpenseSheet";
 import { MobileBottomNavigation } from "@/components/navigation/Navigation";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
-import { ErrorState, LoadingSkeleton } from "@/components/ui/States";
+import { ErrorState, LoadingSkeleton, skeletonVariantForPath } from "@/components/ui/States";
 
 export type MobileAppShellContext = {
 	openQuickExpense: (
@@ -105,7 +105,11 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 						</Link>
 					</div>
 				) : loading && !summary ? (
-					<LoadingSkeleton rows={4} label="Loading SmartSpend" />
+					<LoadingSkeleton
+						variant={skeletonVariantForPath(pathname)}
+						rows={4}
+						label="Loading SmartSpend"
+					/>
 				) : error && !summary ? (
 					<ErrorState
 						title="Unable to load data"
@@ -116,10 +120,10 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 							</SecondaryButton>
 						}
 					/>
-				) : typeof children === "function" ? (
-					children({ openQuickExpense })
 				) : (
-					children
+					<div key={pathname} className="ss-page-enter w-full min-w-0">
+						{typeof children === "function" ? children({ openQuickExpense }) : children}
+					</div>
 				)}
 			</main>
 

@@ -91,7 +91,7 @@ function DesktopPublicFrame({
 		<div className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--text)]">
 			<DesktopPublicHeader activeRoute={activeRoute} />
 
-			<main className="mx-auto w-full max-w-6xl flex-1 px-8">{children}</main>
+			<main className="ss-page-enter mx-auto w-full max-w-6xl flex-1 px-8">{children}</main>
 
 			<footer className="border-t border-[var(--border)]">
 				<div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 text-xs text-[var(--text-muted)]">

@@ -53,7 +53,7 @@ export function MobileAuthView() {
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
 			<MobilePublicHeader activeRoute="/auth" />
 
-			<main className="px-4 py-8">
+			<main className="ss-page-enter px-4 py-8">
 				<div className="ss-surface mx-auto max-w-sm rounded-3xl p-5">
 					<div className="border-b border-[var(--border)] pb-3.5">
 						<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
@@ -81,7 +81,7 @@ export function MobileAuthView() {
 					) : null}
 
 					{step === "choose" ? (
-						<div className="mt-5 flex flex-col gap-3">
+						<div key="choose" className="ss-row-enter mt-5 flex flex-col gap-3">
 							<PrimaryButton
 								fullWidth
 								disabled={busy || !configured}
@@ -106,11 +106,12 @@ export function MobileAuthView() {
 
 					{step === "email" ? (
 						<form
+							key="email"
 							onSubmit={(event) => {
 								event.preventDefault();
 								handleEmailNext();
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="ss-row-enter mt-5 flex flex-col gap-4"
 						>
 							<div className="flex items-center gap-2">
 								<IconButton
@@ -144,11 +145,12 @@ export function MobileAuthView() {
 
 					{step === "email-password" ? (
 						<form
+							key="email-password"
 							onSubmit={(event) => {
 								event.preventDefault();
 								void submitEmailAuth(emailIntent, email, password);
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="ss-row-enter mt-5 flex flex-col gap-4"
 						>
 							<div className="flex items-center justify-between gap-2">
 								<div className="flex min-w-0 items-center gap-2">

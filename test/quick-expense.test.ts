@@ -8,7 +8,11 @@ it.each([
 	["Aaj 40 auto mein lage", [4000], ["Transport"]],
 	["Aaj 50 chai mein aur 90 dinner mein kharch hue", [5000, 9000], ["Food", "Food"]],
 	["120 lunch 40 auto 250 notebooks", [12000, 4000, 25000], ["Food", "Transport", "Education"]],
-	["Spent 100 on breakfast, 200 on books, and 30 on tea", [10000, 20000, 3000], ["Food", "Education", "Food"]],
+	[
+		"Spent 100 on breakfast, 200 on books, and 30 on tea",
+		[10000, 20000, 3000],
+		["Food", "Education", "Food"],
+	],
 	["₹45.50 cab", [4550], ["Transport"]],
 	["₹150 lunch", [15000], ["Food"]],
 	["Spent 250 rupees on lunch.", [25000], ["Food"]],
@@ -129,57 +133,60 @@ it("resolves yesterday expenses deterministically without Gemini", async () => {
 });
 
 it("handles Hinglish kal and quantity phrases via Gemini without inventing amounts", async () => {
-	const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-		Response.json({
-			candidates: [
-				{
-					content: {
-						parts: [
-							{
-								text: JSON.stringify({
-									clarification: "",
-									transactions: [
-										{
-											amount: "150",
-											currency: "INR",
-											description: "Khana",
-											category: "Food",
-											expenseDate: "2026-12-05",
-										},
-									],
-								}),
-							},
-						],
+	const fetcher = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValueOnce(
+			Response.json({
+				candidates: [
+					{
+						content: {
+							parts: [
+								{
+									text: JSON.stringify({
+										clarification: "",
+										transactions: [
+											{
+												amount: "150",
+												currency: "INR",
+												description: "Khana",
+												category: "Food",
+												expenseDate: "2026-12-05",
+											},
+										],
+									}),
+								},
+							],
+						},
 					},
-				},
-			],
-		}),
-	).mockResolvedValueOnce(
-		Response.json({
-			candidates: [
-				{
-					content: {
-						parts: [
-							{
-								text: JSON.stringify({
-									clarification: "",
-									transactions: [
-										{
-											amount: "150",
-											currency: "INR",
-											description: "2 coffees",
-											category: "Food",
-											expenseDate: "2026-12-06",
-										},
-									],
-								}),
-							},
-						],
+				],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				candidates: [
+					{
+						content: {
+							parts: [
+								{
+									text: JSON.stringify({
+										clarification: "",
+										transactions: [
+											{
+												amount: "150",
+												currency: "INR",
+												description: "2 coffees",
+												category: "Food",
+												expenseDate: "2026-12-06",
+											},
+										],
+									}),
+								},
+							],
+						},
 					},
-				},
-			],
-		}),
-	);
+				],
+			}),
+		);
 	try {
 		const cfg = { configured: true, apiKey: "test", model: "gemini-3.5-flash-lite" };
 		const kalRows = await interpretExpenses("Maine kal 150 ka khana khaya.", "2026-12-06", cfg);

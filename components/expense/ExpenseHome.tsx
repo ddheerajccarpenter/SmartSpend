@@ -132,6 +132,9 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 			}
 
 			setUndo(data.result.undone ? "" : batch.requestId);
+			notifyFinanceChanged();
+			await refresh();
+			if (!mounted.current) return;
 			setStatusIsError(false);
 			if (data.result.undone) {
 				setStatus("Already undone.");
@@ -146,8 +149,6 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 						: "";
 				setStatus(`${countLabel}${amountSuffix}${dateSuffix}`);
 			}
-			notifyFinanceChanged();
-			await refresh();
 		} catch (e) {
 			if (e instanceof DOMException && e.name === "AbortError") {
 				return;
@@ -422,7 +423,9 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 					type="button"
 					disabled={busy && !listening}
 					onClick={() => void record()}
-					className="ss-focus ss-pressable flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl"
+					className={`ss-focus ss-pressable flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
+						listening ? "ss-voice-listening" : ""
+					}`}
 				>
 					<FontAwesomeIcon
 						className="text-2xl sm:text-3xl"
@@ -459,7 +462,7 @@ export function ExpenseHome({ onEdit, onClarify }: ExpenseHomeProps) {
 				{status ? (
 					<div
 						role="status"
-						className={`mt-2 flex flex-wrap items-center gap-2 text-sm ${
+						className={`ss-row-enter mt-2 flex flex-wrap items-center gap-2 text-sm ${
 							statusIsError ? "text-[var(--danger)]" : "text-[var(--text)]"
 						}`}
 					>

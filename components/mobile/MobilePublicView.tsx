@@ -114,7 +114,7 @@ function MobilePublicFrame({
 		<div className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--text)]">
 			<MobilePublicHeader activeRoute={activeRoute} />
 
-			<main className="w-full min-w-0 flex-1 px-4 pb-10">{children}</main>
+			<main className="ss-page-enter w-full min-w-0 flex-1 px-4 pb-10">{children}</main>
 
 			<footer className="border-t border-[var(--border)]">
 				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
@@ -179,7 +179,10 @@ export function MobilePublicView() {
 					</button>
 				</div>
 
-				<div className="ss-surface mx-auto mt-4 max-w-sm rounded-2xl p-4 text-left">
+				<div
+					key={infoTab}
+					className="ss-surface ss-row-enter mx-auto mt-4 max-w-sm rounded-2xl p-4 text-left"
+				>
 					{infoTab === "why" ? (
 						<>
 							<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
@@ -230,7 +233,7 @@ export function MobilePublicView() {
 					</div>
 
 					<div className="mt-3.5 flex flex-col gap-2.5">
-						<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
+						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
 							<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
 								<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
 								<span className="font-primary uppercase">Expense entry</span>

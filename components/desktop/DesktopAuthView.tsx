@@ -54,7 +54,7 @@ export function DesktopAuthView() {
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
 			<DesktopPublicHeader activeRoute="/auth" />
 
-			<main className="mx-auto flex max-w-md flex-col px-6 py-12 sm:py-16">
+			<main className="ss-page-enter mx-auto flex max-w-md flex-col px-6 py-12 sm:py-16">
 				<section className="ss-surface rounded-3xl p-7 sm:p-8">
 					<div className="border-b border-[var(--border)] pb-4">
 						<h1 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -84,7 +84,7 @@ export function DesktopAuthView() {
 					) : null}
 
 					{mode === "choose" ? (
-						<div className="mt-6 flex flex-col gap-3">
+						<div key="choose" className="ss-row-enter mt-6 flex flex-col gap-3">
 							<PrimaryButton
 								fullWidth
 								disabled={busy || !configured}
@@ -109,11 +109,12 @@ export function DesktopAuthView() {
 
 					{mode === "email" ? (
 						<form
+							key="email"
 							onSubmit={(event) => {
 								event.preventDefault();
 								handleEmailContinue();
 							}}
-							className="mt-6 flex flex-col gap-4"
+							className="ss-row-enter mt-6 flex flex-col gap-4"
 						>
 							<div className="flex items-center gap-2">
 								<IconButton
@@ -147,11 +148,12 @@ export function DesktopAuthView() {
 
 					{mode === "email-password" ? (
 						<form
+							key="email-password"
 							onSubmit={(event) => {
 								event.preventDefault();
 								void submitEmailAuth(emailIntent, email, password);
 							}}
-							className="mt-6 flex flex-col gap-4"
+							className="ss-row-enter mt-6 flex flex-col gap-4"
 						>
 							<div className="flex items-center justify-between gap-2">
 								<div className="flex min-w-0 items-center gap-2">

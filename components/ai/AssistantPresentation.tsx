@@ -175,7 +175,7 @@ type AssistantMessageProps = {
 export function AssistantMessage({ role, content, highlights }: AssistantMessageProps) {
 	return (
 		<div
-			className={`rounded-2xl border p-3.5 text-xs leading-relaxed ${
+			className={`ss-row-enter rounded-2xl border p-3.5 text-xs leading-relaxed ${
 				role === "user"
 					? "ml-auto max-w-[85%] border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
 					: "mr-auto max-w-[92%] border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"

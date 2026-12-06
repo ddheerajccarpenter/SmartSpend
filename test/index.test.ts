@@ -35,7 +35,12 @@ import {
 	MobileHowItWorksView,
 	MobilePublicView,
 } from "../components/mobile/MobilePublicView.tsx";
-import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/States.tsx";
+import {
+	EmptyState,
+	ErrorState,
+	LoadingSkeleton,
+	skeletonVariantForPath,
+} from "../components/ui/States.tsx";
 import { SupabaseConfigProvider } from "../lib/supabase/config-context.tsx";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "../lib/theme.tsx";
 import { APP_NAV_DESTINATIONS, DESIGN_TOKENS } from "../lib/tokens.ts";
@@ -114,6 +119,16 @@ it("renders reusable empty, loading, error, transaction, and commitment componen
 
 	const loadingHtml = renderToStaticMarkup(createElement(LoadingSkeleton, { rows: 2 }));
 	expect(loadingHtml).toContain('role="status"');
+	expect(loadingHtml).toContain("ss-skeleton");
+
+	for (const path of ["/home", "/activity", "/budget", "/insights", "/settings"]) {
+		const variant = skeletonVariantForPath(path);
+		const variantHtml = renderToStaticMarkup(
+			createElement(LoadingSkeleton, { variant, label: "Loading SmartSpend" }),
+		);
+		expect(variantHtml).toContain('role="status"');
+		expect(variantHtml).toContain("ss-skeleton");
+	}
 
 	const errorHtml = renderToStaticMarkup(
 		createElement(ErrorState, {
