@@ -2,18 +2,14 @@
 
 import {
 	faArrowLeft,
-	faBars,
 	faEnvelope,
 	faEye,
 	faEyeSlash,
 	faLock,
-	faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
 import { useId, useState } from "react";
-import { BrandMark } from "@/components/BrandMark";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { MobilePublicHeader } from "@/components/mobile/MobilePublicView";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
 import { ErrorState } from "@/components/ui/States";
@@ -33,7 +29,6 @@ export function MobileAuthView() {
 		sendPasswordReset,
 	} = useSupabaseAuthActions();
 
-	const [menuOpen, setMenuOpen] = useState(false);
 	const [step, setStep] = useState<PhoneAuthStep>("choose");
 	const [emailIntent, setEmailIntent] = useState<"signin" | "signup">("signin");
 	const [email, setEmail] = useState("");
@@ -56,37 +51,7 @@ export function MobileAuthView() {
 
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
-				<div className="flex h-14 items-center justify-between gap-2 px-4">
-					<Link href="/" aria-label="SmartSpend Home" className="ss-focus rounded-full">
-						<BrandMark compact showWordmark={false} />
-					</Link>
-					<div className="flex items-center gap-1.5">
-						<ThemeToggle variant="compact" />
-						<IconButton
-							icon={menuOpen ? faXmark : faBars}
-							label={menuOpen ? "Close menu" : "Open menu"}
-							aria-expanded={menuOpen}
-							size="sm"
-							onClick={() => setMenuOpen((prev) => !prev)}
-						/>
-					</div>
-				</div>
-				{menuOpen ? (
-					<nav
-						aria-label="Phone auth menu"
-						className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
-					>
-						<Link
-							href="/"
-							onClick={() => setMenuOpen(false)}
-							className="ss-focus font-primary flex min-h-11 items-center rounded-2xl px-3 text-xs font-semibold text-[var(--text)]"
-						>
-							Back to Home
-						</Link>
-					</nav>
-				) : null}
-			</header>
+			<MobilePublicHeader activeRoute="/auth" />
 
 			<main className="px-4 py-8">
 				<div className="ss-surface mx-auto max-w-sm rounded-3xl p-5">

@@ -16,7 +16,11 @@ import {
 	DesktopSettingsView,
 } from "../components/desktop/DesktopAppViews.tsx";
 import { DesktopAuthView } from "../components/desktop/DesktopAuthView.tsx";
-import { DesktopPublicView } from "../components/desktop/DesktopPublicView.tsx";
+import {
+	DesktopAboutView,
+	DesktopHowItWorksView,
+	DesktopPublicView,
+} from "../components/desktop/DesktopPublicView.tsx";
 import { CommitmentRow, TransactionRow } from "../components/financial/FinancialDisplay.tsx";
 import {
 	MobileActivityView,
@@ -26,7 +30,11 @@ import {
 	MobileSettingsView,
 } from "../components/mobile/MobileAppViews.tsx";
 import { MobileAuthView } from "../components/mobile/MobileAuthView.tsx";
-import { MobilePublicView } from "../components/mobile/MobilePublicView.tsx";
+import {
+	MobileAboutView,
+	MobileHowItWorksView,
+	MobilePublicView,
+} from "../components/mobile/MobilePublicView.tsx";
 import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/States.tsx";
 import { SupabaseConfigProvider } from "../lib/supabase/config-context.tsx";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "../lib/theme.tsx";
@@ -158,11 +166,33 @@ it("renders separate Phone and Desktop UI trees cleanly across all 7 routes with
 	expect(switchedPublic).toContain('data-ui-variant="phone"');
 	expect(switchedPublic).toContain('data-ui-variant="desktop"');
 	expect(switchedPublic).toContain("Why...");
-	expect(switchedPublic).toContain("1. Set your budget");
-	expect(switchedPublic).toContain("2. Record expenses");
-	expect(switchedPublic).toContain("3. Understand spending");
 	expect(switchedPublic).toContain("Say in local language");
+	expect(switchedPublic).toContain('href="/about"');
+	expect(switchedPublic).toContain('href="/how-it-works"');
+	expect(switchedPublic).not.toContain('href="#');
+	expect(switchedPublic).not.toContain("1. Set your budget");
 	expect(switchedPublic).not.toContain("Phase ");
+
+	const switchedAbout = wrap(
+		createElement(DeviceViewportSwitch, {
+			phone: createElement(MobileAboutView),
+			desktop: createElement(DesktopAboutView),
+		}),
+	);
+	expect(switchedAbout).toContain("About SmartSpend");
+	expect(switchedAbout).toContain("Built for student budgets");
+	expect(switchedAbout).not.toContain("1. Set your budget");
+
+	const switchedHow = wrap(
+		createElement(DeviceViewportSwitch, {
+			phone: createElement(MobileHowItWorksView),
+			desktop: createElement(DesktopHowItWorksView),
+		}),
+	);
+	expect(switchedHow).toContain("1. Set your budget");
+	expect(switchedHow).toContain("2. Record expenses");
+	expect(switchedHow).toContain("3. Understand spending");
+	expect(switchedHow).not.toContain("Built for student budgets");
 
 	const mobileAuthHtml = wrap(createElement(MobileAuthView));
 	expect(mobileAuthHtml).toContain("Sign In / Up");
