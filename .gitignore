@@ -1,0 +1,31 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# Private SQL
+/sql/
+**/*.sql
+
+# Private Markdown
+**/*.md
+
+# Only the root README is permitted
+!/README.md
+
+# Dependencies and generated output
+node_modules/
+.next/
+.vinext/
+.open-next/
+dist/
+.wrangler/
+.cloudflare/
+
+# Logs and local OS files
+*.log
+.DS_Store
