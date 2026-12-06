@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => ({
 				? {
 						SUPABASE_URL: bindings.secret(),
 						SUPABASE_PUBLISHABLE_KEY: bindings.secret(),
+						GEMINI_API_KEY: bindings.secret(),
+						GEMINI_MODEL: bindings.secret(),
 					}
 				: {}),
 		},

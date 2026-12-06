@@ -63,6 +63,12 @@ export function BudgetProgress({
 }: BudgetProgressProps) {
 	const hasValue = typeof percent === "number" && Number.isFinite(percent);
 	const clamped = hasValue ? Math.max(0, Math.min(100, percent)) : 0;
+	const budgetState =
+		clamped >= 100
+			? { label: "Limit reached", color: "#c44545" }
+			: clamped >= 80
+				? { label: "Near limit", color: "#ac861c" }
+				: { label: "Within budget", color: "#39865c" };
 
 	return (
 		<div className="ss-surface rounded-2xl p-4">
@@ -71,7 +77,7 @@ export function BudgetProgress({
 					{label}
 				</span>
 				<span className="tabular-nums text-xs text-[var(--text-muted)]">
-					{hasValue ? `${clamped}%` : "Not set"}
+					{hasValue ? `${budgetState.label} · ${Math.floor(percent)}%` : "Not set"}
 				</span>
 			</div>
 			<div
@@ -85,7 +91,10 @@ export function BudgetProgress({
 				{hasValue ? (
 					<div
 						className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
-						style={{ width: `${clamped}%` }}
+						style={{
+							width: `${clamped}%`,
+							backgroundColor: budgetState.color,
+						}}
 					/>
 				) : null}
 			</div>

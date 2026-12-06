@@ -15,15 +15,14 @@ import {
 } from "@/lib/finance/dates";
 import { formatPaise, paiseToEditableString, parseRupeesToPaise } from "@/lib/finance/money";
 import { type ActivityPeriodFilter, useActivityFeed } from "@/lib/finance/use-activity-feed";
+import { useInsightsAi } from "@/lib/gemini/use-expense-ai";
 import type { CommitmentRow } from "@/lib/supabase/types";
 import {
-	faArrowRight,
 	faCalendar,
 	faChartSimple,
 	faChevronLeft,
 	faChevronRight,
 	faMagnifyingGlass,
-	faMicrophone,
 	faPlus,
 	faReceipt,
 	faRightFromBracket,
@@ -34,11 +33,17 @@ import {
 	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import { ExpenseHome } from "@/components/expense/ExpenseHome";
+import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AssistantInput, InsightCard, SuggestionChip } from "@/components/ai/AssistantPresentation";
+import {
+	AssistantInput,
+	AssistantMessage,
+	InsightCard,
+	SuggestionChip,
+} from "@/components/ai/AssistantPresentation";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
 import {
 	BudgetProgress,
@@ -85,182 +90,8 @@ function describeDesktopSafeToSpend(
 export function DesktopHomeView() {
 	return (
 		<DesktopAppShell>
-			{({ openQuickExpense }) => <DesktopHomeContent openQuickExpense={openQuickExpense} />}
+			{({ openQuickExpense }) => <ExpenseHome onEdit={(row) => openQuickExpense("", row)} />}
 		</DesktopAppShell>
-	);
-}
-
-function DesktopHomeContent({
-	openQuickExpense,
-}: {
-	openQuickExpense: (
-		initialText?: string,
-		editingExpense?: import("@/lib/supabase/types").ExpenseRow | null,
-	) => void;
-}) {
-	const { summary, deleteExpense } = useFinance();
-	const [quickText, setQuickText] = useState("");
-	const [voiceNotice, setVoiceNotice] = useState(false);
-	const [actionError, setActionError] = useState<string | null>(null);
-	const quickInputId = useId();
-
-	const currency = summary?.profile.currency ?? "INR";
-	const safeInfo = describeDesktopSafeToSpend(
-		summary?.safeToSpend.safeToSpendMinor ?? null,
-		currency,
-		summary?.monthlyExpenseTotalMinor ?? 0,
-		summary?.unpaidCommitmentTotalMinor ?? 0,
-	);
-	const budgetMinor = summary?.budget ? Number(summary.budget.amount_minor) : null;
-	const progressPercent =
-		budgetMinor && budgetMinor > 0
-			? Math.round(((summary?.monthlyExpenseTotalMinor ?? 0) * 100) / budgetMinor)
-			: null;
-
-	return (
-		<div className="flex flex-col gap-8">
-			<div className="grid grid-cols-12 items-start gap-8">
-				<section className="ss-surface col-span-7 rounded-3xl p-7">
-					<SectionHeader
-						title="Quick expense"
-						subtitle="Type an expense note or open the full entry dialog."
-					/>
-
-					<form
-						onSubmit={(event) => {
-							event.preventDefault();
-							openQuickExpense(quickText.trim(), null);
-						}}
-						className="mt-5 flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-2 pl-5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]"
-					>
-						<label htmlFor={quickInputId} className="sr-only">
-							Text to add expense in local language
-						</label>
-						<input
-							id={quickInputId}
-							type="text"
-							value={quickText}
-							onChange={(event) => setQuickText(event.target.value)}
-							placeholder="₹80 auto fare"
-							className="min-w-0 flex-1 bg-transparent py-2 text-base text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
-						/>
-						<IconButton
-							type="submit"
-							icon={faArrowRight}
-							label="Open expense dialog"
-							variant="accent"
-							size="md"
-						/>
-					</form>
-
-					<div className="my-5 flex items-center gap-4">
-						<span className="flex-1 border-t border-[var(--border)]" />
-						<span className="font-display text-sm font-bold uppercase text-[var(--text-muted)]">
-							Or
-						</span>
-						<span className="flex-1 border-t border-[var(--border)]" />
-					</div>
-
-					<button
-						type="button"
-						aria-disabled="true"
-						onClick={() => setVoiceNotice((prev) => !prev)}
-						aria-label="Voice expense entry (coming soon)"
-						className="ss-pressable ss-focus flex w-full items-center gap-4 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-6 py-4 text-left hover:text-[var(--text)]"
-					>
-						<span
-							aria-hidden="true"
-							className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg text-[var(--text-muted)]"
-						>
-							<FontAwesomeIcon icon={faMicrophone} />
-						</span>
-						<div className="min-w-0">
-							<p className="font-primary text-sm font-semibold text-[var(--text)]">
-								Say in local language
-							</p>
-							<p className="mt-0.5 text-xs text-[var(--text-muted)]">
-								{voiceNotice
-									? "Voice expense capture is coming soon. Type your expense above for now."
-									: "Speak in English or Hinglish to capture expenses (coming soon)."}
-							</p>
-						</div>
-					</button>
-				</section>
-
-				<div className="col-span-5 flex flex-col gap-5">
-					<FinancialSummaryCard
-						title="Safe to spend"
-						primaryValue={safeInfo.value}
-						emptyLabel="Set your budget"
-						supportingText={safeInfo.supportingText}
-						action={
-							<Link
-								href="/budget"
-								className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)]"
-							>
-								{budgetMinor !== null ? "Manage" : "Set budget"}
-							</Link>
-						}
-					/>
-					<BudgetProgress
-						label="Budget overview"
-						percent={progressPercent}
-						emptyText="Set a monthly budget to track spending progress."
-					/>
-				</div>
-			</div>
-
-			<section className="border-t border-[var(--border)] pt-6">
-				<SectionHeader
-					title="Recent expenses"
-					action={
-						<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-							<FontAwesomeIcon icon={faPlus} className="text-xs" />
-							<span>Add expense</span>
-						</PrimaryButton>
-					}
-				/>
-				{actionError ? (
-					<div className="mt-3">
-						<ErrorState title="Action blocked" description={actionError} />
-					</div>
-				) : null}
-				<div className="mt-4 flex flex-col gap-2.5">
-					{summary && summary.recentExpenses.length > 0 ? (
-						summary.recentExpenses.slice(0, 6).map((expense) => (
-							<TransactionRow
-								key={expense.id}
-								icon={getCategoryIcon(expense.category)}
-								description={expense.description || expense.category}
-								categoryLabel={expense.category}
-								date={expense.expense_date}
-								amount={formatPaise(expense.amount_minor, currency)}
-								onEdit={() => openQuickExpense("", expense)}
-								onDelete={() => {
-									setActionError(null);
-									void deleteExpense(expense.id).catch((err) =>
-										setActionError(
-											err instanceof Error ? err.message : "Unable to delete expense.",
-										),
-									);
-								}}
-							/>
-						))
-					) : (
-						<EmptyState
-							icon={faReceipt}
-							title="No expenses yet."
-							description="Add an expense to see your latest transactions here."
-							action={
-								<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-									Add your first expense
-								</PrimaryButton>
-							}
-						/>
-					)}
-				</div>
-			</section>
-		</div>
 	);
 }
 
@@ -505,9 +336,13 @@ function DesktopBudgetContent() {
 				: "Not set";
 
 	const progressPercent =
-		budgetMinor && budgetMinor > 0
-			? Math.round(((summary?.monthlyExpenseTotalMinor ?? 0) * 100) / budgetMinor)
-			: null;
+		budgetMinor === null
+			? null
+			: budgetMinor === 0
+				? 100
+				: (((summary?.monthlyExpenseTotalMinor ?? 0) + (summary?.unpaidCommitmentTotalMinor ?? 0)) *
+						100) /
+					budgetMinor;
 
 	const openBudgetEditor = () => {
 		setBudgetError(null);
@@ -645,7 +480,7 @@ function DesktopBudgetContent() {
 							}
 						/>
 						<BudgetProgress
-							label="Spending progress"
+							label="Spent and reserved"
 							percent={progressPercent}
 							emptyText="Set a monthly budget to see usage progress."
 						/>
@@ -910,9 +745,14 @@ export function DesktopInsightsView() {
 }
 
 function DesktopInsightsContent() {
-	const { summary } = useFinance();
+	const { summary, periodMonth } = useFinance();
 	const [question, setQuestion] = useState("");
 	const currency = summary?.profile.currency ?? "INR";
+	const ai = useInsightsAi(
+		periodMonth,
+		Boolean(summary?.monthExpenses.length),
+		JSON.stringify(summary?.categoryBreakdown),
+	);
 
 	const weeklyTotal = summary?.weeklyExpenseTotalMinor ?? 0;
 	const monthlyTotal = summary?.monthlyExpenseTotalMinor ?? 0;
@@ -955,6 +795,7 @@ function DesktopInsightsContent() {
 							}
 						/>
 					</div>
+					<SpendingByDay />
 					<CategoryChartContainer title="Category breakdown" hasData={categories.length > 0}>
 						<div className="flex flex-col gap-3">
 							{categories.map((item) => (
@@ -983,32 +824,71 @@ function DesktopInsightsContent() {
 				<div className="col-span-5 flex flex-col gap-5">
 					<InsightCard
 						title="Spending observations"
-						description="Personal spending highlights will appear here once assistant insights are enabled."
+						description={
+							ai.observations?.headline ??
+							"Grounded summary highlights based on your current month's ledger."
+						}
+						observations={ai.observations?.observations}
+						loading={ai.observationsLoading}
+						error={ai.observationsError}
+						statusLabel={ai.observations ? "Updated" : undefined}
+						statusTone={ai.observations ? "positive" : "neutral"}
+						onRefresh={() => void ai.loadObservations()}
 					/>
 					<section className="ss-surface rounded-3xl p-5">
 						<div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 							<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 								Ask SmartSpend
 							</h2>
-							<StatusPill>Coming soon</StatusPill>
 						</div>
 						<div className="mb-4 flex flex-wrap gap-2">
 							{DESKTOP_SUGGESTIONS.map((chip) => (
 								<SuggestionChip
 									key={chip}
 									label={chip}
+									disabled={ai.asking}
 									selected={question === chip}
-									onSelect={setQuestion}
+									onSelect={(selectedChip) => {
+										setQuestion(selectedChip);
+										void ai.askQuestion(selectedChip).then((ok) => {
+											if (ok) setQuestion("");
+										});
+									}}
 								/>
 							))}
 						</div>
-						<AssistantInput value={question} onChange={setQuestion} disabled />
-						<div className="mt-4">
-							<EmptyState
-								icon={faWandMagicSparkles}
-								title="Assistant coming soon"
-								description="Spending Q&A and tailored budget guidance will be available here soon."
-							/>
+						<AssistantInput
+							value={question}
+							onChange={setQuestion}
+							loading={ai.asking}
+							onSubmit={() => {
+								void ai.askQuestion(question).then((ok) => {
+									if (ok) setQuestion("");
+								});
+							}}
+						/>
+						{ai.askError ? (
+							<div className="mt-3">
+								<ErrorState title="Assistant error" description={ai.askError} />
+							</div>
+						) : null}
+						<div className="mt-4 flex flex-col gap-2.5">
+							{ai.messages.length > 0 ? (
+								ai.messages.map((turn) => (
+									<AssistantMessage
+										key={turn.id}
+										role={turn.role}
+										content={turn.content}
+										highlights={turn.highlights}
+									/>
+								))
+							) : (
+								<EmptyState
+									icon={faWandMagicSparkles}
+									title="Ask about your budget"
+									description="Questions are answered strictly from your current month's budget, commitments, and expenses."
+								/>
+							)}
 						</div>
 					</section>
 				</div>

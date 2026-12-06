@@ -178,3 +178,15 @@ export function formatMonthLabel(periodMonth: string): string {
 		timeZone: "UTC",
 	}).format(dt);
 }
+
+export function nextLocalDayStart(timeZone: string, now = new Date()): number {
+	const today = getTodayDateInTimeZone(timeZone, now);
+	let low = now.getTime(),
+		high = low + 48 * 60 * 60 * 1000;
+	while (high - low > 1) {
+		const middle = Math.floor((high + low) / 2);
+		if (getTodayDateInTimeZone(timeZone, new Date(middle)) === today) low = middle;
+		else high = middle;
+	}
+	return high;
+}

@@ -5,6 +5,7 @@ import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/finance/categori
 import { useFinance } from "@/lib/finance/client-context";
 import { DEFAULT_TIMEZONE, getTodayDateInTimeZone, isValidIsoDate } from "@/lib/finance/dates";
 import { paiseToEditableString, parseRupeesToPaise } from "@/lib/finance/money";
+import type { ExpensePrefillDraft } from "@/lib/gemini/use-expense-ai";
 import type { ExpenseRow } from "@/lib/supabase/types";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
@@ -15,6 +16,7 @@ type QuickExpenseSheetProps = {
 	open: boolean;
 	onClose: () => void;
 	initialText?: string;
+	initialDraft?: ExpensePrefillDraft | null;
 	editingExpense?: ExpenseRow | null;
 	presentation?: "sheet" | "modal";
 	onSaved?: () => void;
@@ -31,6 +33,7 @@ export function QuickExpenseSheet({
 	open,
 	onClose,
 	initialText = "",
+	initialDraft = null,
 	editingExpense = null,
 	presentation = "sheet",
 	onSaved,
@@ -43,6 +46,7 @@ export function QuickExpenseSheet({
 	const [description, setDescription] = useState(initialText);
 	const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0].id);
 	const [date, setDate] = useState<string>(defaultDate);
+	const [transcriptNote, setTranscriptNote] = useState<string | null>(null);
 	const [clientRequestId, setClientRequestId] = useState<string>(generateRequestId);
 	const [submitting, setSubmitting] = useState(false);
 	const [formError, setFormError] = useState<string | null>(null);
@@ -55,14 +59,23 @@ export function QuickExpenseSheet({
 			setDescription(editingExpense.description);
 			setCategory(editingExpense.category);
 			setDate(editingExpense.expense_date);
+			setTranscriptNote(null);
+		} else if (initialDraft) {
+			setAmount(initialDraft.amount ?? "");
+			setDescription(initialDraft.description ?? initialText);
+			setCategory(initialDraft.category ?? EXPENSE_CATEGORIES[0].id);
+			setDate(initialDraft.expenseDate ?? defaultDate);
+			setTranscriptNote(initialDraft.transcript ?? null);
+			setClientRequestId(generateRequestId());
 		} else {
 			setAmount("");
 			setDescription(initialText);
 			setCategory(EXPENSE_CATEGORIES[0].id);
 			setDate(defaultDate);
+			setTranscriptNote(null);
 			setClientRequestId(generateRequestId());
 		}
-	}, [open, editingExpense, initialText, defaultDate]);
+	}, [open, editingExpense, initialText, initialDraft, defaultDate]);
 
 	const Container = presentation === "modal" ? Modal : BottomSheet;
 
@@ -127,6 +140,13 @@ export function QuickExpenseSheet({
 				}}
 				className="flex flex-col gap-4"
 			>
+				{transcriptNote ? (
+					<div className="ss-surface-secondary rounded-2xl px-3.5 py-2.5 text-xs text-[var(--text-muted)]">
+						<span className="font-primary font-semibold text-[var(--text)]">Detected note: </span>
+						&ldquo;{transcriptNote}&rdquo;
+					</div>
+				) : null}
+
 				<AmountField
 					label="Amount"
 					placeholder="0.00"

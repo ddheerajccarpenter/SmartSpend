@@ -119,8 +119,10 @@ function MobilePublicFrame({
 			<footer className="border-t border-[var(--border)]">
 				<div className="flex items-center justify-between px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
-					<div className="flex items-center gap-4">
-						<Link href="/about" className="ss-focus hover:text-[var(--text)]">
+					<div className="flex flex-wrap items-center gap-4">
+						<Link href="/expense-guide">Expense guide</Link>
+<Link href="/privacy">Privacy</Link>
+<Link href="/about" className="ss-focus hover:text-[var(--text)]">
 							About
 						</Link>
 						<Link href="/how-it-works" className="ss-focus hover:text-[var(--text)]">

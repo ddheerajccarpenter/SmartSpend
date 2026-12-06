@@ -6,6 +6,7 @@ import { SupabaseConfigProvider } from "@/lib/supabase/config-context";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import "./globals.css";
+import {ClipboardScope} from "@/components/ClipboardScope";
 
 config.autoAddCss = false;
 
@@ -30,8 +31,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
-			<body className="antialiased">
-				<ThemeProvider>
+			<body className="antialiased" suppressHydrationWarning>
+				<ClipboardScope/><ThemeProvider>
 					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>
 				</ThemeProvider>
 			</body>

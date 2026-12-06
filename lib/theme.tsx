@@ -49,15 +49,17 @@ function applyThemeToDocument(preference: ThemePreference, resolved: ResolvedThe
 }
 
 export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
-	const [preference, setPreferenceState] = useState<ThemePreference>(() => readStoredPreference());
-	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => resolveSystemTheme());
+	// Keep initial SSR + first client hydration pass identical; THEME_INIT_SCRIPT handles pre-paint theming.
+	const [preference, setPreferenceState] = useState<ThemePreference>("system");
+	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>("light");
+	const [hydrated, setHydrated] = useState(false);
 
 	const resolvedTheme: ResolvedTheme = preference === "system" ? systemTheme : preference;
 
 	useEffect(() => {
-		const stored = readStoredPreference();
-		setPreferenceState(stored);
+		setPreferenceState(readStoredPreference());
 		setSystemTheme(resolveSystemTheme());
+		setHydrated(true);
 	}, []);
 
 	useEffect(() => {
@@ -71,8 +73,9 @@ export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
 	}, []);
 
 	useEffect(() => {
+		if (!hydrated) return;
 		applyThemeToDocument(preference, resolvedTheme);
-	}, [preference, resolvedTheme]);
+	}, [hydrated, preference, resolvedTheme]);
 
 	const setPreference = useCallback((next: ThemePreference) => {
 		setPreferenceState(next);

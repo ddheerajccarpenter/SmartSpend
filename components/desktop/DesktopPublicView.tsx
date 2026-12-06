@@ -100,7 +100,9 @@ function DesktopPublicFrame({
 						<Link href="/" className="ss-focus hover:text-[var(--text)]">
 							Home
 						</Link>
-						<Link href="/about" className="ss-focus hover:text-[var(--text)]">
+						<Link href="/expense-guide">Expense guide</Link>
+<Link href="/privacy">Privacy</Link>
+<Link href="/about" className="ss-focus hover:text-[var(--text)]">
 							About
 						</Link>
 						<Link href="/how-it-works" className="ss-focus hover:text-[var(--text)]">

@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { FinanceProvider, useFinance } from "@/lib/finance/client-context";
+import type { ExpensePrefillDraft } from "@/lib/gemini/use-expense-ai";
 import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -17,7 +18,10 @@ import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton } from "@/components/ui/States";
 
 export type DesktopAppShellContext = {
-	openQuickExpense: (initialText?: string, editingExpense?: ExpenseRow | null) => void;
+	openQuickExpense: (
+		initial?: string | ExpensePrefillDraft,
+		editingExpense?: ExpenseRow | null,
+	) => void;
 };
 
 type DesktopAppShellProps = {
@@ -76,6 +80,7 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogInitialText, setDialogInitialText] = useState("");
+	const [dialogInitialDraft, setDialogInitialDraft] = useState<ExpensePrefillDraft | null>(null);
 	const [editingExpense, setEditingExpense] = useState<ExpenseRow | null>(null);
 
 	useEffect(() => {
@@ -84,11 +89,20 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 		}
 	}, [unauthorized, pathname, router]);
 
-	const openQuickExpense = useCallback((initialText = "", expense: ExpenseRow | null = null) => {
-		setDialogInitialText(initialText);
-		setEditingExpense(expense);
-		setDialogOpen(true);
-	}, []);
+	const openQuickExpense = useCallback(
+		(initial: string | ExpensePrefillDraft = "", expense: ExpenseRow | null = null) => {
+			if (typeof initial === "string") {
+				setDialogInitialText(initial);
+				setDialogInitialDraft(null);
+			} else {
+				setDialogInitialText(initial.description ?? "");
+				setDialogInitialDraft(initial);
+			}
+			setEditingExpense(expense);
+			setDialogOpen(true);
+		},
+		[],
+	);
 
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
@@ -99,15 +113,17 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 					</Link>
 
 					<div className="flex items-center gap-3">
-						<PrimaryButton
-							size="sm"
-							disabled={unauthorized || !summary}
-							onClick={() => openQuickExpense("", null)}
-						>
-							<FontAwesomeIcon icon={faPlus} className="text-xs" />
-							<span>Add expense</span>
-						</PrimaryButton>
-						<ThemeToggle variant="compact" />
+						{pathname !== "/home" && (
+							<PrimaryButton
+								size="sm"
+								disabled={unauthorized || !summary}
+								onClick={() => openQuickExpense("", null)}
+							>
+								<FontAwesomeIcon icon={faPlus} className="text-xs" />
+								<span>Add expense</span>
+							</PrimaryButton>
+						)}
+						{pathname === "/home" && <ThemeToggle variant="compact" />}
 						<Link
 							href={onSettings ? "/home" : "/settings"}
 							aria-label={onSettings ? "Back to Home" : "Open Account and Settings"}
@@ -160,6 +176,7 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 				open={dialogOpen}
 				onClose={() => setDialogOpen(false)}
 				initialText={dialogInitialText}
+				initialDraft={dialogInitialDraft}
 				editingExpense={editingExpense}
 				presentation="modal"
 			/>

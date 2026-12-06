@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import type { ReactNode } from "react";
 import type { ExpenseCategory } from "@/lib/finance/categories";
 import type {
@@ -11,6 +19,7 @@ import type {
 import {
 	DEFAULT_TIMEZONE,
 	getTodayDateInTimeZone,
+	nextLocalDayStart,
 	normalizePeriodMonth,
 } from "@/lib/finance/dates";
 import { getBrowserSupabaseClient, resetBrowserSupabaseClientCache } from "@/lib/supabase/client";
@@ -36,6 +45,7 @@ export type FinancialSummaryPayload = {
 		totalMinor: number;
 		items: CategorySummaryItem[];
 	};
+	monthExpenses: ExpenseRow[];
 	recentExpenses: ExpenseRow[];
 	commitments: CommitmentRow[];
 };
@@ -92,6 +102,15 @@ type FinanceContextValue = {
 	signOut: () => Promise<void>;
 };
 
+const changeSignal = "smartspend-finance-change";
+export function notifyFinanceChanged() {
+	// Other tabs re-fetch with their own session. Never put records or identifiers in storage.
+	try {
+		localStorage.setItem(changeSignal, crypto.randomUUID());
+	} catch {
+		/* Polling remains available. */
+	}
+}
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -111,6 +130,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 		err.status = res.status;
 		throw err;
 	}
+	if (init?.method && init.method !== "GET") notifyFinanceChanged();
 	return payload;
 }
 
@@ -132,7 +152,9 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 	const [error, setError] = useState<string | null>(null);
 	const [unauthorized, setUnauthorized] = useState(false);
 
+	const sequence = useRef(0);
 	const loadSummary = useCallback(async (targetMonth: string) => {
+		const serial = ++sequence.current;
 		setLoading(true);
 		setError(null);
 		try {
@@ -140,9 +162,13 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				`/api/summary?month=${encodeURIComponent(targetMonth)}`,
 				{ method: "GET", cache: "no-store" },
 			);
-			setSummary(data);
+			if (serial !== sequence.current) return;
+			setSummary((previous) =>
+				JSON.stringify(previous) === JSON.stringify(data) ? previous : data,
+			);
 			setUnauthorized(false);
 		} catch (err) {
+			if (serial !== sequence.current) return;
 			const status = (err as { status?: number }).status;
 			if (status === 401) {
 				setUnauthorized(true);
@@ -151,7 +177,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 				setError(err instanceof Error ? err.message : "Unable to load SmartSpend data.");
 			}
 		} finally {
-			setLoading(false);
+			if (serial === sequence.current) setLoading(false);
 		}
 	}, []);
 
@@ -163,6 +189,54 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 		await loadSummary(periodMonth);
 	}, [loadSummary, periodMonth]);
 
+	useEffect(() => {
+		const reload = () => {
+			if (!document.hidden) void refresh();
+		};
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === changeSignal) reload();
+		};
+		window.addEventListener("storage", onStorage);
+		const timer = setInterval(reload, 30000);
+		window.addEventListener("focus", reload);
+		window.addEventListener("online", reload);
+		document.addEventListener("visibilitychange", reload);
+		return () => {
+			clearInterval(timer);
+			window.removeEventListener("storage", onStorage);
+			window.removeEventListener("focus", reload);
+			window.removeEventListener("online", reload);
+			document.removeEventListener("visibilitychange", reload);
+		};
+	}, [refresh]);
+	useEffect(() => {
+		const subscription = getBrowserSupabaseClient(supabaseEnv)?.auth.onAuthStateChange(
+			(event, session) => {
+				if (
+					event === "SIGNED_OUT" ||
+					(event === "SIGNED_IN" && session?.user.id !== summary?.profile.id)
+				) {
+					++sequence.current;
+					setSummary(null);
+					setUnauthorized(event === "SIGNED_OUT");
+					if (event === "SIGNED_IN") void refresh();
+				}
+			},
+		);
+		return () => subscription?.data.subscription.unsubscribe();
+	}, [supabaseEnv, refresh, summary?.profile.id]);
+
+	useEffect(() => {
+		if (!summary?.todayDate) return;
+		const midnight = nextLocalDayStart(summary.profile.timezone);
+		const timer = setTimeout(
+			() => {
+				void refresh();
+			},
+			Math.max(1, midnight - Date.now() + 50),
+		);
+		return () => clearTimeout(timer);
+	}, [summary?.todayDate, summary?.profile.timezone, refresh]);
 	const setPeriodMonth = useCallback((month: string) => {
 		const normalized = normalizePeriodMonth(month);
 		if (normalized) {

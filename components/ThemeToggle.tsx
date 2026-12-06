@@ -12,7 +12,7 @@ const THEME_OPTIONS: Array<{
 }> = [
 	{ value: "light", label: "Light", icon: faSun },
 	{ value: "dark", label: "Dark", icon: faMoon },
-	{ value: "system", label: "System", icon: faCircleHalfStroke },
+	{ value: "system", label: "Follow system", icon: faCircleHalfStroke },
 ];
 
 type ThemeToggleProps = {
@@ -20,7 +20,7 @@ type ThemeToggleProps = {
 };
 
 export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
-	const { preference, setPreference } = useTheme();
+	const { preference, resolvedTheme, setPreference } = useTheme();
 
 	if (variant === "segmented") {
 		return (
@@ -53,9 +53,8 @@ export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 		);
 	}
 
-	const currentIndex = THEME_OPTIONS.findIndex((item) => item.value === preference);
-	const current = THEME_OPTIONS[currentIndex >= 0 ? currentIndex : 2];
-	const next = THEME_OPTIONS[(currentIndex + 1) % THEME_OPTIONS.length];
+	const current = THEME_OPTIONS[resolvedTheme === "dark" ? 1 : 0];
+	const next = THEME_OPTIONS[resolvedTheme === "dark" ? 0 : 1];
 
 	return (
 		<button

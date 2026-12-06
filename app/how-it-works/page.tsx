@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import {pageMetadata} from "@/lib/site";
+export const generateMetadata=()=>pageMetadata("/how-it-works");
+
 import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
 import { DesktopHowItWorksView } from "@/components/desktop/DesktopPublicView";
 import { MobileHowItWorksView } from "@/components/mobile/MobilePublicView";
 
-export const metadata: Metadata = {
-	title: "How It Works — SmartSpend",
-};
+
 
 export default function HowItWorksPage() {
 	return (

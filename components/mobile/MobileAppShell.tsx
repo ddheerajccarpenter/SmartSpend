@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { FinanceProvider, useFinance } from "@/lib/finance/client-context";
+import type { ExpensePrefillDraft } from "@/lib/gemini/use-expense-ai";
 import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -16,7 +17,10 @@ import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton } from "@/components/ui/States";
 
 export type MobileAppShellContext = {
-	openQuickExpense: (initialText?: string, editingExpense?: ExpenseRow | null) => void;
+	openQuickExpense: (
+		initial?: string | ExpensePrefillDraft,
+		editingExpense?: ExpenseRow | null,
+	) => void;
 };
 
 type MobileAppShellProps = {
@@ -31,6 +35,7 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [sheetInitialText, setSheetInitialText] = useState("");
+	const [sheetInitialDraft, setSheetInitialDraft] = useState<ExpensePrefillDraft | null>(null);
 	const [editingExpense, setEditingExpense] = useState<ExpenseRow | null>(null);
 
 	useEffect(() => {
@@ -39,11 +44,20 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 		}
 	}, [unauthorized, pathname, router]);
 
-	const openQuickExpense = useCallback((initialText = "", expense: ExpenseRow | null = null) => {
-		setSheetInitialText(initialText);
-		setEditingExpense(expense);
-		setSheetOpen(true);
-	}, []);
+	const openQuickExpense = useCallback(
+		(initial: string | ExpensePrefillDraft = "", expense: ExpenseRow | null = null) => {
+			if (typeof initial === "string") {
+				setSheetInitialText(initial);
+				setSheetInitialDraft(null);
+			} else {
+				setSheetInitialText(initial.description ?? "");
+				setSheetInitialDraft(initial);
+			}
+			setEditingExpense(expense);
+			setSheetOpen(true);
+		},
+		[],
+	);
 
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
@@ -53,15 +67,17 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 						<BrandMark compact showWordmark={false} />
 					</Link>
 					<div className="flex items-center gap-1.5">
-						<IconButton
-							icon={faPlus}
-							label="Quick add expense"
-							variant="accent"
-							size="sm"
-							disabled={unauthorized || !summary}
-							onClick={() => openQuickExpense("", null)}
-						/>
-						<ThemeToggle variant="compact" />
+						{pathname !== "/home" && (
+							<IconButton
+								icon={faPlus}
+								label="Quick add expense"
+								variant="accent"
+								size="sm"
+								disabled={unauthorized || !summary}
+								onClick={() => openQuickExpense("", null)}
+							/>
+						)}
+						{pathname === "/home" && <ThemeToggle variant="compact" />}
 						<Link
 							href={onSettings ? "/home" : "/settings"}
 							aria-label={onSettings ? "Back to Home" : "Account"}
@@ -113,6 +129,7 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 				open={sheetOpen}
 				onClose={() => setSheetOpen(false)}
 				initialText={sheetInitialText}
+				initialDraft={sheetInitialDraft}
 				editingExpense={editingExpense}
 				presentation="sheet"
 			/>

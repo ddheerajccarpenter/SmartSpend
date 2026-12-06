@@ -15,15 +15,14 @@ import {
 } from "@/lib/finance/dates";
 import { formatPaise, paiseToEditableString, parseRupeesToPaise } from "@/lib/finance/money";
 import { type ActivityPeriodFilter, useActivityFeed } from "@/lib/finance/use-activity-feed";
+import { useInsightsAi } from "@/lib/gemini/use-expense-ai";
 import type { CommitmentRow } from "@/lib/supabase/types";
 import {
-	faArrowRight,
 	faCalendar,
 	faChartSimple,
 	faChevronLeft,
 	faChevronRight,
 	faMagnifyingGlass,
-	faMicrophone,
 	faPlus,
 	faReceipt,
 	faRightFromBracket,
@@ -34,11 +33,17 @@ import {
 	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import { ExpenseHome } from "@/components/expense/ExpenseHome";
+import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AssistantInput, InsightCard, SuggestionChip } from "@/components/ai/AssistantPresentation";
+import {
+	AssistantInput,
+	AssistantMessage,
+	InsightCard,
+	SuggestionChip,
+} from "@/components/ai/AssistantPresentation";
 import {
 	BudgetProgress,
 	CategoryChartContainer,
@@ -85,161 +90,8 @@ function describeSafeToSpend(
 export function MobileHomeView() {
 	return (
 		<MobileAppShell>
-			{({ openQuickExpense }) => <MobileHomeContent openQuickExpense={openQuickExpense} />}
+			{({ openQuickExpense }) => <ExpenseHome onEdit={(row) => openQuickExpense("", row)} />}
 		</MobileAppShell>
-	);
-}
-
-function MobileHomeContent({
-	openQuickExpense,
-}: {
-	openQuickExpense: (
-		initialText?: string,
-		editingExpense?: import("@/lib/supabase/types").ExpenseRow | null,
-	) => void;
-}) {
-	const { summary, deleteExpense } = useFinance();
-	const [quickText, setQuickText] = useState("");
-	const [voiceNotice, setVoiceNotice] = useState(false);
-	const [actionError, setActionError] = useState<string | null>(null);
-	const quickInputId = useId();
-
-	const currency = summary?.profile.currency ?? "INR";
-	const safeInfo = describeSafeToSpend(
-		summary?.safeToSpend.safeToSpendMinor ?? null,
-		currency,
-		summary?.monthlyExpenseTotalMinor ?? 0,
-		summary?.unpaidCommitmentTotalMinor ?? 0,
-	);
-	const budgetMinor = summary?.budget ? Number(summary.budget.amount_minor) : null;
-	const progressPercent =
-		budgetMinor && budgetMinor > 0
-			? Math.round(((summary?.monthlyExpenseTotalMinor ?? 0) * 100) / budgetMinor)
-			: null;
-
-	return (
-		<div className="flex flex-col gap-5">
-			<section className="ss-surface rounded-3xl p-4">
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						openQuickExpense(quickText.trim(), null);
-					}}
-					className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1.5 pl-4"
-				>
-					<label htmlFor={quickInputId} className="sr-only">
-						Text to add expenses
-					</label>
-					<input
-						id={quickInputId}
-						type="text"
-						value={quickText}
-						onChange={(event) => setQuickText(event.target.value)}
-						placeholder="₹80 auto fare"
-						className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
-					/>
-					<IconButton
-						type="submit"
-						icon={faArrowRight}
-						label="Open quick expense sheet"
-						variant="accent"
-						size="sm"
-					/>
-				</form>
-
-				<div className="mt-5 flex flex-col items-center pb-2 text-center">
-					<p className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-						Voice to add.
-					</p>
-					<button
-						type="button"
-						aria-disabled="true"
-						onClick={() => setVoiceNotice((prev) => !prev)}
-						aria-label="Voice expense entry (coming soon)"
-						className="ss-pressable ss-focus mt-3 inline-flex h-24 w-24 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-3xl text-[var(--text-muted)]"
-					>
-						<FontAwesomeIcon icon={faMicrophone} />
-					</button>
-					<p className="mt-2.5 max-w-xs text-[11px] text-[var(--text-muted)]">
-						{voiceNotice
-							? "Voice expense capture is coming soon. Use quick text entry above for now."
-							: "Speak in English or Hinglish (coming soon)."}
-					</p>
-				</div>
-			</section>
-
-			<FinancialSummaryCard
-				title="Safe to spend"
-				primaryValue={safeInfo.value}
-				emptyLabel="Set your budget"
-				supportingText={safeInfo.supportingText}
-				action={
-					<Link
-						href="/budget"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)]"
-					>
-						{budgetMinor !== null ? "Manage" : "Set budget"}
-					</Link>
-				}
-			/>
-
-			<BudgetProgress
-				label="Budget overview"
-				percent={progressPercent}
-				emptyText="Set a monthly budget to track spending progress."
-			/>
-
-			<section className="border-t border-[var(--border)] pt-4">
-				<SectionHeader
-					title="Recent expenses"
-					action={
-						<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-							<FontAwesomeIcon icon={faPlus} className="text-xs" />
-							<span>Add</span>
-						</PrimaryButton>
-					}
-				/>
-				{actionError ? (
-					<div className="mt-3">
-						<ErrorState title="Action blocked" description={actionError} />
-					</div>
-				) : null}
-				<div className="mt-3 flex flex-col gap-2.5">
-					{summary && summary.recentExpenses.length > 0 ? (
-						summary.recentExpenses.slice(0, 5).map((expense) => (
-							<TransactionRow
-								key={expense.id}
-								icon={getCategoryIcon(expense.category)}
-								description={expense.description || expense.category}
-								categoryLabel={expense.category}
-								date={expense.expense_date}
-								amount={formatPaise(expense.amount_minor, currency)}
-								onEdit={() => openQuickExpense("", expense)}
-								onDelete={() => {
-									setActionError(null);
-									void deleteExpense(expense.id).catch((err) =>
-										setActionError(
-											err instanceof Error ? err.message : "Unable to delete expense.",
-										),
-									);
-								}}
-							/>
-						))
-					) : (
-						<EmptyState
-							icon={faReceipt}
-							title="No expenses yet."
-							description="Add an expense to start tracking your monthly spending."
-							action={
-								<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-									Add your first expense
-								</PrimaryButton>
-							}
-						/>
-					)}
-				</div>
-			</section>
-		</div>
 	);
 }
 
@@ -487,9 +339,13 @@ function MobileBudgetContent() {
 				: "Not set";
 
 	const progressPercent =
-		budgetMinor && budgetMinor > 0
-			? Math.round(((summary?.monthlyExpenseTotalMinor ?? 0) * 100) / budgetMinor)
-			: null;
+		budgetMinor === null
+			? null
+			: budgetMinor === 0
+				? 100
+				: (((summary?.monthlyExpenseTotalMinor ?? 0) + (summary?.unpaidCommitmentTotalMinor ?? 0)) *
+						100) /
+					budgetMinor;
 
 	const openBudgetEditor = () => {
 		setBudgetError(null);
@@ -638,7 +494,7 @@ function MobileBudgetContent() {
 				</div>
 
 				<BudgetProgress
-					label="Spending progress"
+					label="Spent and reserved"
 					percent={progressPercent}
 					emptyText="Set a monthly budget to see usage progress."
 				/>
@@ -888,9 +744,14 @@ export function MobileInsightsView() {
 }
 
 function MobileInsightsContent() {
-	const { summary } = useFinance();
+	const { summary, periodMonth } = useFinance();
 	const [question, setQuestion] = useState("");
 	const currency = summary?.profile.currency ?? "INR";
+	const ai = useInsightsAi(
+		periodMonth,
+		Boolean(summary?.monthExpenses.length),
+		JSON.stringify(summary?.categoryBreakdown),
+	);
 
 	const weeklyTotal = summary?.weeklyExpenseTotalMinor ?? 0;
 	const monthlyTotal = summary?.monthlyExpenseTotalMinor ?? 0;
@@ -931,6 +792,7 @@ function MobileInsightsContent() {
 				}
 			/>
 
+			<SpendingByDay />
 			<CategoryChartContainer title="Category breakdown" hasData={categories.length > 0}>
 				<div className="flex flex-col gap-3">
 					{categories.map((item) => (
@@ -957,7 +819,16 @@ function MobileInsightsContent() {
 
 			<InsightCard
 				title="Spending observations"
-				description="Personal spending highlights will appear here once assistant insights are enabled."
+				description={
+					ai.observations?.headline ??
+					"Grounded summary highlights based on your current month's ledger."
+				}
+				observations={ai.observations?.observations}
+				loading={ai.observationsLoading}
+				error={ai.observationsError}
+				statusLabel={ai.observations ? "Updated" : undefined}
+				statusTone={ai.observations ? "positive" : "neutral"}
+				onRefresh={() => void ai.loadObservations()}
 			/>
 
 			<section className="ss-surface rounded-3xl p-4">
@@ -965,25 +836,55 @@ function MobileInsightsContent() {
 					<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 						Ask SmartSpend
 					</h2>
-					<StatusPill>Coming soon</StatusPill>
 				</div>
 				<div className="mb-3 flex flex-wrap gap-1.5">
 					{PHONE_SUGGESTIONS.map((chip) => (
 						<SuggestionChip
 							key={chip}
 							label={chip}
+							disabled={ai.asking}
 							selected={question === chip}
-							onSelect={setQuestion}
+							onSelect={(selectedChip) => {
+								setQuestion(selectedChip);
+								void ai.askQuestion(selectedChip).then((ok) => {
+									if (ok) setQuestion("");
+								});
+							}}
 						/>
 					))}
 				</div>
-				<AssistantInput value={question} onChange={setQuestion} disabled />
-				<div className="mt-3">
-					<EmptyState
-						icon={faWandMagicSparkles}
-						title="Assistant coming soon"
-						description="Spending Q&A and tailored budget guidance will be available here soon."
-					/>
+				<AssistantInput
+					value={question}
+					onChange={setQuestion}
+					loading={ai.asking}
+					onSubmit={() => {
+						void ai.askQuestion(question).then((ok) => {
+							if (ok) setQuestion("");
+						});
+					}}
+				/>
+				{ai.askError ? (
+					<div className="mt-3">
+						<ErrorState title="Assistant error" description={ai.askError} />
+					</div>
+				) : null}
+				<div className="mt-3 flex flex-col gap-2.5">
+					{ai.messages.length > 0 ? (
+						ai.messages.map((turn) => (
+							<AssistantMessage
+								key={turn.id}
+								role={turn.role}
+								content={turn.content}
+								highlights={turn.highlights}
+							/>
+						))
+					) : (
+						<EmptyState
+							icon={faWandMagicSparkles}
+							title="Ask about your budget"
+							description="Answers use your current month's budget, commitments, and expenses."
+						/>
+					)}
 				</div>
 			</section>
 		</div>
