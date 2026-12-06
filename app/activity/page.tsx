@@ -1,5 +1,7 @@
-import { ActivityView } from "@/components/views/ActivityView";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopActivityView } from "@/components/desktop/DesktopAppViews";
+import { MobileActivityView } from "@/components/mobile/MobileAppViews";
 
 export default function ActivityPage() {
-	return <ActivityView />;
+	return <DeviceViewportSwitch phone={<MobileActivityView />} desktop={<DesktopActivityView />} />;
 }

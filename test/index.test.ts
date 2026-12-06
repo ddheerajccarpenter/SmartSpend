@@ -5,15 +5,27 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vite-plus/test";
 import cloudflareConfig from "../cloudflare.config.ts";
-import { AuthInterface } from "../components/auth/AuthInterface.tsx";
+import { DeviceViewportSwitch } from "../components/DeviceViewportSwitch.tsx";
+import {
+	DesktopActivityView,
+	DesktopBudgetView,
+	DesktopHomeView,
+	DesktopInsightsView,
+	DesktopSettingsView,
+} from "../components/desktop/DesktopAppViews.tsx";
+import { DesktopAuthView } from "../components/desktop/DesktopAuthView.tsx";
+import { DesktopPublicView } from "../components/desktop/DesktopPublicView.tsx";
 import { CommitmentRow, TransactionRow } from "../components/financial/FinancialDisplay.tsx";
-import { PublicLanding } from "../components/public/PublicLanding.tsx";
+import {
+	MobileActivityView,
+	MobileBudgetView,
+	MobileHomeView,
+	MobileInsightsView,
+	MobileSettingsView,
+} from "../components/mobile/MobileAppViews.tsx";
+import { MobileAuthView } from "../components/mobile/MobileAuthView.tsx";
+import { MobilePublicView } from "../components/mobile/MobilePublicView.tsx";
 import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/States.tsx";
-import { ActivityView } from "../components/views/ActivityView.tsx";
-import { BudgetView } from "../components/views/BudgetView.tsx";
-import { HomeView } from "../components/views/HomeView.tsx";
-import { InsightsView } from "../components/views/InsightsView.tsx";
-import { SettingsView } from "../components/views/SettingsView.tsx";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "../lib/theme.tsx";
 import { APP_NAV_DESTINATIONS, DESIGN_TOKENS } from "../lib/tokens.ts";
 
@@ -114,48 +126,64 @@ it("renders reusable empty, loading, error, transaction, and commitment componen
 	expect(commitmentHtml).toContain("Unpaid");
 });
 
-it("renders public, auth, and all authenticated UI preview pages without fake data", () => {
+it("renders separate Phone and Desktop UI trees cleanly across all 7 screens without fake data", () => {
 	const wrap = (node: ReturnType<typeof createElement>) =>
 		renderToStaticMarkup(createElement(ThemeProvider, null, node));
 
-	const publicHtml = wrap(createElement(PublicLanding));
-	expect(publicHtml).toContain("Know what");
-	expect(publicHtml).toContain("you can spend.");
-	expect(publicHtml).toContain("Set your budget");
+	const switchedPublic = wrap(
+		createElement(DeviceViewportSwitch, {
+			phone: createElement(MobilePublicView),
+			desktop: createElement(DesktopPublicView),
+		}),
+	);
+	expect(switchedPublic).toContain('data-ui-variant="phone"');
+	expect(switchedPublic).toContain('data-ui-variant="desktop"');
+	expect(switchedPublic).toContain("Why...");
+	expect(switchedPublic).toContain("Say in local language");
 
-	const authHtml = wrap(createElement(AuthInterface));
-	expect(authHtml).toContain("Sign In / Up");
-	expect(authHtml).toContain("Continue with Email");
-	expect(authHtml).toContain("Continue with Google");
+	const phoneAuth = wrap(createElement(MobileAuthView));
+	expect(phoneAuth).toContain("Sign In / Up");
+	expect(phoneAuth).toContain("Phone No.");
 
-	const homeHtml = wrap(createElement(HomeView));
-	expect(homeHtml).toContain("Safe to spend");
-	expect(homeHtml).toContain("No expenses yet.");
+	const desktopAuth = wrap(createElement(DesktopAuthView));
+	expect(desktopAuth).toContain("Sign in to SmartSpend.");
+	expect(desktopAuth).toContain("Continue with Email");
 
-	const activityHtml = wrap(createElement(ActivityView));
-	expect(activityHtml).toContain("Activity");
-	expect(activityHtml).toContain("No expenses yet.");
+	const phoneHome = wrap(createElement(MobileHomeView));
+	expect(phoneHome).toContain("Voice to add.");
+	expect(phoneHome).toContain("Set your budget");
 
-	const budgetHtml = wrap(createElement(BudgetView));
-	expect(budgetHtml).toContain("No budget set");
-	expect(budgetHtml).toContain("Reserved commitments");
+	const desktopHome = wrap(createElement(DesktopHomeView));
+	expect(desktopHome).toContain("Say in local language");
+	expect(desktopHome).toContain("Set your budget");
 
-	const insightsHtml = wrap(createElement(InsightsView));
-	expect(insightsHtml).toContain("Ask SmartSpend");
-	expect(insightsHtml).toContain("Where did I spend most?");
+	expect(wrap(createElement(MobileActivityView))).toContain("No expenses yet.");
+	expect(wrap(createElement(DesktopActivityView))).toContain("No expenses yet.");
 
-	const settingsHtml = wrap(createElement(SettingsView));
-	expect(settingsHtml).toContain("Appearance");
-	expect(settingsHtml).toContain("Sign out (Awaiting Phase 2)");
+	expect(wrap(createElement(MobileBudgetView))).toContain("No budget set");
+	expect(wrap(createElement(DesktopBudgetView))).toContain("No budget set");
+
+	expect(wrap(createElement(MobileInsightsView))).toContain("Ask SmartSpend");
+	expect(wrap(createElement(DesktopInsightsView))).toContain("Ask SmartSpend");
+
+	expect(wrap(createElement(MobileSettingsView))).toContain("Sign out (Awaiting Phase 2)");
+	expect(wrap(createElement(DesktopSettingsView))).toContain("Sign out (Awaiting Phase 2)");
 });
 
-it("gates protected app views in production builds without bypassing auth", () => {
+it("gates both Phone and Desktop protected views in production builds without bypassing auth", () => {
 	vi.stubEnv("NODE_ENV", "production");
 	try {
-		const html = renderToStaticMarkup(createElement(ThemeProvider, null, createElement(HomeView)));
-		expect(html).toContain("Authentication Required");
-		expect(html).toContain("Sign in to open SmartSpend");
-		expect(html).not.toContain("Quick expense");
+		const phoneHtml = renderToStaticMarkup(
+			createElement(ThemeProvider, null, createElement(MobileHomeView)),
+		);
+		expect(phoneHtml).toContain("Authentication Required");
+		expect(phoneHtml).not.toContain("Voice to add.");
+
+		const desktopHtml = renderToStaticMarkup(
+			createElement(ThemeProvider, null, createElement(DesktopHomeView)),
+		);
+		expect(desktopHtml).toContain("Authentication Required");
+		expect(desktopHtml).not.toContain("Say in local language");
 	} finally {
 		vi.unstubAllEnvs();
 	}

@@ -1,5 +1,7 @@
-import { PublicLanding } from "@/components/public/PublicLanding";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopPublicView } from "@/components/desktop/DesktopPublicView";
+import { MobilePublicView } from "@/components/mobile/MobilePublicView";
 
-export default function HomePage() {
-	return <PublicLanding />;
+export default function PublicHomePage() {
+	return <DeviceViewportSwitch phone={<MobilePublicView />} desktop={<DesktopPublicView />} />;
 }

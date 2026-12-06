@@ -1,5 +1,6 @@
 import { faArrowRight, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useId } from "react";
 import type { FormEvent } from "react";
 import { IconButton } from "@/components/ui/Buttons";
 import { StatusPill } from "@/components/ui/States";
@@ -19,6 +20,8 @@ export function AssistantInput({
 	placeholder = "Ask about your SmartSpend budget or spending...",
 	disabled = true,
 }: AssistantInputProps) {
+	const inputId = useId();
+
 	return (
 		<form
 			onSubmit={(event) => {
@@ -30,11 +33,11 @@ export function AssistantInput({
 			<span aria-hidden="true" className="text-xs text-[var(--text-muted)]">
 				<FontAwesomeIcon icon={faWandMagicSparkles} />
 			</span>
-			<label htmlFor="ask-smartspend-input" className="sr-only">
+			<label htmlFor={inputId} className="sr-only">
 				Ask SmartSpend
 			</label>
 			<input
-				id="ask-smartspend-input"
+				id={inputId}
 				type="text"
 				value={value}
 				onChange={(event) => onChange(event.target.value)}

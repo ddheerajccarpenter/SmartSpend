@@ -8,30 +8,33 @@ import {
 	faEyeSlash,
 	faLock,
 	faPhone,
+	faShieldHalved,
 	faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PublicHeader } from "@/components/public/PublicHeader";
+import { useEffect, useId, useState } from "react";
+import { DesktopPublicHeader } from "@/components/desktop/DesktopPublicView";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
 import { StatusPill } from "@/components/ui/States";
 
-type AuthMode = "choose" | "email" | "email-password" | "phone" | "phone-otp";
+type DesktopAuthMode = "choose" | "email" | "email-password" | "phone" | "phone-otp";
 
-export function AuthInterface() {
-	const [mode, setMode] = useState<AuthMode>("choose");
+export function DesktopAuthView() {
+	const [mode, setMode] = useState<DesktopAuthMode>("choose");
 	const [email, setEmail] = useState("");
 	const [emailError, setEmailError] = useState("");
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
-
 	const [countryCode, setCountryCode] = useState("+91");
 	const [phone, setPhone] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [otp, setOtp] = useState("");
 	const [showDevPreview, setShowDevPreview] = useState(false);
+
+	const passwordId = useId();
+	const codeId = useId();
 
 	useEffect(() => {
 		setShowDevPreview(isDevUiPreviewEnabled());
@@ -48,8 +51,7 @@ export function AuthInterface() {
 	};
 
 	const handlePhoneContinue = () => {
-		const digits = phone.replace(/\D/g, "");
-		if (digits.length < 7) {
+		if (phone.replace(/\D/g, "").length < 7) {
 			setPhoneError("Enter a phone number to preview the OTP step.");
 			return;
 		}
@@ -59,23 +61,62 @@ export function AuthInterface() {
 
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-			<PublicHeader activeRoute="/auth" />
+			<DesktopPublicHeader activeRoute="/auth" />
 
-			<main className="mx-auto flex max-w-md flex-col px-4 py-10 sm:py-14">
-				<div className="ss-surface rounded-3xl p-6">
-					<div className="ss-divider-bottom pb-4">
-						<div className="flex items-center justify-between gap-2">
-							<h1 className="font-display text-2xl font-bold text-[var(--text)]">Sign In / Up</h1>
-							<StatusPill tone="warning">Phase 1 UI Only</StatusPill>
+			<main className="mx-auto grid max-w-5xl grid-cols-12 items-start gap-10 px-8 py-14">
+				{/* Left desktop context panel */}
+				<section className="col-span-5 pt-2">
+					<StatusPill tone="warning">Phase 1 UI Only</StatusPill>
+					<h1 className="font-display mt-4 text-4xl font-bold leading-tight text-[var(--text)]">
+						Sign in to SmartSpend.
+					</h1>
+					<p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+						Use Email, Google, or future Phone sign-in once Phase 2 Supabase Auth is connected. No
+						sessions are simulated here.
+					</p>
+
+					<div className="ss-surface-secondary mt-6 rounded-2xl p-5">
+						<div className="flex items-start gap-3">
+							<FontAwesomeIcon
+								icon={faShieldHalved}
+								className="mt-0.5 text-sm text-[var(--text)]"
+							/>
+							<div className="text-xs leading-relaxed text-[var(--text-muted)]">
+								<p className="font-primary font-semibold uppercase text-[var(--text)]">
+									Progressive disclosure
+								</p>
+								<p className="mt-1">
+									Choose a method first; password or OTP fields appear only after the identifier
+									step.
+								</p>
+							</div>
 						</div>
-						<p className="mt-1.5 text-xs text-[var(--text-muted)]">
-							Authentication connects to Supabase Auth in Phase 2.
-						</p>
 					</div>
 
-					{/* Initial progressive-disclosure chooser (Sketch 3) */}
+					<div className="mt-6 flex items-center gap-4 text-xs">
+						<Link href="/" className="ss-focus font-primary font-semibold text-[var(--text)]">
+							Back to Home
+						</Link>
+						{showDevPreview ? (
+							<Link
+								href="/home"
+								className="ss-focus font-primary font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
+							>
+								Open PC UI Preview (Dev)
+							</Link>
+						) : null}
+					</div>
+				</section>
+
+				{/* Right desktop auth card */}
+				<section className="ss-surface col-span-7 rounded-3xl p-7">
+					<div className="ss-divider-bottom flex items-center justify-between pb-4">
+						<h2 className="font-display text-2xl font-bold text-[var(--text)]">Sign In / Up</h2>
+						<span className="text-xs text-[var(--text-muted)]">Awaiting Phase 2</span>
+					</div>
+
 					{mode === "choose" ? (
-						<div className="mt-5 flex flex-col gap-3">
+						<div className="mt-6 flex flex-col gap-3">
 							<SecondaryButton fullWidth onClick={() => setMode("email")}>
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
 								<span>Continue with Email</span>
@@ -87,29 +128,25 @@ export function AuthInterface() {
 								<span className="text-[10px] text-[var(--text-muted)]">(Future)</span>
 							</SecondaryButton>
 
-							<div className="ss-divider-top my-1 pt-3">
-								<PrimaryButton fullWidth disabled aria-describedby="google-auth-note">
+							<div className="ss-divider-top mt-2 pt-4">
+								<PrimaryButton fullWidth disabled>
 									<FontAwesomeIcon icon={faUser} className="text-xs" />
 									<span>Continue with Google</span>
 								</PrimaryButton>
-								<p
-									id="google-auth-note"
-									className="mt-2 text-center text-[11px] text-[var(--text-muted)]"
-								>
+								<p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
 									Google OAuth awaits Phase 2 Supabase configuration.
 								</p>
 							</div>
 						</div>
 					) : null}
 
-					{/* Email step 1 */}
 					{mode === "email" ? (
 						<form
 							onSubmit={(event) => {
 								event.preventDefault();
 								handleEmailContinue();
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="mt-6 flex flex-col gap-4"
 						>
 							<div className="flex items-center gap-2">
 								<IconButton
@@ -125,7 +162,6 @@ export function AuthInterface() {
 									Email sign-in
 								</span>
 							</div>
-
 							<TextField
 								label="Email address"
 								type="email"
@@ -135,36 +171,31 @@ export function AuthInterface() {
 								errorText={emailError}
 								onChange={(event) => setEmail(event.target.value)}
 							/>
-
 							<PrimaryButton type="submit" fullWidth>
 								Continue
 							</PrimaryButton>
 						</form>
 					) : null}
 
-					{/* Email step 2: password (progressive disclosure per Sketch 3) */}
 					{mode === "email-password" ? (
 						<form
 							onSubmit={(event) => {
 								event.preventDefault();
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="mt-6 flex flex-col gap-4"
 						>
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2">
-									<IconButton
-										icon={faArrowLeft}
-										label="Edit email address"
-										size="sm"
-										onClick={() => setMode("email")}
-									/>
-									<span className="truncate text-xs font-medium text-[var(--text)]">{email}</span>
-								</div>
+							<div className="flex items-center gap-2">
+								<IconButton
+									icon={faArrowLeft}
+									label="Edit email"
+									size="sm"
+									onClick={() => setMode("email")}
+								/>
+								<span className="text-xs font-medium text-[var(--text)]">{email}</span>
 							</div>
-
 							<div className="flex flex-col gap-1.5">
 								<label
-									htmlFor="auth-password-input"
+									htmlFor={passwordId}
 									className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
 								>
 									Password
@@ -176,13 +207,12 @@ export function AuthInterface() {
 										className="mr-2.5 text-xs text-[var(--text-muted)]"
 									/>
 									<input
-										id="auth-password-input"
+										id={passwordId}
 										type={showPassword ? "text" : "password"}
-										autoComplete="current-password"
 										placeholder="Enter password"
 										value={password}
 										onChange={(event) => setPassword(event.target.value)}
-										className="w-full bg-transparent py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
+										className="w-full bg-transparent py-2 text-sm text-[var(--text)] outline-none"
 									/>
 									<IconButton
 										icon={showPassword ? faEyeSlash : faEye}
@@ -193,30 +223,25 @@ export function AuthInterface() {
 									/>
 								</div>
 							</div>
-
 							<PrimaryButton type="submit" fullWidth disabled>
 								Sign in (Awaiting Phase 2)
 							</PrimaryButton>
-							<p className="text-center text-[11px] text-[var(--text-muted)]">
-								No credentials are submitted or stored during Phase 1.
-							</p>
 						</form>
 					) : null}
 
-					{/* Phone step 1 (visibly unavailable until Phase 2+) */}
 					{mode === "phone" ? (
 						<form
 							onSubmit={(event) => {
 								event.preventDefault();
 								handlePhoneContinue();
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="mt-6 flex flex-col gap-4"
 						>
 							<div className="flex items-center justify-between gap-2">
 								<div className="flex items-center gap-2">
 									<IconButton
 										icon={faArrowLeft}
-										label="Back to sign-in methods"
+										label="Back"
 										size="sm"
 										onClick={() => {
 											setPhoneError("");
@@ -229,17 +254,16 @@ export function AuthInterface() {
 								</div>
 								<StatusPill>Unavailable</StatusPill>
 							</div>
-
-							<div className="grid grid-cols-3 gap-2">
+							<div className="grid grid-cols-3 gap-3">
 								<div className="flex flex-col gap-1.5">
 									<label
-										htmlFor="auth-country-code"
-										className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
+										htmlFor={codeId}
+										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
 									>
 										Code
 									</label>
 									<select
-										id="auth-country-code"
+										id={codeId}
 										value={countryCode}
 										onChange={(event) => setCountryCode(event.target.value)}
 										className="ss-focus tabular-nums min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)]"
@@ -253,7 +277,6 @@ export function AuthInterface() {
 									<TextField
 										label="Phone number"
 										type="tel"
-										inputMode="tel"
 										placeholder="9876543210"
 										value={phone}
 										errorText={phoneError}
@@ -261,26 +284,24 @@ export function AuthInterface() {
 									/>
 								</div>
 							</div>
-
 							<SecondaryButton type="submit" fullWidth>
 								Preview OTP layout
 							</SecondaryButton>
 						</form>
 					) : null}
 
-					{/* Phone step 2: OTP layout preview (never sends OTP) */}
 					{mode === "phone-otp" ? (
 						<form
 							onSubmit={(event) => {
 								event.preventDefault();
 							}}
-							className="mt-5 flex flex-col gap-4"
+							className="mt-6 flex flex-col gap-4"
 						>
 							<div className="flex items-center justify-between gap-2">
 								<div className="flex items-center gap-2">
 									<IconButton
 										icon={faArrowLeft}
-										label="Edit phone number"
+										label="Edit phone"
 										size="sm"
 										onClick={() => setMode("phone")}
 									/>
@@ -290,7 +311,6 @@ export function AuthInterface() {
 								</div>
 								<StatusPill>Unavailable</StatusPill>
 							</div>
-
 							<TextField
 								label="6-digit OTP code"
 								inputMode="numeric"
@@ -300,34 +320,12 @@ export function AuthInterface() {
 								onChange={(event) => setOtp(event.target.value)}
 								helperText="OTP delivery is disabled in Phase 1."
 							/>
-
 							<PrimaryButton type="submit" fullWidth disabled>
 								Verify OTP (Awaiting Backend)
 							</PrimaryButton>
 						</form>
 					) : null}
-
-					{/* Bottom dashed divider + about note (Sketch 3) */}
-					<div className="ss-divider-top mt-6 pt-4 text-xs text-[var(--text-muted)]">
-						<p>
-							SmartSpend keeps authentication separate from Phase 1 UI work. No fake sessions are
-							created here.
-						</p>
-						<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-							<Link href="/" className="ss-focus font-primary font-semibold text-[var(--text)]">
-								Back to Home
-							</Link>
-							{showDevPreview ? (
-								<Link
-									href="/home"
-									className="ss-focus font-primary font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
-								>
-									Open UI Preview (Dev)
-								</Link>
-							) : null}
-						</div>
-					</div>
-				</div>
+				</section>
 			</main>
 		</div>
 	);

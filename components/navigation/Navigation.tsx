@@ -1,15 +1,11 @@
 "use client";
 
 import { APP_NAV_DESTINATIONS } from "@/lib/tokens";
-import { faPlus, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { BrandMark } from "@/components/BrandMark";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { IconButton, PrimaryButton } from "@/components/ui/Buttons";
 
 type ActiveNavigationPillProps = {
 	activeIndex: number;
@@ -182,102 +178,5 @@ export function MobileBottomNavigation() {
 				})}
 			</div>
 		</nav>
-	);
-}
-
-export function DesktopNavigation() {
-	const pathname = usePathname();
-
-	return (
-		<nav
-			aria-label="Primary desktop navigation"
-			className="hidden items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 md:inline-flex"
-		>
-			{APP_NAV_DESTINATIONS.map((item) => {
-				const active = pathname.startsWith(item.href);
-				return (
-					<Link
-						key={item.href}
-						href={item.href}
-						aria-current={active ? "page" : undefined}
-						className={`ss-pressable ss-focus font-primary inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold ${
-							active
-								? "bg-[var(--accent)] text-[var(--accent-fg)]"
-								: "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-						}`}
-					>
-						<FontAwesomeIcon icon={item.icon} className="text-xs" />
-						<span>{item.label}</span>
-					</Link>
-				);
-			})}
-		</nav>
-	);
-}
-
-type AppHeaderProps = {
-	onQuickAdd?: () => void;
-	isPreviewMode?: boolean;
-};
-
-export function AppHeader({ onQuickAdd, isPreviewMode = false }: AppHeaderProps) {
-	const pathname = usePathname();
-	const onSettings = pathname.startsWith("/settings");
-
-	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
-			<div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-				<div className="flex items-center gap-3">
-					<Link href="/home" className="ss-focus rounded-full">
-						<BrandMark compact />
-					</Link>
-					{isPreviewMode ? (
-						<span className="font-primary hidden rounded-full border border-dashed border-[var(--border-dashed)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)] lg:inline-flex">
-							Phase 1 UI Preview
-						</span>
-					) : null}
-				</div>
-
-				<DesktopNavigation />
-
-				<div className="flex items-center gap-2">
-					{onQuickAdd ? (
-						<PrimaryButton
-							size="sm"
-							onClick={onQuickAdd}
-							aria-label="Quick add expense"
-							className="hidden sm:inline-flex"
-						>
-							<FontAwesomeIcon icon={faPlus} className="text-xs" />
-							<span>Add</span>
-						</PrimaryButton>
-					) : null}
-					{onQuickAdd ? (
-						<IconButton
-							icon={faPlus}
-							label="Quick add expense"
-							variant="accent"
-							size="sm"
-							onClick={onQuickAdd}
-							className="sm:hidden"
-						/>
-					) : null}
-					<ThemeToggle variant="compact" />
-					<Link
-						href={onSettings ? "/home" : "/settings"}
-						aria-label={onSettings ? "Back to Home" : "Account and Settings"}
-						title={onSettings ? "Back to Home" : "Account and Settings"}
-						className={`ss-pressable ss-focus font-primary inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${
-							onSettings
-								? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-								: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
-						}`}
-					>
-						<FontAwesomeIcon icon={faUser} className="text-xs" />
-						<span className="hidden sm:inline">{onSettings ? "Home" : "Account"}</span>
-					</Link>
-				</div>
-			</div>
-		</header>
 	);
 }

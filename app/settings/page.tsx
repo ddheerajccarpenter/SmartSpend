@@ -1,5 +1,7 @@
-import { SettingsView } from "@/components/views/SettingsView";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopSettingsView } from "@/components/desktop/DesktopAppViews";
+import { MobileSettingsView } from "@/components/mobile/MobileAppViews";
 
 export default function SettingsPage() {
-	return <SettingsView />;
+	return <DeviceViewportSwitch phone={<MobileSettingsView />} desktop={<DesktopSettingsView />} />;
 }

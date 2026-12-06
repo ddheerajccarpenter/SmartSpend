@@ -1,5 +1,7 @@
-import { BudgetView } from "@/components/views/BudgetView";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopBudgetView } from "@/components/desktop/DesktopAppViews";
+import { MobileBudgetView } from "@/components/mobile/MobileAppViews";
 
 export default function BudgetPage() {
-	return <BudgetView />;
+	return <DeviceViewportSwitch phone={<MobileBudgetView />} desktop={<DesktopBudgetView />} />;
 }

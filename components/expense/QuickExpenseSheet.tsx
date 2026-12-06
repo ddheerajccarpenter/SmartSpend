@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EXPENSE_CATEGORIES } from "@/lib/tokens";
-import { BottomSheet } from "@/components/ui/BottomSheet";
+import { BottomSheet, Modal } from "@/components/ui/Modal";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
 import { StatusPill } from "@/components/ui/States";
@@ -11,13 +11,19 @@ type QuickExpenseSheetProps = {
 	open: boolean;
 	onClose: () => void;
 	initialText?: string;
+	presentation?: "sheet" | "modal";
 };
 
 function getTodayIso(): string {
 	return new Date().toISOString().slice(0, 10);
 }
 
-export function QuickExpenseSheet({ open, onClose, initialText = "" }: QuickExpenseSheetProps) {
+export function QuickExpenseSheet({
+	open,
+	onClose,
+	initialText = "",
+	presentation = "sheet",
+}: QuickExpenseSheetProps) {
 	const [amount, setAmount] = useState("");
 	const [description, setDescription] = useState(initialText);
 	const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0].id);
@@ -29,8 +35,10 @@ export function QuickExpenseSheet({ open, onClose, initialText = "" }: QuickExpe
 		}
 	}, [open, initialText]);
 
+	const Container = presentation === "modal" ? Modal : BottomSheet;
+
 	return (
-		<BottomSheet
+		<Container
 			open={open}
 			onClose={onClose}
 			title="Add expense"
@@ -74,6 +82,6 @@ export function QuickExpenseSheet({ open, onClose, initialText = "" }: QuickExpe
 					</div>
 				</div>
 			</form>
-		</BottomSheet>
+		</Container>
 	);
 }

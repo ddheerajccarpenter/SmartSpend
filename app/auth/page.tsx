@@ -1,5 +1,7 @@
-import { AuthInterface } from "@/components/auth/AuthInterface";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopAuthView } from "@/components/desktop/DesktopAuthView";
+import { MobileAuthView } from "@/components/mobile/MobileAuthView";
 
 export default function AuthPage() {
-	return <AuthInterface />;
+	return <DeviceViewportSwitch phone={<MobileAuthView />} desktop={<DesktopAuthView />} />;
 }

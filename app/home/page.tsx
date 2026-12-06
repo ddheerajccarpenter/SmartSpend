@@ -1,5 +1,7 @@
-import { HomeView } from "@/components/views/HomeView";
+import { DeviceViewportSwitch } from "@/components/DeviceViewportSwitch";
+import { DesktopHomeView } from "@/components/desktop/DesktopAppViews";
+import { MobileHomeView } from "@/components/mobile/MobileAppViews";
 
 export default function AppHomePage() {
-	return <HomeView />;
+	return <DeviceViewportSwitch phone={<MobileHomeView />} desktop={<DesktopHomeView />} />;
 }
