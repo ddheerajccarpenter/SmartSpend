@@ -87,7 +87,7 @@ export async function requireAuthenticatedRoute(
 
 	if (!supabase) {
 		return json(
-			{ error: "Supabase is not configured in this environment.", code: "db_unconfigured" },
+			{ error: "Storage and authentication service is not configured.", code: "db_unconfigured" },
 			503,
 		);
 	}

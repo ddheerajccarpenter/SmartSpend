@@ -10,7 +10,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
 	oauth_cancelled: "Google sign-in was cancelled or did not return an authorization code.",
 	oauth_exchange_failed: "Unable to complete Google sign-in. Please try again.",
 	unverified_session: "Session verification failed. Please sign in again.",
-	supabase_unconfigured: "Supabase configuration is missing in this environment.",
+	supabase_unconfigured: "Authentication service configuration is missing in this environment.",
 };
 
 export function useSupabaseAuthActions() {
@@ -36,7 +36,7 @@ export function useSupabaseAuthActions() {
 		setInfoMessage(null);
 		const supabase = getBrowserSupabaseClient(supabaseEnv);
 		if (!supabase) {
-			setAuthError("Supabase credentials are not configured yet.");
+			setAuthError("Authentication service is not configured yet.");
 			return;
 		}
 		setBusy(true);
@@ -62,7 +62,7 @@ export function useSupabaseAuthActions() {
 			setInfoMessage(null);
 			const supabase = getBrowserSupabaseClient(supabaseEnv);
 			if (!supabase) {
-				setAuthError("Supabase credentials are not configured yet.");
+				setAuthError("Authentication service is not configured yet.");
 				return;
 			}
 			if (password.length < 6) {
@@ -121,7 +121,7 @@ export function useSupabaseAuthActions() {
 			setInfoMessage(null);
 			const supabase = getBrowserSupabaseClient(supabaseEnv);
 			if (!supabase) {
-				setAuthError("Supabase credentials are not configured yet.");
+				setAuthError("Authentication service is not configured yet.");
 				return;
 			}
 			setBusy(true);

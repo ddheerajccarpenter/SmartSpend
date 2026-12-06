@@ -82,7 +82,7 @@ function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
 		case "extracting":
 			return "Extracting amounts, dates & categories…";
 		case "saving":
-			return "Confirming persistence in your Supabase ledger…";
+			return "Saving your expenses…";
 		default:
 			return "";
 	}

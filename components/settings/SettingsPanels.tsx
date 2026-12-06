@@ -829,8 +829,8 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 				</h2>
 			</div>
 			<p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-				All records are strictly isolated to your authenticated user ID via Supabase Row-Level
-				Security. Gemini receives only minimal text/audio or aggregated monthly totals needed to
+				All records are strictly isolated to your authenticated account so your expenses stay
+				private. Gemini receives only minimal text/audio or aggregated monthly totals needed to
 				answer your request.
 			</p>
 			{dataErr ? (
@@ -910,7 +910,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 				open={emailOpen}
 				onClose={closeEmailModal}
 				title="Change email address"
-				description="Supabase sends verification links before activating your new email."
+				description="We will send verification links before activating your new email."
 			>
 				<form
 					onSubmit={(e) => {

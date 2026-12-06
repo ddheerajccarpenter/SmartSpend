@@ -3,7 +3,7 @@ export const generateMetadata = () => pageMetadata("/expense-guide");
 const answers = [
 	[
 		"How do I record a train ticket by voice?",
-		"Open Home, tap Speak an expense and say “454 rupees for a train ticket.” Pause after the amount and purpose. SmartSpend sends the clip to Gemini and adds a clear fare under Transport once the database confirms the save. The microphone also has a stop button.",
+		"Open Home, tap Speak an expense and say “454 rupees for a train ticket.” Pause after the amount and purpose. SmartSpend processes the clip and saves your expenses under Transport once confirmed. The microphone also has a stop button.",
 	],
 	[
 		"Can one note contain two expenses?",

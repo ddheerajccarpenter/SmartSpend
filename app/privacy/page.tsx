@@ -7,8 +7,9 @@ export default function Privacy() {
 			<h1 className="font-display text-4xl">Privacy</h1>
 			<h2 className="text-xl font-semibold">Account and expense records</h2>
 			<p>
-				SmartSpend uses Supabase for sign-in and to store expenses, budgets and commitments under
-				your account. You can edit or delete individual expenses from Home or Activity.
+				SmartSpend uses secure account sign-in and private encrypted storage to save your expenses,
+				budgets, and commitments under your account. You can edit or delete individual expenses from
+				Home or Activity.
 			</p>
 			<h2 className="text-xl font-semibold">Voice and AI</h2>
 			<p>
