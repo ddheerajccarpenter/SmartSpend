@@ -3,6 +3,7 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { IconButton } from "./Buttons";
 
 type DialogShellProps = {
@@ -67,7 +68,7 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 			? "ss-sheet-enter w-full max-w-lg rounded-t-3xl border-t sm:rounded-3xl sm:border"
 			: "ss-dialog-enter w-full max-w-md rounded-3xl border";
 
-	return (
+	const dialogNode = (
 		<div
 			className={`fixed inset-0 z-50 flex ${containerAlign}`}
 			role="dialog"
@@ -77,11 +78,11 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 			<div
 				aria-hidden="true"
 				onClick={onClose}
-				className="ss-backdrop-enter fixed inset-0 bg-black/50"
+				className="ss-backdrop-enter fixed inset-0 bg-black/60"
 			/>
 			<div
 				ref={panelRef}
-				className={`relative z-10 max-h-[90dvh] overflow-y-auto border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--text)] shadow-sm sm:p-6 ${panelShape} ${
+				className={`relative z-10 max-h-[88dvh] overflow-y-auto border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--text)] shadow-lg sm:p-6 ${panelShape} ${
 					variant === "sheet" ? "ss-safe-bottom sm:pb-6" : ""
 				}`}
 			>
@@ -109,6 +110,9 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 			</div>
 		</div>
 	);
+
+	if (typeof document === "undefined") return dialogNode;
+	return createPortal(dialogNode, document.body);
 }
 
 type ModalProps = Omit<DialogShellProps, "variant">;
