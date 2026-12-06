@@ -1,0 +1,10 @@
+{
+	"mcp": {
+		"servers": {
+			"devrelay-gateway": {
+				"type": "local",
+				"command": ["/Users/dheerajcarpenter/.devrelay/bin/dev_mlh_mcp_server", "--stdio"]
+			}
+		}
+	}
+}

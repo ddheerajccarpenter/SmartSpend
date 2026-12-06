@@ -201,6 +201,53 @@ export async function getVerifiedUserIdentity(
 	};
 }
 
+export type StrictVerifiedUserIdentity = VerifiedUserIdentity & {
+	createdAt: string | null;
+	providers: string[];
+	emailConfirmed: boolean;
+};
+
+/**
+ * Verifies the caller directly against Supabase Auth (revoked/signed-out-everywhere
+ * tokens fail immediately). Use for password, email, session revocation, export, and deletion.
+ */
+export async function getVerifiedUserStrict(
+	supabase: SupabaseClient | null,
+): Promise<StrictVerifiedUserIdentity | null> {
+	if (!supabase) return null;
+	const { data, error } = await supabase.auth.getUser();
+	if (error || !data?.user?.id) return null;
+
+	const u = data.user;
+	const meta =
+		u.user_metadata && typeof u.user_metadata === "object"
+			? (u.user_metadata as Record<string, unknown>)
+			: null;
+	const rawName =
+		(meta && typeof meta.full_name === "string" && meta.full_name) ||
+		(meta && typeof meta.name === "string" && meta.name) ||
+		(u.email ? u.email.split("@")[0] : "");
+
+	const appMeta =
+		u.app_metadata && typeof u.app_metadata === "object"
+			? (u.app_metadata as Record<string, unknown>)
+			: null;
+	const providers = Array.isArray(appMeta?.providers)
+		? appMeta.providers.filter((p): p is string => typeof p === "string")
+		: typeof appMeta?.provider === "string"
+			? [appMeta.provider]
+			: [];
+
+	return {
+		id: u.id,
+		email: u.email ?? null,
+		displayName: rawName.slice(0, 100),
+		createdAt: u.created_at ?? null,
+		providers,
+		emailConfirmed: Boolean(u.email_confirmed_at),
+	};
+}
+
 /**
  * Idempotently initializes the caller's profile row under their own RLS policy.
  */

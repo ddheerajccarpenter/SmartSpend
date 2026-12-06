@@ -3,7 +3,8 @@ import { DEFAULT_TIMEZONE, getTodayDateInTimeZone } from "@/lib/finance/dates";
 import { GeminiRequestError } from "@/lib/gemini/client";
 import { getGeminiServerConfig } from "@/lib/gemini/env";
 import { type InterpretedExpenseRow, interpretExpenses } from "@/lib/gemini/expense-batch";
-import { checkGeminiRateLimit } from "@/lib/gemini/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
+import { getUserCategoryRules } from "@/lib/server/user-state-store";
 import { requireAuthenticatedRoute, sanitizeSupabaseError } from "@/lib/supabase/api-helpers";
 import { ensureUserProfile } from "@/lib/supabase/server";
 
@@ -65,15 +66,26 @@ async function handle(request: Request, undo: boolean) {
 			}
 			if (receipt.data) return auth.json({ result: receipt.data });
 		}
-		if (!checkGeminiRateLimit(auth.user.id).allowed)
-			return auth.json({ error: "Try again in a minute." }, 429);
+		const quickLimit = await enforceDistributedRateLimit(auth.user.id, "ai_parse");
+		if (!quickLimit.allowed) {
+			return auth.json({ error: quickLimit.reason ?? "Try again in a minute." }, 429, {
+				"Retry-After": String(quickLimit.retryAfterSeconds),
+			});
+		}
 
 		const timeZone = await resolveUserTimeZone(auth.supabase, auth.user);
 		const today = getTodayDateInTimeZone(timeZone);
 		const geminiConfig = getGeminiServerConfig();
+		const userRules = await getUserCategoryRules(auth.user.id);
 
 		try {
-			parsedRows = await interpretExpenses(text, today, geminiConfig, source === "ai_voice");
+			parsedRows = await interpretExpenses(
+				text,
+				today,
+				geminiConfig,
+				source === "ai_voice",
+				userRules,
+			);
 		} catch (e) {
 			if (e instanceof GeminiRequestError) {
 				// Graceful deterministic fallback if Gemini is temporarily unavailable or unconfigured.
@@ -83,6 +95,7 @@ async function handle(request: Request, undo: boolean) {
 						today,
 						{ ...geminiConfig, configured: false, apiKey: "" },
 						false,
+						userRules,
 					);
 				} catch {
 					return auth.json({ error: e.message }, e.status);

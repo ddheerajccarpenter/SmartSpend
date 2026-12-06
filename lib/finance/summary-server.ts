@@ -14,6 +14,8 @@ import {
 } from "@/lib/finance/dates";
 import { formatPaise } from "@/lib/finance/money";
 import type { GroundedFinancialContext } from "@/lib/gemini/client";
+import type { UserPreferences } from "@/lib/finance/preferences";
+import { getUserPreferences } from "@/lib/server/user-state-store";
 import { sanitizeSupabaseError } from "@/lib/supabase/api-helpers";
 import { ensureUserProfile, type VerifiedUserIdentity } from "@/lib/supabase/server";
 import type { CommitmentRow, ExpenseRow, MonthlyBudgetRow, ProfileRow } from "@/lib/supabase/types";
@@ -37,6 +39,7 @@ export type LoadedFinancialSummary = {
 	monthExpenses: ExpenseRow[];
 	recentExpenses: ExpenseRow[];
 	commitments: CommitmentRow[];
+	preferences: UserPreferences;
 };
 
 export async function loadFinancialSummaryForUser(
@@ -92,26 +95,33 @@ export async function loadFinancialSummaryForUser(
 		}
 		return { data, error: null };
 	}
-	const [budgetRes, monthExpensesRes, prevExpensesRes, weekExpensesRes, commitmentsRes] =
-		await Promise.all([
-			supabase
-				.from("monthly_budgets")
-				.select("*")
-				.eq("user_id", user.id)
-				.eq("period_month", periodMonth)
-				.maybeSingle(),
-			expensesBetween(monthRange.start, monthRange.end),
-			expensesBetween(prevMonthRange.start, prevMonthRange.end),
-			expensesBetween(weekRange.start, weekRange.end),
-			supabase
-				.from("commitments")
-				.select("*")
-				.eq("user_id", user.id)
-				.eq("period_month", periodMonth)
-				.order("status", { ascending: false })
-				.order("due_date", { ascending: true })
-				.order("created_at", { ascending: true }),
-		]);
+	const [
+		budgetRes,
+		monthExpensesRes,
+		prevExpensesRes,
+		weekExpensesRes,
+		commitmentsRes,
+		preferences,
+	] = await Promise.all([
+		supabase
+			.from("monthly_budgets")
+			.select("*")
+			.eq("user_id", user.id)
+			.eq("period_month", periodMonth)
+			.maybeSingle(),
+		expensesBetween(monthRange.start, monthRange.end),
+		expensesBetween(prevMonthRange.start, prevMonthRange.end),
+		expensesBetween(weekRange.start, weekRange.end),
+		supabase
+			.from("commitments")
+			.select("*")
+			.eq("user_id", user.id)
+			.eq("period_month", periodMonth)
+			.order("status", { ascending: false })
+			.order("due_date", { ascending: true })
+			.order("created_at", { ascending: true }),
+		getUserPreferences(user.id),
+	]);
 
 	const firstError =
 		budgetRes.error ||
@@ -193,6 +203,7 @@ export async function loadFinancialSummaryForUser(
 			monthExpenses,
 			recentExpenses: monthExpenses.slice(0, 8),
 			commitments,
+			preferences,
 		},
 	};
 }

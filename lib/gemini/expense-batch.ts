@@ -269,6 +269,7 @@ export async function interpretExpenses(
 	today: string,
 	config: GeminiServerConfig,
 	requireGemini = false,
+	userRules: Array<{ keyword: string; category: ExpenseCategory }> = [],
 ): Promise<InterpretedExpenseRow[]> {
 	const normalized = text
 		.replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406))
@@ -369,10 +370,15 @@ export async function interpretExpenses(
 		if (!allowed.has(row.expenseDate)) {
 			throw new Error("Enter the expense date as YYYY-MM-DD.");
 		}
+		const loweredDesc = row.description.toLowerCase();
+		const ruleMatch = userRules.find(
+			(rule) =>
+				rule.keyword.trim().length >= 2 && loweredDesc.includes(rule.keyword.trim().toLowerCase()),
+		);
 		return {
 			amountMinor,
 			description: row.description,
-			category: row.category,
+			category: ruleMatch ? ruleMatch.category : row.category,
 			expenseDate: row.expenseDate,
 		};
 	});

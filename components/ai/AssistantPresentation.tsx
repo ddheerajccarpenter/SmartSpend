@@ -13,6 +13,7 @@ type AssistantInputProps = {
 	value: string;
 	onChange: (value: string) => void;
 	onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+	onCancel?: () => void;
 	placeholder?: string;
 	disabled?: boolean;
 	loading?: boolean;
@@ -22,6 +23,7 @@ export function AssistantInput({
 	value,
 	onChange,
 	onSubmit,
+	onCancel,
 	placeholder = "Ask about your SmartSpend budget or spending...",
 	disabled = false,
 	loading = false,
@@ -51,14 +53,24 @@ export function AssistantInput({
 				placeholder={placeholder}
 				className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
 			/>
-			<IconButton
-				type="submit"
-				icon={faArrowRight}
-				label={loading ? "Sending question" : "Send question"}
-				variant="accent"
-				size="sm"
-				disabled={disabled || loading || !value.trim()}
-			/>
+			{loading && onCancel ? (
+				<button
+					type="button"
+					onClick={onCancel}
+					className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-semibold text-[var(--text)]"
+				>
+					Cancel
+				</button>
+			) : (
+				<IconButton
+					type="submit"
+					icon={faArrowRight}
+					label={loading ? "Sending question" : "Send question"}
+					variant="accent"
+					size="sm"
+					disabled={disabled || loading || !value.trim()}
+				/>
+			)}
 		</form>
 	);
 }
@@ -98,6 +110,7 @@ type InsightCardProps = {
 	statusLabel?: string;
 	statusTone?: "neutral" | "positive" | "warning";
 	observations?: string[];
+	timestampLabel?: string;
 	loading?: boolean;
 	error?: string | null;
 	onRefresh?: () => void;
@@ -109,6 +122,7 @@ export function InsightCard({
 	statusLabel = "Ready",
 	statusTone = "neutral",
 	observations,
+	timestampLabel,
 	loading = false,
 	error = null,
 	onRefresh,
@@ -159,6 +173,11 @@ export function InsightCard({
 								</li>
 							))}
 						</ul>
+					) : null}
+					{timestampLabel ? (
+						<p className="mt-3 border-t border-[var(--border)] pt-2 text-[11px] text-[var(--text-muted)]">
+							{timestampLabel}
+						</p>
 					) : null}
 				</>
 			)}

@@ -22,6 +22,7 @@ import {
 	nextLocalDayStart,
 	normalizePeriodMonth,
 } from "@/lib/finance/dates";
+import { DEFAULT_USER_PREFERENCES, type UserPreferences } from "@/lib/finance/preferences";
 import { getBrowserSupabaseClient, resetBrowserSupabaseClientCache } from "@/lib/supabase/client";
 import { useSupabasePublicEnv } from "@/lib/supabase/config-context";
 import type { CommitmentRow, ExpenseRow, MonthlyBudgetRow, ProfileRow } from "@/lib/supabase/types";
@@ -48,12 +49,14 @@ export type FinancialSummaryPayload = {
 	monthExpenses: ExpenseRow[];
 	recentExpenses: ExpenseRow[];
 	commitments: CommitmentRow[];
+	preferences?: UserPreferences;
 };
 
 type FinanceContextValue = {
 	periodMonth: string;
 	setPeriodMonth: (month: string) => void;
 	summary: FinancialSummaryPayload | null;
+	preferences: UserPreferences;
 	loading: boolean;
 	error: string | null;
 	unauthorized: boolean;
@@ -99,6 +102,9 @@ type FinanceContextValue = {
 	) => Promise<void>;
 	unpayCommitment: (id: string, deleteExpense: boolean) => Promise<void>;
 	updateProfile: (input: { displayName: string; timezone: string }) => Promise<void>;
+	updatePreferences: (
+		patch: Partial<UserPreferences> & { displayName?: string; timezone?: string },
+	) => Promise<void>;
 	signOut: () => Promise<void>;
 };
 
@@ -393,6 +399,28 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 		[loadSummary, periodMonth],
 	);
 
+	const updatePreferences = useCallback(
+		async (patch: Partial<UserPreferences> & { displayName?: string; timezone?: string }) => {
+			await requestJson("/api/preferences", {
+				method: "PATCH",
+				body: JSON.stringify(patch),
+			});
+			await loadSummary(periodMonth);
+		},
+		[loadSummary, periodMonth],
+	);
+
+	const preferences = summary?.preferences ?? DEFAULT_USER_PREFERENCES;
+
+	useEffect(() => {
+		if (typeof document === "undefined") return;
+		if (preferences.reducedMotionOverride === "reduce") {
+			document.documentElement.dataset.motion = "reduce";
+		} else {
+			delete document.documentElement.dataset.motion;
+		}
+	}, [preferences.reducedMotionOverride]);
+
 	const signOut = useCallback(async () => {
 		++sequence.current;
 		setSummary(null);
@@ -417,6 +445,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 			periodMonth,
 			setPeriodMonth,
 			summary,
+			preferences,
 			loading,
 			error,
 			unauthorized,
@@ -431,12 +460,14 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 			payCommitment,
 			unpayCommitment,
 			updateProfile,
+			updatePreferences,
 			signOut,
 		}),
 		[
 			periodMonth,
 			setPeriodMonth,
 			summary,
+			preferences,
 			loading,
 			error,
 			unauthorized,
@@ -451,6 +482,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 			payCommitment,
 			unpayCommitment,
 			updateProfile,
+			updatePreferences,
 			signOut,
 		],
 	);

@@ -18,7 +18,14 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 	const titleId = useId();
 	const panelRef = useRef<HTMLDivElement>(null);
 	const previousFocusRef = useRef<HTMLElement | null>(null);
+	const onCloseRef = useRef(onClose);
 
+	useEffect(() => {
+		onCloseRef.current = onClose;
+	}, [onClose]);
+
+	// Depend strictly on [open] so parent state changes during typing never re-run
+	// focus management and steal cursor position from child inputs.
 	useEffect(() => {
 		if (!open) return;
 
@@ -29,14 +36,14 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 		document.body.style.overflow = "hidden";
 
 		const focusTarget = panelRef.current?.querySelector<HTMLElement>(
-			'input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+			'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
 		);
 		focusTarget?.focus();
 
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
 				event.preventDefault();
-				onClose();
+				onCloseRef.current();
 			}
 		};
 
@@ -46,7 +53,7 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 			document.removeEventListener("keydown", handleKeyDown);
 			previousFocusRef.current?.focus();
 		};
-	}, [open, onClose]);
+	}, [open]);
 
 	if (!open) return null;
 

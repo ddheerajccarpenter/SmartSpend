@@ -3,7 +3,8 @@ import { DEFAULT_TIMEZONE, getTodayDateInTimeZone } from "@/lib/finance/dates";
 import { GeminiRequestError } from "@/lib/gemini/client";
 import { getGeminiServerConfig } from "@/lib/gemini/env";
 import { interpretExpenses } from "@/lib/gemini/expense-batch";
-import { checkGeminiRateLimit } from "@/lib/gemini/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
+import { getUserCategoryRules } from "@/lib/server/user-state-store";
 import { requireAuthenticatedRoute } from "@/lib/supabase/api-helpers";
 
 const interpretSchema = z.object({
@@ -19,8 +20,11 @@ export async function POST(request: Request) {
 		return auth.json({ error: "Invalid origin." }, 403);
 	}
 
-	if (!checkGeminiRateLimit(auth.user.id).allowed) {
-		return auth.json({ error: "Too many requests. Try again in a minute." }, 429);
+	const limit = await enforceDistributedRateLimit(auth.user.id, "ai_parse");
+	if (!limit.allowed) {
+		return auth.json({ error: limit.reason ?? "Too many requests. Try again in a minute." }, 429, {
+			"Retry-After": String(limit.retryAfterSeconds),
+		});
 	}
 
 	const body = await request.json().catch(() => null);
@@ -44,9 +48,10 @@ export async function POST(request: Request) {
 			: DEFAULT_TIMEZONE;
 	const today = getTodayDateInTimeZone(timeZone);
 	const geminiConfig = getGeminiServerConfig();
+	const userRules = await getUserCategoryRules(auth.user.id);
 
 	try {
-		const items = await interpretExpenses(parsed.data.text, today, geminiConfig, false);
+		const items = await interpretExpenses(parsed.data.text, today, geminiConfig, false, userRules);
 		return auth.json({
 			requiresClarification: false,
 			items,
@@ -59,6 +64,7 @@ export async function POST(request: Request) {
 					today,
 					{ ...geminiConfig, configured: false, apiKey: "" },
 					false,
+					userRules,
 				);
 				return auth.json({
 					requiresClarification: false,

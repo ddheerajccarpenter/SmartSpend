@@ -35,7 +35,10 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-	const auth = await requireAuthenticatedRoute(request);
+	const auth = await requireAuthenticatedRoute(request, {
+		rateLimitScope: "expense_write",
+		op: "budgets.upsert",
+	});
 	if (auth instanceof Response) return auth;
 
 	let body: unknown;

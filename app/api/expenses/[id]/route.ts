@@ -7,7 +7,10 @@ type RouteParams = {
 };
 
 export async function PATCH(request: Request, context: RouteParams) {
-	const auth = await requireAuthenticatedRoute(request);
+	const auth = await requireAuthenticatedRoute(request, {
+		rateLimitScope: "expense_write",
+		op: "expenses.update",
+	});
 	if (auth instanceof Response) return auth;
 
 	const { id } = await context.params;
@@ -81,7 +84,10 @@ export async function PATCH(request: Request, context: RouteParams) {
 }
 
 export async function DELETE(request: Request, context: RouteParams) {
-	const auth = await requireAuthenticatedRoute(request);
+	const auth = await requireAuthenticatedRoute(request, {
+		rateLimitScope: "expense_write",
+		op: "expenses.delete",
+	});
 	if (auth instanceof Response) return auth;
 
 	const { id } = await context.params;

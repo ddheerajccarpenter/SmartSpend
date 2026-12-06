@@ -1,36 +1,132 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { getRequestId, logOperation, sanitizeDiagnosticCode } from "@/lib/observability";
+import { enforceDistributedRateLimit, type RateLimitScope } from "@/lib/security/rate-limit";
 import {
 	createRouteHandlerSupabaseClient,
 	getVerifiedUserIdentity,
+	getVerifiedUserStrict,
+	type StrictVerifiedUserIdentity,
 	type VerifiedUserIdentity,
 } from "./server";
 
 export type AuthenticatedRouteContext = {
 	supabase: SupabaseClient;
 	user: VerifiedUserIdentity;
-	json: (body: unknown, status?: number) => NextResponse;
+	strictUser?: StrictVerifiedUserIdentity;
+	requestId: string;
+	json: (body: unknown, status?: number, extraHeaders?: Record<string, string>) => NextResponse;
+};
+
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export function isSameOriginRequest(request: Request): boolean {
+	const targetOrigin = new URL(request.url).origin;
+	const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+	if (fetchSite && fetchSite === "cross-site") {
+		return false;
+	}
+	const origin = request.headers.get("origin");
+	if (origin) {
+		return origin === targetOrigin;
+	}
+	const referer = request.headers.get("referer");
+	if (referer) {
+		try {
+			return new URL(referer).origin === targetOrigin;
+		} catch {
+			return false;
+		}
+	}
+	return true;
+}
+
+export type RequireAuthOptions = {
+	strictAuth?: boolean;
+	rateLimitScope?: RateLimitScope;
+	op?: string;
 };
 
 export async function requireAuthenticatedRoute(
 	request: Request,
+	options: RequireAuthOptions = {},
 ): Promise<AuthenticatedRouteContext | NextResponse> {
+	const startedAt = Date.now();
+	const requestId = getRequestId(request);
+	const opName = options.op ?? new URL(request.url).pathname;
+
 	const { supabase, applyCookies } = createRouteHandlerSupabaseClient(request);
 
-	const json = (body: unknown, status = 200): NextResponse => {
-		return applyCookies(NextResponse.json(body, { status }));
+	const json = (
+		body: unknown,
+		status = 200,
+		extraHeaders?: Record<string, string>,
+	): NextResponse => {
+		const res = applyCookies(NextResponse.json(body, { status }));
+		res.headers.set("x-request-id", requestId);
+		res.headers.set("X-Content-Type-Options", "nosniff");
+		if (extraHeaders) {
+			for (const [k, v] of Object.entries(extraHeaders)) {
+				res.headers.set(k, v);
+			}
+		}
+		const errObj = body && typeof body === "object" ? (body as { code?: unknown }) : null;
+		logOperation({
+			requestId,
+			op: opName,
+			status,
+			durationMs: Date.now() - startedAt,
+			code: sanitizeDiagnosticCode(errObj?.code),
+		});
+		return res;
 	};
 
+	if (MUTATING_METHODS.has(request.method.toUpperCase()) && !isSameOriginRequest(request)) {
+		return json({ error: "Cross-origin requests are not allowed.", code: "csrf_origin" }, 403);
+	}
+
 	if (!supabase) {
-		return json({ error: "Supabase is not configured in this environment." }, 503);
+		return json(
+			{ error: "Supabase is not configured in this environment.", code: "db_unconfigured" },
+			503,
+		);
 	}
 
-	const user = await getVerifiedUserIdentity(supabase);
+	let user: VerifiedUserIdentity | null = null;
+	let strictUser: StrictVerifiedUserIdentity | undefined;
+
+	if (options.strictAuth) {
+		const verified = await getVerifiedUserStrict(supabase);
+		if (verified) {
+			user = verified;
+			strictUser = verified;
+		}
+	} else {
+		user = await getVerifiedUserIdentity(supabase);
+	}
+
 	if (!user) {
-		return json({ error: "Authentication required." }, 401);
+		return json({ error: "Authentication required.", code: "auth_required" }, 401);
 	}
 
-	return { supabase, user, json };
+	if (options.rateLimitScope) {
+		const limit = await enforceDistributedRateLimit(user.id, options.rateLimitScope);
+		if (!limit.allowed) {
+			return json(
+				{
+					error: limit.reason ?? `Too many requests. Try again in ${limit.retryAfterSeconds}s.`,
+					code: "rate_limited",
+					retryAfterSeconds: limit.retryAfterSeconds,
+				},
+				429,
+				{
+					"Retry-After": String(limit.retryAfterSeconds),
+				},
+			);
+		}
+	}
+
+	return { supabase, user, strictUser, requestId, json };
 }
 
 type PostgrestLikeError = {
@@ -70,7 +166,7 @@ export function sanitizeSupabaseError(
 		}
 		return { message: "Input violated a financial integrity constraint.", status: 400 };
 	}
-	if (code === "42P01") {
+	if (code === "42P01" || code === "PGRST205") {
 		return {
 			message: "Database tables are not initialized yet. Execute sql/first.sql and sql/second.sql.",
 			status: 503,

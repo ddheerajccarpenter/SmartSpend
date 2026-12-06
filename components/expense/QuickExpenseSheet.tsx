@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/finance/categories";
 import { useFinance } from "@/lib/finance/client-context";
 import { DEFAULT_TIMEZONE, getTodayDateInTimeZone, isValidIsoDate } from "@/lib/finance/dates";
@@ -50,9 +50,17 @@ export function QuickExpenseSheet({
 	const [clientRequestId, setClientRequestId] = useState<string>(generateRequestId);
 	const [submitting, setSubmitting] = useState(false);
 	const [formError, setFormError] = useState<string | null>(null);
+	const initKeyRef = useRef<string>("");
 
 	useEffect(() => {
-		if (!open) return;
+		if (!open) {
+			initKeyRef.current = "";
+			return;
+		}
+		const sessionKey = `${editingExpense?.id ?? "new"}::${initialText}::${initialDraft?.description ?? ""}`;
+		if (initKeyRef.current === sessionKey) return;
+		initKeyRef.current = sessionKey;
+
 		setFormError(null);
 		if (editingExpense) {
 			setAmount(paiseToEditableString(editingExpense.amount_minor));

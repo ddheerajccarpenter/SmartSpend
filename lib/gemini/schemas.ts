@@ -50,6 +50,7 @@ export const insightsRequestSchema = z
 	.object({
 		mode: z.enum(["observations", "ask"]).default("observations"),
 		periodMonth: z.string().trim().optional(),
+		refresh: z.boolean().optional(),
 		question: z.string().trim().max(500, "Question must be 500 characters or fewer.").optional(),
 	})
 	.refine((data) => data.mode !== "ask" || Boolean(data.question && data.question.length > 0), {

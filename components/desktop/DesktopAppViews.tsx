@@ -31,27 +31,21 @@ import {
 	faMagnifyingGlass,
 	faPlus,
 	faReceipt,
-	faRightFromBracket,
-	faShieldHalved,
-	faSliders,
-	faUser,
 	faWallet,
 	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { ExpenseHome } from "@/components/expense/ExpenseHome";
-import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
-import { SpendingByDay } from "@/components/financial/SpendingByDay";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { useId, useState } from "react";
+import { AssistantGreeting } from "@/components/ai/AssistantGreeting";
 import {
 	AssistantInput,
 	AssistantMessage,
 	InsightCard,
 	SuggestionChip,
 } from "@/components/ai/AssistantPresentation";
+import { BudgetPlanningWorkspace, BudgetThresholdBanner } from "@/components/budget/PlanningPanels";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
+import { ExpenseHome } from "@/components/expense/ExpenseHome";
 import {
 	BudgetProgress,
 	CategoryChartContainer,
@@ -60,16 +54,14 @@ import {
 	SummaryMetric,
 	TransactionRow,
 } from "@/components/financial/FinancialDisplay";
+import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
+import { SpendingByDay } from "@/components/financial/SpendingByDay";
+import { SpendingCalendarCard } from "@/components/financial/SpendingCalendarCard";
+import { SettingsWorkspace } from "@/components/settings/SettingsPanels";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
 import { Modal } from "@/components/ui/Modal";
-import {
-	EmptyState,
-	ErrorState,
-	LoadingSkeleton,
-	SectionHeader,
-	StatusPill,
-} from "@/components/ui/States";
+import { EmptyState, ErrorState, LoadingSkeleton, SectionHeader } from "@/components/ui/States";
 
 function describeDesktopSafeToSpend(
 	safeToSpendMinor: number | null,
@@ -98,15 +90,18 @@ export function DesktopHomeView() {
 	return (
 		<DesktopAppShell>
 			{({ openQuickExpense }) => (
-				<ExpenseHome
-					onEdit={(row) => openQuickExpense("", row)}
-					onClarify={(note, defaultDate) =>
-						openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
-					}
-					onManual={(defaultDate) =>
-						openQuickExpense({ expenseDate: defaultDate || undefined }, null)
-					}
-				/>
+				<div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+					<AssistantGreeting />
+					<ExpenseHome
+						onEdit={(row) => openQuickExpense("", row)}
+						onClarify={(note, defaultDate) =>
+							openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
+						}
+						onManual={(defaultDate) =>
+							openQuickExpense({ expenseDate: defaultDate || undefined }, null)
+						}
+					/>
+				</div>
 			)}
 		</DesktopAppShell>
 	);
@@ -563,6 +558,7 @@ function DesktopBudgetContent() {
 							percent={progressPercent}
 							emptyText="Set a monthly budget to see usage progress."
 						/>
+						<BudgetThresholdBanner />
 						{budgetMinor !== null ? (
 							<div className="ss-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
 								<span className="text-[var(--text-muted)]">
@@ -669,6 +665,7 @@ function DesktopBudgetContent() {
 								)}
 							</div>
 						</section>
+						<BudgetPlanningWorkspace />
 					</div>
 				</div>
 			</div>
@@ -897,6 +894,7 @@ function DesktopInsightsContent() {
 						/>
 					</div>
 					<SpendingByDay />
+					<SpendingCalendarCard />
 					<MonthlyRecapCard />
 					<CategoryChartContainer title="Category breakdown" hasData={categories.length > 0}>
 						<div className="flex flex-col gap-3">
@@ -928,12 +926,25 @@ function DesktopInsightsContent() {
 						title="Spending observations"
 						description={
 							ai.observations?.headline ??
-							"Grounded summary highlights based on your current month's ledger."
+							"Grounded weekly highlights based on your current month's ledger."
 						}
 						observations={ai.observations?.observations}
+						timestampLabel={
+							ai.snapshotMeta?.createdAt
+								? `Weekly snapshot (${ai.snapshotMeta.periodStart} to ${ai.snapshotMeta.periodEnd}) · ${ai.snapshotMeta.cached ? "Cached" : "Generated"} ${ai.snapshotMeta.createdAt.slice(0, 16).replace("T", " ")} UTC`
+								: undefined
+						}
 						loading={ai.observationsLoading}
 						error={ai.observationsError}
-						statusLabel={ai.observations ? "Updated" : undefined}
+						statusLabel={
+							ai.observations
+								? ai.snapshotMeta?.fallbackUsed
+									? "Summary"
+									: ai.snapshotMeta?.cached
+										? "Cached weekly"
+										: "Updated"
+								: undefined
+						}
 						statusTone={ai.observations ? "positive" : "neutral"}
 						onRefresh={() => void ai.loadObservations()}
 					/>
@@ -942,6 +953,15 @@ function DesktopInsightsContent() {
 							<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 								Ask SmartSpend
 							</h2>
+							{ai.messages.length > 0 ? (
+								<button
+									type="button"
+									onClick={() => void ai.clearChatHistory()}
+									className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+								>
+									Clear
+								</button>
+							) : null}
 						</div>
 						<div className="mb-4 flex flex-wrap gap-2">
 							{DESKTOP_SUGGESTIONS.map((chip) => (
@@ -963,6 +983,7 @@ function DesktopInsightsContent() {
 							value={question}
 							onChange={setQuestion}
 							loading={ai.asking}
+							onCancel={ai.cancelAsk}
 							onSubmit={() => {
 								void ai.askQuestion(question).then((ok) => {
 									if (ok) setQuestion("");
@@ -1002,152 +1023,15 @@ function DesktopInsightsContent() {
 export function DesktopSettingsView() {
 	return (
 		<DesktopAppShell>
-			<DesktopSettingsContent />
+			<div className="flex flex-col gap-6">
+				<div className="border-b border-[var(--border)] pb-4">
+					<SectionHeader
+						title="Account & Settings"
+						subtitle="Manage your profile, security, regional formats, AI preferences, and personal data."
+					/>
+				</div>
+				<SettingsWorkspace twoColumn />
+			</div>
 		</DesktopAppShell>
-	);
-}
-
-function DesktopSettingsContent() {
-	const router = useRouter();
-	const { summary, updateProfile, signOut } = useFinance();
-	const [displayName, setDisplayName] = useState("");
-	const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
-	const [saving, setSaving] = useState(false);
-	const [signingOut, setSigningOut] = useState(false);
-	const [message, setMessage] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
-
-	useEffect(() => {
-		if (summary?.profile) {
-			setDisplayName(summary.profile.display_name);
-			setTimezone(summary.profile.timezone || DEFAULT_TIMEZONE);
-		}
-	}, [summary?.profile]);
-
-	return (
-		<div className="flex flex-col gap-6">
-			<div className="border-b border-[var(--border)] pb-4">
-				<SectionHeader
-					title="Account & Settings"
-					subtitle="Manage your profile, theme, and account preferences."
-				/>
-			</div>
-
-			<div className="grid grid-cols-12 items-start gap-6">
-				<div className="col-span-7 flex flex-col gap-5">
-					<section className="ss-surface rounded-3xl p-6">
-						<div className="flex items-center gap-3">
-							<span
-								aria-hidden="true"
-								className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-sm"
-							>
-								<FontAwesomeIcon icon={faUser} />
-							</span>
-							<div className="min-w-0">
-								<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
-									Account
-								</h2>
-								<p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-									{summary?.email ?? "Authenticated user"}
-								</p>
-							</div>
-						</div>
-
-						<form
-							onSubmit={(event) => {
-								event.preventDefault();
-								setError(null);
-								setMessage(null);
-								setSaving(true);
-								void updateProfile({ displayName, timezone })
-									.then(() => setMessage("Profile saved."))
-									.catch((err) =>
-										setError(err instanceof Error ? err.message : "Unable to update profile."),
-									)
-									.finally(() => setSaving(false));
-							}}
-							className="mt-5 flex flex-col gap-4"
-						>
-							<TextField
-								label="Display name"
-								value={displayName}
-								disabled={saving}
-								onChange={(event) => setDisplayName(event.target.value)}
-								placeholder="Your name"
-							/>
-							{error ? <ErrorState title="Update failed" description={error} /> : null}
-							{message ? <p className="text-xs text-[var(--positive)]">{message}</p> : null}
-							<div>
-								<PrimaryButton type="submit" size="sm" disabled={saving}>
-									{saving ? "Saving..." : "Save profile"}
-								</PrimaryButton>
-							</div>
-						</form>
-					</section>
-
-					<section className="ss-surface rounded-3xl p-6">
-						<div className="mb-4 flex items-center justify-between gap-2">
-							<div>
-								<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
-									Appearance
-								</h2>
-								<p className="mt-1 text-xs text-[var(--text-muted)]">
-									Light, Dark, or System mode persisted locally.
-								</p>
-							</div>
-							<StatusPill tone="positive">Active</StatusPill>
-						</div>
-						<ThemeToggle variant="segmented" />
-					</section>
-				</div>
-
-				<div className="col-span-5 flex flex-col gap-5">
-					<section className="ss-surface rounded-3xl p-6">
-						<div className="flex items-center justify-between gap-2">
-							<div className="flex items-center gap-2.5">
-								<FontAwesomeIcon icon={faSliders} className="text-xs text-[var(--text-muted)]" />
-								<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
-									Currency & Timezone
-								</h2>
-							</div>
-							<StatusPill>{summary?.profile.currency ?? "INR"}</StatusPill>
-						</div>
-						<p className="mt-2 text-xs text-[var(--text-muted)]">Timezone: {timezone}</p>
-					</section>
-
-					<section className="ss-surface rounded-3xl p-6">
-						<div className="flex items-start gap-3">
-							<FontAwesomeIcon
-								icon={faShieldHalved}
-								className="mt-0.5 text-xs text-[var(--text-muted)]"
-							/>
-							<div>
-								<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
-									Privacy
-								</h2>
-								<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-									Your expenses, budgets, and commitments are private to your signed-in account.
-								</p>
-							</div>
-						</div>
-					</section>
-
-					<SecondaryButton
-						fullWidth
-						disabled={signingOut}
-						onClick={() => {
-							setSigningOut(true);
-							void signOut().finally(() => {
-								router.replace("/auth");
-								router.refresh();
-							});
-						}}
-					>
-						<FontAwesomeIcon icon={faRightFromBracket} className="text-xs" />
-						<span>{signingOut ? "Signing out..." : "Sign out"}</span>
-					</SecondaryButton>
-				</div>
-			</div>
-		</div>
 	);
 }

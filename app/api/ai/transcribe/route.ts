@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GeminiRequestError, callGeminiStructuredJson } from "@/lib/gemini/client";
 import { getGeminiServerConfig } from "@/lib/gemini/env";
-import { checkGeminiRateLimit } from "@/lib/gemini/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { requireAuthenticatedRoute } from "@/lib/supabase/api-helpers";
 
 const ALLOWED_AUDIO_MIMES = new Set([
@@ -31,8 +31,16 @@ export async function POST(request: Request) {
 		return auth.json({ error: "Invalid origin." }, 403);
 	}
 
-	if (!checkGeminiRateLimit(auth.user.id).allowed) {
-		return auth.json({ error: "Too many voice requests. Try again in a minute." }, 429);
+	const voiceLimit = await enforceDistributedRateLimit(auth.user.id, "voice");
+	if (!voiceLimit.allowed) {
+		return auth.json(
+			{
+				error: voiceLimit.reason ?? "Too many voice requests. Try again in a minute.",
+				retryAfterSeconds: voiceLimit.retryAfterSeconds,
+			},
+			429,
+			{ "Retry-After": String(voiceLimit.retryAfterSeconds) },
+		);
 	}
 
 	const rawContentType = request.headers.get("Content-Type") ?? "";

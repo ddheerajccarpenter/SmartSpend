@@ -6,7 +6,10 @@ type RouteParams = {
 };
 
 export async function POST(request: Request, context: RouteParams) {
-	const auth = await requireAuthenticatedRoute(request);
+	const auth = await requireAuthenticatedRoute(request, {
+		rateLimitScope: "expense_write",
+		op: "commitments.unpay",
+	});
 	if (auth instanceof Response) return auth;
 
 	const { id } = await context.params;

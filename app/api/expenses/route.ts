@@ -88,7 +88,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-	const auth = await requireAuthenticatedRoute(request);
+	const auth = await requireAuthenticatedRoute(request, {
+		rateLimitScope: "expense_write",
+		op: "expenses.create",
+	});
 	if (auth instanceof Response) return auth;
 
 	let body: unknown;

@@ -523,3 +523,20 @@ html[data-theme="dark"] .ss-voice-listening {
 		transition-duration: 1ms !important;
 	}
 }
+
+html[data-motion="reduce"] {
+	scroll-behavior: auto;
+}
+
+html[data-motion="reduce"] .ss-skeleton::after,
+html[data-motion="reduce"] .ss-progress-indeterminate::after {
+	display: none;
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+	animation-duration: 1ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 1ms !important;
+}
