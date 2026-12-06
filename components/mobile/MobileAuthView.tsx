@@ -7,21 +7,19 @@ import {
 	faEye,
 	faEyeSlash,
 	faLock,
-	faPhone,
-	faUser,
 	faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { useSupabaseAuthActions } from "@/lib/supabase/use-auth-actions";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
-import { ErrorState, StatusPill } from "@/components/ui/States";
+import { ErrorState } from "@/components/ui/States";
+import { useSupabaseAuthActions } from "@/lib/supabase/use-auth-actions";
 
-type PhoneAuthStep = "choose" | "email" | "email-password" | "phone";
+type PhoneAuthStep = "choose" | "email" | "email-password";
 
 export function MobileAuthView() {
 	const {
@@ -77,7 +75,7 @@ export function MobileAuthView() {
 				{menuOpen ? (
 					<nav
 						aria-label="Phone auth menu"
-						className="ss-divider-top bg-[var(--surface)] px-4 py-3"
+						className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
 					>
 						<Link
 							href="/"
@@ -90,18 +88,24 @@ export function MobileAuthView() {
 				) : null}
 			</header>
 
-			<main className="px-4 py-6">
+			<main className="px-4 py-8">
 				<div className="ss-surface mx-auto max-w-sm rounded-3xl p-5">
-					<div className="ss-divider-bottom pb-3.5">
-						<div className="flex items-center justify-between gap-2">
-							<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
-							{!configured ? <StatusPill tone="warning">Unconfigured</StatusPill> : null}
-						</div>
+					<div className="border-b border-[var(--border)] pb-3.5">
+						<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
+						<p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+							Access your personal budget and expense history.
+						</p>
 					</div>
+
+					{!configured ? (
+						<div className="ss-surface-secondary mt-4 rounded-2xl p-3 text-xs text-[var(--text-muted)]">
+							Sign-in is temporarily unavailable.
+						</div>
+					) : null}
 
 					{authError ? (
 						<div className="mt-4">
-							<ErrorState title="Authentication error" description={authError} />
+							<ErrorState title="Could not sign in" description={authError} />
 						</div>
 					) : null}
 
@@ -113,6 +117,14 @@ export function MobileAuthView() {
 
 					{step === "choose" ? (
 						<div className="mt-5 flex flex-col gap-3">
+							<PrimaryButton
+								fullWidth
+								disabled={busy || !configured}
+								onClick={() => void signInWithGoogle()}
+							>
+								<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
+							</PrimaryButton>
+
 							<SecondaryButton
 								fullWidth
 								disabled={busy || !configured}
@@ -122,31 +134,8 @@ export function MobileAuthView() {
 								}}
 							>
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
-								<span>Email</span>
+								<span>Continue with Email</span>
 							</SecondaryButton>
-
-							<SecondaryButton
-								fullWidth
-								onClick={() => {
-									clearMessages();
-									setStep("phone");
-								}}
-							>
-								<FontAwesomeIcon icon={faPhone} className="text-xs" />
-								<span>Phone No.</span>
-								<span className="text-[10px] text-[var(--text-muted)]">(Future)</span>
-							</SecondaryButton>
-
-							<div className="ss-divider-top mt-1 pt-3">
-								<PrimaryButton
-									fullWidth
-									disabled={busy || !configured}
-									onClick={() => void signInWithGoogle()}
-								>
-									<FontAwesomeIcon icon={faUser} className="text-xs" />
-									<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
-								</PrimaryButton>
-							</div>
 						</div>
 					) : null}
 
@@ -170,7 +159,7 @@ export function MobileAuthView() {
 									}}
 								/>
 								<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-									Email
+									Continue with Email
 								</span>
 							</div>
 							<TextField
@@ -214,7 +203,7 @@ export function MobileAuthView() {
 									onClick={() =>
 										setEmailIntent((prev) => (prev === "signin" ? "signup" : "signin"))
 									}
-									className="ss-focus font-primary shrink-0 text-[11px] font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
+									className="ss-focus font-primary shrink-0 text-[11px] font-semibold text-[var(--text)] underline underline-offset-4"
 								>
 									{emailIntent === "signin" ? "Create account" : "Sign in instead"}
 								</button>
@@ -266,31 +255,8 @@ export function MobileAuthView() {
 						</form>
 					) : null}
 
-					{step === "phone" ? (
-						<div className="mt-5 flex flex-col gap-4">
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2">
-									<IconButton
-										icon={faArrowLeft}
-										label="Back"
-										size="sm"
-										onClick={() => setStep("choose")}
-									/>
-									<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-										Phone No.
-									</span>
-								</div>
-								<StatusPill>Unavailable</StatusPill>
-							</div>
-							<p className="text-xs leading-relaxed text-[var(--text-muted)]">
-								Phone OTP authentication is scheduled for a future phase. Use Email or Google to
-								sign in now.
-							</p>
-						</div>
-					) : null}
-
-					<div className="ss-divider-top mt-6 pt-3.5 text-xs text-[var(--text-muted)]">
-						<p>about: SmartSpend secures your ledger with Supabase Auth and Row Level Security.</p>
+					<div className="mt-6 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--text-muted)]">
+						<p>Your expenses and budgets stay linked to your personal account.</p>
 					</div>
 				</div>
 			</main>

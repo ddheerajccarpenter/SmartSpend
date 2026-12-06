@@ -6,20 +6,17 @@ import {
 	faEye,
 	faEyeSlash,
 	faLock,
-	faPhone,
-	faShieldHalved,
-	faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { useSupabaseAuthActions } from "@/lib/supabase/use-auth-actions";
 import { DesktopPublicHeader } from "@/components/desktop/DesktopPublicView";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
-import { ErrorState, StatusPill } from "@/components/ui/States";
+import { ErrorState } from "@/components/ui/States";
+import { useSupabaseAuthActions } from "@/lib/supabase/use-auth-actions";
 
-type DesktopAuthMode = "choose" | "email" | "email-password" | "phone";
+type DesktopAuthMode = "choose" | "email" | "email-password";
 
 export function DesktopAuthView() {
 	const {
@@ -57,51 +54,26 @@ export function DesktopAuthView() {
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
 			<DesktopPublicHeader activeRoute="/auth" />
 
-			<main className="mx-auto grid max-w-5xl grid-cols-12 items-start gap-10 px-8 py-14">
-				<section className="col-span-5 pt-2">
-					{!configured ? <StatusPill tone="warning">Unconfigured</StatusPill> : null}
-					<h1 className="font-display mt-3 text-4xl font-bold leading-tight text-[var(--text)]">
-						Sign in to SmartSpend.
-					</h1>
-					<p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-						Sign in with Email and Password or Google OAuth to access your personal SmartSpend
-						ledger.
-					</p>
+			<main className="mx-auto flex max-w-md flex-col px-6 py-12 sm:py-16">
+				<section className="ss-surface rounded-3xl p-7 sm:p-8">
+					<div className="border-b border-[var(--border)] pb-4">
+						<h1 className="font-display text-2xl font-bold text-[var(--text)]">
+							Sign in to SmartSpend
+						</h1>
+						<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+							Sign in or create an account to manage your monthly budget and daily expenses.
+						</p>
+					</div>
 
-					<div className="ss-surface-secondary mt-6 rounded-2xl p-5">
-						<div className="flex items-start gap-3">
-							<FontAwesomeIcon
-								icon={faShieldHalved}
-								className="mt-0.5 text-sm text-[var(--text)]"
-							/>
-							<div className="text-xs leading-relaxed text-[var(--text-muted)]">
-								<p className="font-primary font-semibold uppercase text-[var(--text)]">
-									Private by default
-								</p>
-								<p className="mt-1">
-									Every expense, budget, and commitment row is isolated to your authenticated
-									account via Row Level Security.
-								</p>
-							</div>
+					{!configured ? (
+						<div className="ss-surface-secondary mt-4 rounded-2xl p-3.5 text-xs text-[var(--text-muted)]">
+							Sign-in is temporarily unavailable.
 						</div>
-					</div>
-
-					<div className="mt-6 flex items-center gap-4 text-xs">
-						<Link href="/" className="ss-focus font-primary font-semibold text-[var(--text)]">
-							Back to Home
-						</Link>
-					</div>
-				</section>
-
-				<section className="ss-surface col-span-7 rounded-3xl p-7">
-					<div className="ss-divider-bottom flex items-center justify-between pb-4">
-						<h2 className="font-display text-2xl font-bold text-[var(--text)]">Sign In / Up</h2>
-						<span className="text-xs text-[var(--text-muted)]">Supabase Auth</span>
-					</div>
+					) : null}
 
 					{authError ? (
 						<div className="mt-4">
-							<ErrorState title="Authentication error" description={authError} />
+							<ErrorState title="Could not sign in" description={authError} />
 						</div>
 					) : null}
 
@@ -113,6 +85,14 @@ export function DesktopAuthView() {
 
 					{mode === "choose" ? (
 						<div className="mt-6 flex flex-col gap-3">
+							<PrimaryButton
+								fullWidth
+								disabled={busy || !configured}
+								onClick={() => void signInWithGoogle()}
+							>
+								<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
+							</PrimaryButton>
+
 							<SecondaryButton
 								fullWidth
 								disabled={busy || !configured}
@@ -124,29 +104,6 @@ export function DesktopAuthView() {
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
 								<span>Continue with Email</span>
 							</SecondaryButton>
-
-							<SecondaryButton
-								fullWidth
-								onClick={() => {
-									clearMessages();
-									setMode("phone");
-								}}
-							>
-								<FontAwesomeIcon icon={faPhone} className="text-xs" />
-								<span>Continue with Phone</span>
-								<span className="text-[10px] text-[var(--text-muted)]">(Future)</span>
-							</SecondaryButton>
-
-							<div className="ss-divider-top mt-2 pt-4">
-								<PrimaryButton
-									fullWidth
-									disabled={busy || !configured}
-									onClick={() => void signInWithGoogle()}
-								>
-									<FontAwesomeIcon icon={faUser} className="text-xs" />
-									<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
-								</PrimaryButton>
-							</div>
 						</div>
 					) : null}
 
@@ -170,7 +127,7 @@ export function DesktopAuthView() {
 									}}
 								/>
 								<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-									Email sign-in
+									Continue with Email
 								</span>
 							</div>
 							<TextField
@@ -214,7 +171,7 @@ export function DesktopAuthView() {
 									onClick={() =>
 										setEmailIntent((prev) => (prev === "signin" ? "signup" : "signin"))
 									}
-									className="ss-focus font-primary shrink-0 text-xs font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
+									className="ss-focus font-primary shrink-0 text-xs font-semibold text-[var(--text)] underline underline-offset-4"
 								>
 									{emailIntent === "signin" ? "Create new account" : "Sign in instead"}
 								</button>
@@ -266,28 +223,12 @@ export function DesktopAuthView() {
 						</form>
 					) : null}
 
-					{mode === "phone" ? (
-						<div className="mt-6 flex flex-col gap-4">
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2">
-									<IconButton
-										icon={faArrowLeft}
-										label="Back"
-										size="sm"
-										onClick={() => setMode("choose")}
-									/>
-									<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-										Phone sign-in
-									</span>
-								</div>
-								<StatusPill>Unavailable</StatusPill>
-							</div>
-							<p className="text-xs leading-relaxed text-[var(--text-muted)]">
-								Phone OTP authentication is scheduled for a future phase. Use Email or Google to
-								sign in now.
-							</p>
-						</div>
-					) : null}
+					<div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4 text-xs text-[var(--text-muted)]">
+						<span>Private personal ledger</span>
+						<Link href="/" className="ss-focus font-primary font-semibold text-[var(--text)]">
+							Back to Home
+						</Link>
+					</div>
 				</section>
 			</main>
 		</div>

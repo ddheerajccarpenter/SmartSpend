@@ -158,10 +158,26 @@ it("renders separate Phone and Desktop UI trees cleanly across all 7 routes with
 	expect(switchedPublic).toContain('data-ui-variant="phone"');
 	expect(switchedPublic).toContain('data-ui-variant="desktop"');
 	expect(switchedPublic).toContain("Why...");
+	expect(switchedPublic).toContain("1. Set your budget");
+	expect(switchedPublic).toContain("2. Record expenses");
+	expect(switchedPublic).toContain("3. Understand spending");
 	expect(switchedPublic).toContain("Say in local language");
+	expect(switchedPublic).not.toContain("Phase ");
 
-	expect(wrap(createElement(MobileAuthView))).toContain("Sign In / Up");
-	expect(wrap(createElement(DesktopAuthView))).toContain("Sign in to SmartSpend.");
+	const mobileAuthHtml = wrap(createElement(MobileAuthView));
+	expect(mobileAuthHtml).toContain("Sign In / Up");
+	expect(mobileAuthHtml).toContain("Continue with Google");
+	expect(mobileAuthHtml).toContain("Continue with Email");
+	expect(mobileAuthHtml).not.toContain("Phone No.");
+	expect(mobileAuthHtml).not.toContain("Supabase");
+
+	const desktopAuthHtml = wrap(createElement(DesktopAuthView));
+	expect(desktopAuthHtml).toContain("Sign in to SmartSpend");
+	expect(desktopAuthHtml).toContain("Continue with Google");
+	expect(desktopAuthHtml).toContain("Continue with Email");
+	expect(desktopAuthHtml).not.toContain("Continue with Phone");
+	expect(desktopAuthHtml).not.toContain("Supabase");
+	expect(desktopAuthHtml).not.toContain("Row Level Security");
 
 	// Protected views show loading skeleton before auth resolves (no flashed financial data)
 	for (const view of [

@@ -155,15 +155,15 @@ function MobileHomeContent({
 						type="button"
 						aria-disabled="true"
 						onClick={() => setVoiceNotice((prev) => !prev)}
-						aria-label="Voice expense entry (Unavailable until Phase 3)"
-						className="ss-pressable ss-focus mt-3 inline-flex h-24 w-24 items-center justify-center rounded-full border border-dashed border-[var(--border-dashed)] bg-[var(--surface-2)] text-3xl text-[var(--text-muted)]"
+						aria-label="Voice expense entry (coming soon)"
+						className="ss-pressable ss-focus mt-3 inline-flex h-24 w-24 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-3xl text-[var(--text-muted)]"
 					>
 						<FontAwesomeIcon icon={faMicrophone} />
 					</button>
 					<p className="mt-2.5 max-w-xs text-[11px] text-[var(--text-muted)]">
 						{voiceNotice
-							? "Voice capture is unavailable in Phase 2. Microphone permission is not requested."
-							: "Awaiting Phase 3 voice integration."}
+							? "Voice expense capture is coming soon. Use quick text entry above for now."
+							: "Speak in English or Hinglish (coming soon)."}
 					</p>
 				</div>
 			</section>
@@ -189,7 +189,7 @@ function MobileHomeContent({
 				emptyText="Set a monthly budget to track spending progress."
 			/>
 
-			<section className="ss-divider-top pt-4">
+			<section className="border-t border-[var(--border)] pt-4">
 				<SectionHeader
 					title="Recent expenses"
 					action={
@@ -273,7 +273,7 @@ function MobileActivityContent({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="ss-divider-bottom pb-4">
+			<div className="border-b border-[var(--border)] pb-4">
 				<SectionHeader
 					title="Activity"
 					subtitle={
@@ -583,7 +583,7 @@ function MobileBudgetContent() {
 	return (
 		<>
 			<div className="flex flex-col gap-4">
-				<div className="ss-divider-bottom pb-3">
+				<div className="border-b border-[var(--border)] pb-3">
 					<SectionHeader
 						title="Budget"
 						subtitle={formatMonthLabel(periodMonth)}
@@ -643,7 +643,7 @@ function MobileBudgetContent() {
 					emptyText="Set a monthly budget to see usage progress."
 				/>
 
-				<section className="ss-divider-top pt-4">
+				<section className="border-t border-[var(--border)] pt-4">
 					<SectionHeader
 						title="Reserved commitments"
 						subtitle={`Unpaid: ${formatPaise(summary?.unpaidCommitmentTotalMinor ?? 0, currency)}`}
@@ -808,7 +808,7 @@ function MobileBudgetContent() {
 					if (!rowBusy) setPayTarget(null);
 				}}
 				title={payTarget ? `Pay ${payTarget.name}` : "Pay commitment"}
-				description="Marks commitment paid and records the expense atomically without double counting."
+				description="Marks this commitment paid and records the expense once without counting it twice."
 			>
 				{payTarget ? (
 					<div className="flex flex-col gap-4">
@@ -900,7 +900,7 @@ function MobileInsightsContent() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="ss-divider-bottom pb-3">
+			<div className="border-b border-[var(--border)] pb-3">
 				<SectionHeader
 					title="Insights"
 					subtitle={
@@ -956,8 +956,8 @@ function MobileInsightsContent() {
 			</CategoryChartContainer>
 
 			<InsightCard
-				title="AI observations"
-				description="Gemini spending observations connect in Phase 3."
+				title="Spending observations"
+				description="Personal spending highlights will appear here once assistant insights are enabled."
 			/>
 
 			<section className="ss-surface rounded-3xl p-4">
@@ -965,7 +965,7 @@ function MobileInsightsContent() {
 					<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 						Ask SmartSpend
 					</h2>
-					<StatusPill tone="warning">Phase 3</StatusPill>
+					<StatusPill>Coming soon</StatusPill>
 				</div>
 				<div className="mb-3 flex flex-wrap gap-1.5">
 					{PHONE_SUGGESTIONS.map((chip) => (
@@ -981,8 +981,8 @@ function MobileInsightsContent() {
 				<div className="mt-3">
 					<EmptyState
 						icon={faWandMagicSparkles}
-						title="Assistant awaits Phase 3"
-						description="Gemini financial assistant connects in Phase 3."
+						title="Assistant coming soon"
+						description="Spending Q&A and tailored budget guidance will be available here soon."
 					/>
 				</div>
 			</section>
@@ -1017,7 +1017,7 @@ function MobileSettingsContent() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="ss-divider-bottom pb-3">
+			<div className="border-b border-[var(--border)] pb-3">
 				<SectionHeader title="Settings" />
 			</div>
 
@@ -1094,7 +1094,7 @@ function MobileSettingsContent() {
 					<div>
 						<p className="font-primary text-xs font-bold uppercase text-[var(--text)]">Privacy</p>
 						<p className="mt-1 text-xs text-[var(--text-muted)]">
-							Protected by Supabase Row Level Security.
+							Your expenses, budgets, and commitments are private to your signed-in account.
 						</p>
 					</div>
 				</div>

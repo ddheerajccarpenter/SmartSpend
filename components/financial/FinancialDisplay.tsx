@@ -59,7 +59,7 @@ type BudgetProgressProps = {
 export function BudgetProgress({
 	label,
 	percent = null,
-	emptyText = "Awaiting budget configuration in Phase 2",
+	emptyText = "Set a monthly budget to see your spending progress.",
 }: BudgetProgressProps) {
 	const hasValue = typeof percent === "number" && Number.isFinite(percent);
 	const clamped = hasValue ? Math.max(0, Math.min(100, percent)) : 0;
@@ -274,12 +274,12 @@ export function CategoryChartContainer({
 	subtitle,
 	hasData = false,
 	emptyTitle = "No chart data yet",
-	emptyDescription = "Spending breakdowns appear once real expenses are connected in Phase 2.",
+	emptyDescription = "Category breakdowns appear once you record expenses.",
 	children,
 }: CategoryChartContainerProps) {
 	return (
 		<section className="ss-surface rounded-3xl p-5">
-			<div className="ss-divider-bottom mb-4 pb-3">
+			<div className="mb-4 border-b border-[var(--border)] pb-3">
 				<h3 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
 					{title}
 				</h3>

@@ -123,8 +123,7 @@ function DesktopHomeContent({
 				<section className="ss-surface col-span-7 rounded-3xl p-7">
 					<SectionHeader
 						title="Quick expense"
-						subtitle="Type an expense note or open the full manual entry dialog."
-						action={<StatusPill>Manual Entry</StatusPill>}
+						subtitle="Type an expense note or open the full entry dialog."
 					/>
 
 					<form
@@ -155,19 +154,19 @@ function DesktopHomeContent({
 					</form>
 
 					<div className="my-5 flex items-center gap-4">
-						<span className="ss-divider-top flex-1" />
+						<span className="flex-1 border-t border-[var(--border)]" />
 						<span className="font-display text-sm font-bold uppercase text-[var(--text-muted)]">
 							Or
 						</span>
-						<span className="ss-divider-top flex-1" />
+						<span className="flex-1 border-t border-[var(--border)]" />
 					</div>
 
 					<button
 						type="button"
 						aria-disabled="true"
 						onClick={() => setVoiceNotice((prev) => !prev)}
-						aria-label="Say expense in local language (Unavailable until Phase 3)"
-						className="ss-pressable ss-focus flex w-full items-center gap-4 rounded-full border border-dashed border-[var(--border-dashed)] bg-[var(--surface-2)] px-6 py-4 text-left hover:text-[var(--text)]"
+						aria-label="Voice expense entry (coming soon)"
+						className="ss-pressable ss-focus flex w-full items-center gap-4 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-6 py-4 text-left hover:text-[var(--text)]"
 					>
 						<span
 							aria-hidden="true"
@@ -181,8 +180,8 @@ function DesktopHomeContent({
 							</p>
 							<p className="mt-0.5 text-xs text-[var(--text-muted)]">
 								{voiceNotice
-									? "Speech transcription is disabled in Phase 2. Microphone permission is not requested."
-									: "English & Hinglish voice parsing connects in Phase 3."}
+									? "Voice expense capture is coming soon. Type your expense above for now."
+									: "Speak in English or Hinglish to capture expenses (coming soon)."}
 							</p>
 						</div>
 					</button>
@@ -211,7 +210,7 @@ function DesktopHomeContent({
 				</div>
 			</div>
 
-			<section className="ss-divider-top pt-6">
+			<section className="border-t border-[var(--border)] pt-6">
 				<SectionHeader
 					title="Recent expenses"
 					action={
@@ -295,7 +294,7 @@ function DesktopActivityContent({
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="ss-divider-bottom pb-5">
+			<div className="border-b border-[var(--border)] pb-5">
 				<SectionHeader
 					title="Activity"
 					subtitle={
@@ -602,7 +601,7 @@ function DesktopBudgetContent() {
 	return (
 		<>
 			<div className="flex flex-col gap-6">
-				<div className="ss-divider-bottom pb-4">
+				<div className="border-b border-[var(--border)] pb-4">
 					<SectionHeader
 						title={`Budget · ${formatMonthLabel(periodMonth)}`}
 						subtitle="Monthly limit, reserved commitments, and daily allowance."
@@ -831,7 +830,7 @@ function DesktopBudgetContent() {
 					if (!rowBusy) setPayTarget(null);
 				}}
 				title={payTarget ? `Pay ${payTarget.name}` : "Pay commitment"}
-				description="Marks commitment paid and records the expense atomically without double counting."
+				description="Marks this commitment paid and records the expense once without counting it twice."
 			>
 				{payTarget ? (
 					<div className="flex flex-col gap-4">
@@ -923,7 +922,7 @@ function DesktopInsightsContent() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="ss-divider-bottom pb-4">
+			<div className="border-b border-[var(--border)] pb-4">
 				<SectionHeader
 					title="Insights"
 					subtitle={
@@ -983,15 +982,15 @@ function DesktopInsightsContent() {
 
 				<div className="col-span-5 flex flex-col gap-5">
 					<InsightCard
-						title="AI observations"
-						description="Verified spending observations connect to Gemini in Phase 3."
+						title="Spending observations"
+						description="Personal spending highlights will appear here once assistant insights are enabled."
 					/>
 					<section className="ss-surface rounded-3xl p-5">
-						<div className="ss-divider-bottom mb-4 flex items-center justify-between gap-2 pb-3">
+						<div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 							<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 								Ask SmartSpend
 							</h2>
-							<StatusPill tone="warning">Phase 3</StatusPill>
+							<StatusPill>Coming soon</StatusPill>
 						</div>
 						<div className="mb-4 flex flex-wrap gap-2">
 							{DESKTOP_SUGGESTIONS.map((chip) => (
@@ -1007,8 +1006,8 @@ function DesktopInsightsContent() {
 						<div className="mt-4">
 							<EmptyState
 								icon={faWandMagicSparkles}
-								title="Assistant awaits Phase 3"
-								description="Gemini financial assistant connects in Phase 3."
+								title="Assistant coming soon"
+								description="Spending Q&A and tailored budget guidance will be available here soon."
 							/>
 						</div>
 					</section>
@@ -1045,10 +1044,10 @@ function DesktopSettingsContent() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="ss-divider-bottom pb-4">
+			<div className="border-b border-[var(--border)] pb-4">
 				<SectionHeader
 					title="Account & Settings"
-					subtitle="Click Home in the top pill to return to the workspace."
+					subtitle="Manage your profile, theme, and account preferences."
 				/>
 			</div>
 
@@ -1145,7 +1144,7 @@ function DesktopSettingsContent() {
 									Privacy
 								</h2>
 								<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-									All ledger rows are isolated by Supabase Row Level Security.
+									Your expenses, budgets, and commitments are private to your signed-in account.
 								</p>
 							</div>
 						</div>

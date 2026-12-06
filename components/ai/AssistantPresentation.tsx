@@ -47,7 +47,7 @@ export function AssistantInput({
 			<IconButton
 				type="submit"
 				icon={faArrowRight}
-				label="Send question (Awaiting Phase 3 Gemini integration)"
+				label="Send question"
 				variant="accent"
 				size="sm"
 				disabled={disabled}
@@ -84,11 +84,7 @@ type InsightCardProps = {
 	statusLabel?: string;
 };
 
-export function InsightCard({
-	title,
-	description,
-	statusLabel = "Awaiting Phase 3",
-}: InsightCardProps) {
+export function InsightCard({ title, description, statusLabel = "Coming soon" }: InsightCardProps) {
 	return (
 		<div className="ss-surface rounded-2xl p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
