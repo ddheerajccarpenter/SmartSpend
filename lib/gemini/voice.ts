@@ -36,21 +36,31 @@ export async function pcmWave(recording: Blob) {
 	}
 }
 
-
 // Measure volume only. Gemini performs all speech recognition on the server.
-export function stopAfterSpeech(stream:MediaStream,finish:()=>void){
- const context=new AudioContext();
- const mic=context.createMediaStreamSource(stream);
- const meter=context.createAnalyser();meter.fftSize=1024;mic.connect(meter);
- void context.resume().catch(()=>{});
- const samples=new Float32Array(meter.fftSize);
- let lastSound=0, consecutive=0, heard=false;
- const timer=setInterval(()=>{
-   meter.getFloatTimeDomainData(samples);
-   let power=0;for(const value of samples)power+=value*value;
-   if(Math.sqrt(power/samples.length)>0.012){lastSound=performance.now();if(++consecutive>=2)heard=true;}
-   else consecutive=0;
-   if(heard && performance.now()-lastSound>=1500)finish();
- },80);
- return ()=>{clearInterval(timer);mic.disconnect();void context.close().catch(()=>{});};
+export function stopAfterSpeech(stream: MediaStream, finish: () => void) {
+	const context = new AudioContext();
+	const mic = context.createMediaStreamSource(stream);
+	const meter = context.createAnalyser();
+	meter.fftSize = 1024;
+	mic.connect(meter);
+	void context.resume().catch(() => {});
+	const samples = new Float32Array(meter.fftSize);
+	let lastSound = 0,
+		consecutive = 0,
+		heard = false;
+	const timer = setInterval(() => {
+		meter.getFloatTimeDomainData(samples);
+		let power = 0;
+		for (const value of samples) power += value * value;
+		if (Math.sqrt(power / samples.length) > 0.012) {
+			lastSound = performance.now();
+			if (++consecutive >= 2) heard = true;
+		} else consecutive = 0;
+		if (heard && performance.now() - lastSound >= 1500) finish();
+	}, 80);
+	return () => {
+		clearInterval(timer);
+		mic.disconnect();
+		void context.close().catch(() => {});
+	};
 }

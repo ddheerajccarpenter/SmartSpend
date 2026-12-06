@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { faArrowRight, faMicrophone, faStop, faExpand, faCompress } from "@fortawesome/free-solid-svg-icons";
+import {
+	faArrowRight,
+	faMicrophone,
+	faStop,
+	faExpand,
+	faCompress,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@/components/ui/Buttons";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
@@ -21,7 +27,7 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 		stop = useRef<null | (() => void)>(null),
 		mounted = useRef(false);
 	const cancelCapture = useRef<null | (() => void)>(null);
-	const [expanded,setExpanded]=useState(false);
+	const [expanded, setExpanded] = useState(false);
 	const pending = useRef<{ text: string; source: string; requestId: string } | null>(null);
 	const [selected, setSelected] = useState("");
 	useEffect(() => {
@@ -117,7 +123,7 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 		setBusy(true);
 		setStatus("Waiting for microphone permission…");
 		let stream: MediaStream | undefined;
- let stopMeter=()=>{};
+		let stopMeter = () => {};
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 			const release = () => stream?.getTracks().forEach((track) => track.stop());
@@ -144,7 +150,8 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 				else finish();
 			};
 			recorder.onstop = async () => {
-				clearTimeout(timer);stopMeter();
+				clearTimeout(timer);
+				stopMeter();
 				release();
 				stop.current = null;
 				cancelCapture.current = null;
@@ -171,11 +178,12 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 				}
 			};
 			recorder.start(500);
- stopMeter=stopAfterSpeech(stream,finish);
+			stopMeter = stopAfterSpeech(stream, finish);
 			setListening(true);
 			setStatus("Listening…");
 		} catch (e) {
-			stopMeter();stream?.getTracks().forEach((t) => t.stop());
+			stopMeter();
+			stream?.getTracks().forEach((t) => t.stop());
 			stop.current = null;
 			lock.current = false;
 			setBusy(false);
@@ -207,8 +215,15 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 						void save(text, pending.current?.text === text ? pending.current.source : "ai_text");
 					}}
 				>
-					<textarea rows={expanded?4:1} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}
-                        aria-label="Expense note"
+					<textarea
+						rows={expanded ? 4 : 1}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+								e.preventDefault();
+								e.currentTarget.form?.requestSubmit();
+							}
+						}}
+						aria-label="Expense note"
 						className="min-w-0 flex-1 rounded-full border border-[var(--border)] resize-none px-4 py-4 text-lg"
 						placeholder="₹84 bus and ₹45 cab"
 						value={text}
@@ -216,9 +231,17 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 						maxLength={500}
 						onChange={(e) => setText(e.target.value)}
 					/>
-					<IconButton icon={expanded?faCompress:faExpand} label={expanded?"Collapse expense editor":"Expand expense editor"} aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="!h-14 !w-14 !text-xl" />
-                    <IconButton className="!h-14 !w-14 !text-xl" variant="accent"
-                        type="submit"
+					<IconButton
+						icon={expanded ? faCompress : faExpand}
+						label={expanded ? "Collapse expense editor" : "Expand expense editor"}
+						aria-expanded={expanded}
+						onClick={() => setExpanded((v) => !v)}
+						className="!h-14 !w-14 !text-xl"
+					/>
+					<IconButton
+						className="!h-14 !w-14 !text-xl"
+						variant="accent"
+						type="submit"
 						label="Save expenses"
 						icon={faArrowRight}
 						disabled={busy || !text.trim()}
@@ -246,7 +269,8 @@ export function ExpenseHome({ onEdit }: { onEdit: (row: ExpenseRow) => void }) {
 					</button>
 				)}
 				<p className="mt-2 text-xs text-[var(--text-muted)]">
-					Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished to save.
+					Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished to
+					save.
 				</p>
 				<p role="status" className="mt-2 text-sm">
 					{status}{" "}

@@ -29,7 +29,12 @@ const output = z.object({
 	clarification: z.string().max(240),
 	transactions: z.array(proposed).max(20),
 });
-export async function interpretExpenses(text: string, today: string, config: GeminiServerConfig, requireGemini=false) {
+export async function interpretExpenses(
+	text: string,
+	today: string,
+	config: GeminiServerConfig,
+	requireGemini = false,
+) {
 	const normalized = text
 		.replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406))
 		.replace(/(?<![\d,])(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?![\d,])/g, (amount) =>

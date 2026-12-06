@@ -31,7 +31,7 @@ it.each([
 ])("does not invent data for %s when provider is unavailable", async (text) => {
 	await expect(parse(text)).rejects.toThrow();
 });
-import {vi} from "vite-plus/test";
+import { vi } from "vite-plus/test";
 import { nextLocalDayStart } from "@/lib/finance/dates";
 it.each([
 	["Asia/Kolkata", "2026-12-31T18:29:59Z", "2026-12-31T18:30:00Z"],
@@ -45,7 +45,46 @@ it("preserves Indian digit grouping and rejects negative Devanagari amounts", as
 	await expect(parse("-४५ cab")).rejects.toThrow("positive");
 });
 it("rejects a provider amount that is absent from the note", async () => {
-	const fake = vi
+	const fake = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+		Response.json({
+			candidates: [
+				{
+					content: {
+						parts: [
+							{
+								text: JSON.stringify({
+									clarification: "",
+									transactions: [
+										{
+											amount: "5000",
+											currency: "INR",
+											description: "Paid Rahul",
+											category: "Other",
+											expenseDate: "2026-12-06",
+										},
+									],
+								}),
+							},
+						],
+					},
+				},
+			],
+		}),
+	);
+	try {
+		await expect(
+			interpretExpenses("Paid Rahul 500", "2026-12-06", {
+				configured: true,
+				apiKey: "test",
+				model: "test",
+			}),
+		).rejects.toThrow("Check the amounts");
+	} finally {
+		fake.mockRestore();
+	}
+});
+it("categorizes a spoken train fare with the configured Gemini backend", async () => {
+	const fetcher = vi
 		.spyOn(globalThis, "fetch")
 		.mockResolvedValue(
 			Response.json({
@@ -58,10 +97,10 @@ it("rejects a provider amount that is absent from the note", async () => {
 										clarification: "",
 										transactions: [
 											{
-												amount: "5000",
+												amount: "454",
 												currency: "INR",
-												description: "Paid Rahul",
-												category: "Other",
+												description: "Train ticket",
+												category: "Transport",
 												expenseDate: "2026-12-06",
 											},
 										],
@@ -74,14 +113,22 @@ it("rejects a provider amount that is absent from the note", async () => {
 			}),
 		);
 	try {
-		await expect(
-			interpretExpenses("Paid Rahul 500", "2026-12-06", {
-				configured: true,
-				apiKey: "test",
-				model: "test",
-			}),
-		).rejects.toThrow("Check the amounts");
+		const rows = await interpretExpenses(
+			"454 rupees for train ticket",
+			"2026-12-06",
+			{ configured: true, apiKey: "test", model: "gemini-3.5-flash" },
+			true,
+		);
+		expect(rows).toEqual([
+			{
+				amountMinor: 45400,
+				description: "Train ticket",
+				category: "Transport",
+				expenseDate: "2026-12-06",
+			},
+		]);
+		expect(fetcher).toHaveBeenCalledTimes(1);
 	} finally {
-		fake.mockRestore();
+		fetcher.mockRestore();
 	}
 });
