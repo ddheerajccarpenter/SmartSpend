@@ -1,6 +1,5 @@
 "use client";
 
-import { isDevUiPreviewEnabled } from "@/lib/preview";
 import {
 	faArrowRight,
 	faChartSimple,
@@ -12,7 +11,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -21,12 +19,6 @@ type DesktopPublicHeaderProps = {
 };
 
 export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
-	const [showDevPreview, setShowDevPreview] = useState(false);
-
-	useEffect(() => {
-		setShowDevPreview(isDevUiPreviewEnabled());
-	}, []);
-
 	return (
 		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
 			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-8">
@@ -35,7 +27,6 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 				</Link>
 
 				<div className="flex items-center gap-3">
-					{/* Unified desktop pill navigation (Image 5 top: Home | About / How | Sign In / Up) */}
 					<nav
 						aria-label="Desktop public navigation"
 						className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
@@ -76,15 +67,6 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 						</Link>
 					</nav>
 
-					{showDevPreview ? (
-						<Link
-							href="/home"
-							className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center rounded-full border border-dashed border-[var(--border-dashed)] px-3.5 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
-						>
-							PC UI Preview
-						</Link>
-					) : null}
-
 					<ThemeToggle variant="compact" />
 				</div>
 			</div>
@@ -93,18 +75,11 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 }
 
 export function DesktopPublicView() {
-	const [showDevPreview, setShowDevPreview] = useState(false);
-
-	useEffect(() => {
-		setShowDevPreview(isDevUiPreviewEnabled());
-	}, []);
-
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
 			<DesktopPublicHeader activeRoute="/" />
 
 			<main className="mx-auto max-w-6xl px-8">
-				{/* Wide PC Hero + Desktop Product Wireframe Preview */}
 				<section className="ss-divider-bottom grid grid-cols-12 items-center gap-10 py-14">
 					<div className="col-span-7">
 						<h1 className="font-display text-5xl font-bold leading-[1.06] text-[var(--text)] xl:text-6xl">
@@ -131,7 +106,6 @@ export function DesktopPublicView() {
 						</div>
 					</div>
 
-					{/* Desktop workspace preview matching Image 5 bottom (zero fake data) */}
 					<div className="col-span-5">
 						<div aria-label="Desktop workspace preview" className="ss-surface rounded-3xl p-5">
 							<div className="ss-divider-bottom flex items-center justify-between pb-3">
@@ -169,7 +143,6 @@ export function DesktopPublicView() {
 					</div>
 				</section>
 
-				{/* What SmartSpend does */}
 				<section id="desktop-about" className="ss-divider-bottom py-12">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
 						What SmartSpend does
@@ -181,7 +154,7 @@ export function DesktopPublicView() {
 								Fast expense capture
 							</h3>
 							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-								Type naturally in English or Hinglish, or enter details manually in one clean panel.
+								Record expenses manually or prepare quick entries in one clean panel.
 							</p>
 						</div>
 						<div className="ss-surface rounded-2xl p-6">
@@ -205,7 +178,6 @@ export function DesktopPublicView() {
 					</div>
 				</section>
 
-				{/* How it works */}
 				<section id="desktop-how" className="ss-divider-bottom py-12">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
 						How it works
@@ -242,11 +214,9 @@ export function DesktopPublicView() {
 					<Link href="/auth" className="ss-focus hover:text-[var(--text)]">
 						Sign In
 					</Link>
-					{showDevPreview ? (
-						<Link href="/home" className="ss-focus hover:text-[var(--text)]">
-							PC UI Preview (Dev)
-						</Link>
-					) : null}
+					<Link href="/home" className="ss-focus hover:text-[var(--text)]">
+						Open App
+					</Link>
 				</div>
 			</footer>
 		</div>

@@ -1,5 +1,11 @@
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-import { faChartSimple, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
+import {
+	faChartSimple,
+	faCheck,
+	faPen,
+	faRotateLeft,
+	faTrash,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/Buttons";
@@ -171,6 +177,12 @@ type CommitmentRowProps = {
 	icon: IconDefinition;
 	status?: "Unpaid" | "Paid";
 	amountLabel?: string;
+	subtitle?: string;
+	onPay?: () => void;
+	onUnpay?: () => void;
+	onEdit?: () => void;
+	onDelete?: () => void;
+	busy?: boolean;
 };
 
 export function CommitmentRow({
@@ -178,9 +190,15 @@ export function CommitmentRow({
 	icon,
 	status = "Unpaid",
 	amountLabel = "Not set",
+	subtitle,
+	onPay,
+	onUnpay,
+	onEdit,
+	onDelete,
+	busy = false,
 }: CommitmentRowProps) {
 	return (
-		<div className="ss-surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+		<div className="ss-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
 			<div className="flex min-w-0 items-center gap-3">
 				<span
 					aria-hidden="true"
@@ -192,10 +210,52 @@ export function CommitmentRow({
 					<p className="font-primary truncate text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
 						{label}
 					</p>
-					<p className="tabular-nums text-xs text-[var(--text-muted)]">{amountLabel}</p>
+					<p className="tabular-nums text-xs text-[var(--text-muted)]">
+						{amountLabel}
+						{subtitle ? ` · ${subtitle}` : ""}
+					</p>
 				</div>
 			</div>
-			<StatusPill tone={status === "Paid" ? "positive" : "neutral"}>{status}</StatusPill>
+			<div className="flex shrink-0 items-center gap-1.5">
+				<StatusPill tone={status === "Paid" ? "positive" : "neutral"}>{status}</StatusPill>
+				{status === "Unpaid" && onPay ? (
+					<IconButton
+						icon={faCheck}
+						label={`Mark ${label} as paid`}
+						variant="accent"
+						size="sm"
+						disabled={busy}
+						onClick={onPay}
+					/>
+				) : null}
+				{status === "Paid" && onUnpay ? (
+					<IconButton
+						icon={faRotateLeft}
+						label={`Reverse payment for ${label}`}
+						size="sm"
+						disabled={busy}
+						onClick={onUnpay}
+					/>
+				) : null}
+				{onEdit ? (
+					<IconButton
+						icon={faPen}
+						label={`Edit ${label}`}
+						size="sm"
+						disabled={busy}
+						onClick={onEdit}
+					/>
+				) : null}
+				{status === "Unpaid" && onDelete ? (
+					<IconButton
+						icon={faTrash}
+						label={`Delete ${label}`}
+						size="sm"
+						disabled={busy}
+						onClick={onDelete}
+					/>
+				) : null}
+			</div>
 		</div>
 	);
 }

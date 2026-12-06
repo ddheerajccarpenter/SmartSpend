@@ -2,7 +2,7 @@
 
 **SmartSpend** is a student-focused, AI-powered personal finance assistant built for **MLH Hackdays 3.0**.
 
-> **Status:** Phase 0 (Project Foundation Only) — Application features, UI screens, database tables, authentication, and Gemini AI integrations are **not yet implemented**.
+> **Status:** Phase 2 (Supabase Authentication, PostgreSQL Schema, Expense CRUD, Monthly Budgets, Commitments, and Safe-to-Spend Logic Implemented) — Gemini AI parsing and voice transcription remain deferred to Phase 3.
 
 ## Problem Statement
 
@@ -16,8 +16,8 @@ Build a minimal, mobile-first, responsive web application that gives students cl
 
 - **Framework:** Next.js App Router via [vinext](https://vinext.dev/) (React 19, TypeScript, Tailwind CSS)
 - **Deployment Target:** Cloudflare Workers (`cf` CLI + `cloudflare.config.ts` + `@cloudflare/vite-plugin`)
-- **Database & Auth (Future Phases):** Supabase PostgreSQL + Supabase Auth
-- **AI Provider (Future Phases):** Google Gemini Developer API (server-side only)
+- **Database & Auth:** Supabase PostgreSQL + Supabase Auth (`@supabase/ssr`, `@supabase/supabase-js`)
+- **AI Provider (Future Phase 3):** Google Gemini Developer API (server-side only)
 
 ## Local Setup (Phase 0)
 

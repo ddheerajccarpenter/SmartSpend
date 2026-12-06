@@ -1,22 +1,23 @@
 "use client";
 
-import { isDevUiPreviewEnabled } from "@/lib/preview";
 import { APP_NAV_DESTINATIONS } from "@/lib/tokens";
-import { faLock, faPlus, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
+import { FinanceProvider, useFinance } from "@/lib/finance/client-context";
+import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { QuickExpenseSheet } from "@/components/expense/QuickExpenseSheet";
 import { ActiveNavigationPill } from "@/components/navigation/Navigation";
-import { PrimaryButton } from "@/components/ui/Buttons";
-import { StatusPill } from "@/components/ui/States";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
+import { ErrorState, LoadingSkeleton } from "@/components/ui/States";
 
-type DesktopAppShellContext = {
-	openQuickExpense: (initialText?: string) => void;
+export type DesktopAppShellContext = {
+	openQuickExpense: (initialText?: string, editingExpense?: ExpenseRow | null) => void;
 };
 
 type DesktopAppShellProps = {
@@ -67,95 +68,42 @@ function DesktopBottomDock() {
 	);
 }
 
-export function DesktopAppShell({ children }: DesktopAppShellProps) {
+function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 	const pathname = usePathname();
+	const router = useRouter();
 	const onSettings = pathname.startsWith("/settings");
-	const [mounted, setMounted] = useState(false);
+	const { summary, loading, error, unauthorized, refresh } = useFinance();
+
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogInitialText, setDialogInitialText] = useState("");
-	const isDevPreview = isDevUiPreviewEnabled();
+	const [editingExpense, setEditingExpense] = useState<ExpenseRow | null>(null);
 
 	useEffect(() => {
-		setMounted(true);
-	}, []);
+		if (unauthorized) {
+			router.replace(`/auth?next=${encodeURIComponent(pathname || "/home")}`);
+		}
+	}, [unauthorized, pathname, router]);
 
-	const openQuickExpense = useCallback((initialText = "") => {
+	const openQuickExpense = useCallback((initialText = "", expense: ExpenseRow | null = null) => {
 		setDialogInitialText(initialText);
+		setEditingExpense(expense);
 		setDialogOpen(true);
 	}, []);
 
-	if (!isDevPreview) {
-		return (
-			<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-				<header className="ss-divider-bottom">
-					<div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-8">
-						<Link href="/" className="ss-focus rounded-full">
-							<BrandMark />
-						</Link>
-						<div className="flex items-center gap-3">
-							<ThemeToggle variant="compact" />
-							<Link
-								href="/auth"
-								className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-fg)]"
-							>
-								Sign In
-							</Link>
-						</div>
-					</div>
-				</header>
-				<main className="mx-auto max-w-lg px-8 py-20 text-center">
-					<span
-						aria-hidden="true"
-						className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-base"
-					>
-						<FontAwesomeIcon icon={faLock} />
-					</span>
-					<div>
-						<StatusPill tone="warning">Authentication Required</StatusPill>
-					</div>
-					<h1 className="font-display mt-4 text-3xl font-bold text-[var(--text)]">
-						Sign in to open SmartSpend
-					</h1>
-					<p className="mt-2 text-sm text-[var(--text-muted)]">
-						Protected application screens require Phase 2 authentication in production builds.
-					</p>
-					<div className="mt-6 flex justify-center gap-3">
-						<Link
-							href="/auth"
-							className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-6 text-xs font-semibold text-[var(--accent-fg)]"
-						>
-							Go to Sign In
-						</Link>
-						<Link
-							href="/"
-							className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 text-xs font-semibold text-[var(--text)]"
-						>
-							Back Home
-						</Link>
-					</div>
-				</main>
-			</div>
-		);
-	}
-
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-			{/* PC/Desktop Header (Image 5 bottom: Logo left, wide Account toggle pill right, dotted line) */}
 			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
 				<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-8">
-					<div className="flex items-center gap-3">
-						<Link href="/home" className="ss-focus rounded-full">
-							<BrandMark />
-						</Link>
-						{mounted ? (
-							<span className="font-primary rounded-full border border-dashed border-[var(--border-dashed)] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-								Phase 1 PC Preview
-							</span>
-						) : null}
-					</div>
+					<Link href="/home" className="ss-focus rounded-full">
+						<BrandMark />
+					</Link>
 
 					<div className="flex items-center gap-3">
-						<PrimaryButton size="sm" onClick={() => openQuickExpense("")}>
+						<PrimaryButton
+							size="sm"
+							disabled={unauthorized || !summary}
+							onClick={() => openQuickExpense("", null)}
+						>
 							<FontAwesomeIcon icon={faPlus} className="text-xs" />
 							<span>Add expense</span>
 						</PrimaryButton>
@@ -177,18 +125,52 @@ export function DesktopAppShell({ children }: DesktopAppShellProps) {
 			</header>
 
 			<main className="mx-auto w-full max-w-6xl px-8 pb-28 pt-8">
-				{typeof children === "function" ? children({ openQuickExpense }) : children}
+				{unauthorized ? (
+					<div className="py-16 text-center">
+						<p className="text-sm text-[var(--text-muted)]">Redirecting to sign in...</p>
+						<Link
+							href="/auth"
+							className="ss-focus font-primary mt-4 inline-flex min-h-11 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-6 text-xs font-semibold text-[var(--accent-fg)]"
+						>
+							Sign In
+						</Link>
+					</div>
+				) : loading && !summary ? (
+					<LoadingSkeleton rows={4} label="Loading SmartSpend" />
+				) : error && !summary ? (
+					<ErrorState
+						title="Unable to load data"
+						description={error}
+						action={
+							<SecondaryButton size="sm" onClick={() => void refresh()}>
+								Retry
+							</SecondaryButton>
+						}
+					/>
+				) : typeof children === "function" ? (
+					children({ openQuickExpense })
+				) : (
+					children
+				)}
 			</main>
 
-			{/* Desktop Snap-Bump Bottom Dock (Image 5: "Snap bump to Next Page") */}
 			<DesktopBottomDock />
 
 			<QuickExpenseSheet
 				open={dialogOpen}
 				onClose={() => setDialogOpen(false)}
 				initialText={dialogInitialText}
+				editingExpense={editingExpense}
 				presentation="modal"
 			/>
 		</div>
+	);
+}
+
+export function DesktopAppShell({ children }: DesktopAppShellProps) {
+	return (
+		<FinanceProvider>
+			<DesktopAppShellInner>{children}</DesktopAppShellInner>
+		</FinanceProvider>
 	);
 }

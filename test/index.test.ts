@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { faUtensils } from "@fortawesome/free-solid-svg-icons";
+import { NextRequest } from "next/server";
 import type { ReactNode } from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vite-plus/test";
+import { GET as authCallbackGet } from "../app/auth/callback/route.ts";
 import cloudflareConfig from "../cloudflare.config.ts";
 import { DeviceViewportSwitch } from "../components/DeviceViewportSwitch.tsx";
 import {
@@ -26,12 +28,14 @@ import {
 import { MobileAuthView } from "../components/mobile/MobileAuthView.tsx";
 import { MobilePublicView } from "../components/mobile/MobilePublicView.tsx";
 import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/States.tsx";
+import { SupabaseConfigProvider } from "../lib/supabase/config-context.tsx";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "../lib/theme.tsx";
 import { APP_NAV_DESTINATIONS, DESIGN_TOKENS } from "../lib/tokens.ts";
+import { proxy } from "../proxy.ts";
 
 vi.mock("next/navigation", () => ({
 	usePathname: () => "/home",
-	useRouter: () => ({ push: vi.fn() }),
+	useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 
 vi.mock("next/link", () => ({
@@ -126,9 +130,18 @@ it("renders reusable empty, loading, error, transaction, and commitment componen
 	expect(commitmentHtml).toContain("Unpaid");
 });
 
-it("renders separate Phone and Desktop UI trees cleanly across all 7 screens without fake data", () => {
+it("renders separate Phone and Desktop UI trees cleanly across all 7 routes with loading gates", () => {
 	const wrap = (node: ReturnType<typeof createElement>) =>
-		renderToStaticMarkup(createElement(ThemeProvider, null, node));
+		renderToStaticMarkup(
+			createElement(
+				ThemeProvider,
+				null,
+				createElement(SupabaseConfigProvider, {
+					value: { configured: false, url: "", publishableKey: "" },
+					children: node,
+				}),
+			),
+		);
 
 	const switchedPublic = wrap(
 		createElement(DeviceViewportSwitch, {
@@ -141,52 +154,42 @@ it("renders separate Phone and Desktop UI trees cleanly across all 7 screens wit
 	expect(switchedPublic).toContain("Why...");
 	expect(switchedPublic).toContain("Say in local language");
 
-	const phoneAuth = wrap(createElement(MobileAuthView));
-	expect(phoneAuth).toContain("Sign In / Up");
-	expect(phoneAuth).toContain("Phone No.");
+	expect(wrap(createElement(MobileAuthView))).toContain("Sign In / Up");
+	expect(wrap(createElement(DesktopAuthView))).toContain("Sign in to SmartSpend.");
 
-	const desktopAuth = wrap(createElement(DesktopAuthView));
-	expect(desktopAuth).toContain("Sign in to SmartSpend.");
-	expect(desktopAuth).toContain("Continue with Email");
-
-	const phoneHome = wrap(createElement(MobileHomeView));
-	expect(phoneHome).toContain("Voice to add.");
-	expect(phoneHome).toContain("Set your budget");
-
-	const desktopHome = wrap(createElement(DesktopHomeView));
-	expect(desktopHome).toContain("Say in local language");
-	expect(desktopHome).toContain("Set your budget");
-
-	expect(wrap(createElement(MobileActivityView))).toContain("No expenses yet.");
-	expect(wrap(createElement(DesktopActivityView))).toContain("No expenses yet.");
-
-	expect(wrap(createElement(MobileBudgetView))).toContain("No budget set");
-	expect(wrap(createElement(DesktopBudgetView))).toContain("No budget set");
-
-	expect(wrap(createElement(MobileInsightsView))).toContain("Ask SmartSpend");
-	expect(wrap(createElement(DesktopInsightsView))).toContain("Ask SmartSpend");
-
-	expect(wrap(createElement(MobileSettingsView))).toContain("Sign out (Awaiting Phase 2)");
-	expect(wrap(createElement(DesktopSettingsView))).toContain("Sign out (Awaiting Phase 2)");
+	// Protected views show loading skeleton before auth resolves (no flashed financial data)
+	for (const view of [
+		MobileHomeView,
+		DesktopHomeView,
+		MobileActivityView,
+		DesktopActivityView,
+		MobileBudgetView,
+		DesktopBudgetView,
+		MobileInsightsView,
+		DesktopInsightsView,
+		MobileSettingsView,
+		DesktopSettingsView,
+	]) {
+		const html = wrap(createElement(view));
+		expect(html).toContain('role="status"');
+	}
 });
 
-it("gates both Phone and Desktop protected views in production builds without bypassing auth", () => {
-	vi.stubEnv("NODE_ENV", "production");
-	try {
-		const phoneHtml = renderToStaticMarkup(
-			createElement(ThemeProvider, null, createElement(MobileHomeView)),
-		);
-		expect(phoneHtml).toContain("Authentication Required");
-		expect(phoneHtml).not.toContain("Voice to add.");
+it("redirects unauthenticated requests on protected routes safely via proxy and handles OAuth callback errors", async () => {
+	const protectedReq = new NextRequest("https://smartspend.local/budget?month=2026-12");
+	const res = await proxy(protectedReq);
+	expect(res.status).toBe(307);
+	expect(res.headers.get("location")).toBe(
+		"https://smartspend.local/auth?next=%2Fbudget%3Fmonth%3D2026-12",
+	);
 
-		const desktopHtml = renderToStaticMarkup(
-			createElement(ThemeProvider, null, createElement(DesktopHomeView)),
-		);
-		expect(desktopHtml).toContain("Authentication Required");
-		expect(desktopHtml).not.toContain("Say in local language");
-	} finally {
-		vi.unstubAllEnvs();
-	}
+	const callbackCancelRes = await authCallbackGet(
+		new Request("https://smartspend.local/auth/callback?error=access_denied&next=https://evil.com"),
+	);
+	expect(callbackCancelRes.status).toBe(307);
+	expect(callbackCancelRes.headers.get("location")).toBe(
+		"https://smartspend.local/auth?error=oauth_cancelled",
+	);
 });
 
 it("keeps .env.example sanitized with empty placeholders only", () => {

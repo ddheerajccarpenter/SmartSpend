@@ -1,16 +1,11 @@
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-import {
-	faBagShopping,
-	faBolt,
-	faCar,
-	faChartSimple,
-	faHouse,
-	faReceipt,
-	faTag,
-	faUsers,
-	faUtensils,
-	faWallet,
-} from "@fortawesome/free-solid-svg-icons";
+import { faChartSimple, faHouse, faReceipt, faWallet } from "@fortawesome/free-solid-svg-icons";
+
+export {
+	EXPENSE_CATEGORIES,
+	type ExpenseCategory,
+	type ExpenseCategoryOption,
+} from "./finance/categories";
 
 export const DESIGN_TOKENS = {
 	colors: {
@@ -61,19 +56,4 @@ export const APP_NAV_DESTINATIONS: readonly AppNavDestination[] = [
 	{ href: "/activity", label: "Activity", shortLabel: "Activity", icon: faReceipt },
 	{ href: "/budget", label: "Budget", shortLabel: "Budget", icon: faWallet },
 	{ href: "/insights", label: "Insights", shortLabel: "Insights", icon: faChartSimple },
-] as const;
-
-export type ExpenseCategoryOption = {
-	id: string;
-	label: string;
-	icon: IconDefinition;
-};
-
-export const EXPENSE_CATEGORIES: readonly ExpenseCategoryOption[] = [
-	{ id: "food", label: "Food", icon: faUtensils },
-	{ id: "transport", label: "Travel", icon: faCar },
-	{ id: "shopping", label: "Shopping", icon: faBagShopping },
-	{ id: "utilities", label: "Bills", icon: faBolt },
-	{ id: "shared", label: "Group", icon: faUsers },
-	{ id: "other", label: "Other", icon: faTag },
 ] as const;

@@ -1,6 +1,5 @@
 "use client";
 
-import { isDevUiPreviewEnabled } from "@/lib/preview";
 import {
 	faArrowLeft,
 	faBars,
@@ -14,36 +13,40 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { useSupabaseAuthActions } from "@/lib/supabase/use-auth-actions";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
-import { StatusPill } from "@/components/ui/States";
+import { ErrorState, StatusPill } from "@/components/ui/States";
 
-type PhoneAuthStep = "choose" | "email" | "email-password" | "phone" | "phone-otp";
+type PhoneAuthStep = "choose" | "email" | "email-password" | "phone";
 
 export function MobileAuthView() {
+	const {
+		configured,
+		busy,
+		authError,
+		infoMessage,
+		clearMessages,
+		signInWithGoogle,
+		submitEmailAuth,
+		sendPasswordReset,
+	} = useSupabaseAuthActions();
+
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [step, setStep] = useState<PhoneAuthStep>("choose");
+	const [emailIntent, setEmailIntent] = useState<"signin" | "signup">("signin");
 	const [email, setEmail] = useState("");
 	const [emailError, setEmailError] = useState("");
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
-	const [countryCode, setCountryCode] = useState("+91");
-	const [phone, setPhone] = useState("");
-	const [phoneError, setPhoneError] = useState("");
-	const [otp, setOtp] = useState("");
-	const [showDevPreview, setShowDevPreview] = useState(false);
 
 	const passwordId = useId();
-	const codeId = useId();
-
-	useEffect(() => {
-		setShowDevPreview(isDevUiPreviewEnabled());
-	}, []);
 
 	const handleEmailNext = () => {
+		clearMessages();
 		const trimmed = email.trim();
 		if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
 			setEmailError("Enter a valid email address.");
@@ -53,18 +56,8 @@ export function MobileAuthView() {
 		setStep("email-password");
 	};
 
-	const handlePhoneNext = () => {
-		if (phone.replace(/\D/g, "").length < 7) {
-			setPhoneError("Enter a valid phone number.");
-			return;
-		}
-		setPhoneError("");
-		setStep("phone-otp");
-	};
-
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-			{/* Phone Login Header (Sketch 3 right: circular logo + hamburger, dotted line) */}
 			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
 				<div className="flex h-14 items-center justify-between gap-2 px-4">
 					<Link href="/" aria-label="SmartSpend Home" className="ss-focus rounded-full">
@@ -93,15 +86,6 @@ export function MobileAuthView() {
 						>
 							Back to Home
 						</Link>
-						{showDevPreview ? (
-							<Link
-								href="/home"
-								onClick={() => setMenuOpen(false)}
-								className="ss-focus font-primary flex min-h-11 items-center rounded-2xl px-3 text-xs font-semibold text-[var(--text-muted)]"
-							>
-								Phone UI Preview (Dev)
-							</Link>
-						) : null}
 					</nav>
 				) : null}
 			</header>
@@ -111,31 +95,57 @@ export function MobileAuthView() {
 					<div className="ss-divider-bottom pb-3.5">
 						<div className="flex items-center justify-between gap-2">
 							<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
-							<StatusPill tone="warning">UI Only</StatusPill>
+							{!configured ? <StatusPill tone="warning">Unconfigured</StatusPill> : null}
 						</div>
 					</div>
 
+					{authError ? (
+						<div className="mt-4">
+							<ErrorState title="Authentication error" description={authError} />
+						</div>
+					) : null}
+
+					{infoMessage ? (
+						<div className="ss-surface-secondary mt-4 rounded-2xl p-3 text-xs text-[var(--text)]">
+							{infoMessage}
+						</div>
+					) : null}
+
 					{step === "choose" ? (
 						<div className="mt-5 flex flex-col gap-3">
-							<SecondaryButton fullWidth onClick={() => setStep("email")}>
+							<SecondaryButton
+								fullWidth
+								disabled={busy || !configured}
+								onClick={() => {
+									clearMessages();
+									setStep("email");
+								}}
+							>
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
 								<span>Email</span>
 							</SecondaryButton>
 
-							<SecondaryButton fullWidth onClick={() => setStep("phone")}>
+							<SecondaryButton
+								fullWidth
+								onClick={() => {
+									clearMessages();
+									setStep("phone");
+								}}
+							>
 								<FontAwesomeIcon icon={faPhone} className="text-xs" />
 								<span>Phone No.</span>
 								<span className="text-[10px] text-[var(--text-muted)]">(Future)</span>
 							</SecondaryButton>
 
 							<div className="ss-divider-top mt-1 pt-3">
-								<PrimaryButton fullWidth disabled>
+								<PrimaryButton
+									fullWidth
+									disabled={busy || !configured}
+									onClick={() => void signInWithGoogle()}
+								>
 									<FontAwesomeIcon icon={faUser} className="text-xs" />
-									<span>Continue with Google</span>
+									<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
 								</PrimaryButton>
-								<p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
-									Google sign-in awaits Phase 2 backend.
-								</p>
 							</div>
 						</div>
 					) : null}
@@ -155,6 +165,7 @@ export function MobileAuthView() {
 									size="sm"
 									onClick={() => {
 										setEmailError("");
+										clearMessages();
 										setStep("choose");
 									}}
 								/>
@@ -165,12 +176,13 @@ export function MobileAuthView() {
 							<TextField
 								label="Email address"
 								type="email"
+								autoComplete="email"
 								placeholder="student@university.edu"
 								value={email}
 								errorText={emailError}
 								onChange={(event) => setEmail(event.target.value)}
 							/>
-							<PrimaryButton type="submit" fullWidth>
+							<PrimaryButton type="submit" fullWidth disabled={busy}>
 								Continue
 							</PrimaryButton>
 						</form>
@@ -180,17 +192,32 @@ export function MobileAuthView() {
 						<form
 							onSubmit={(event) => {
 								event.preventDefault();
+								void submitEmailAuth(emailIntent, email, password);
 							}}
 							className="mt-5 flex flex-col gap-4"
 						>
-							<div className="flex items-center gap-2">
-								<IconButton
-									icon={faArrowLeft}
-									label="Change email"
-									size="sm"
-									onClick={() => setStep("email")}
-								/>
-								<span className="truncate text-xs font-medium text-[var(--text)]">{email}</span>
+							<div className="flex items-center justify-between gap-2">
+								<div className="flex min-w-0 items-center gap-2">
+									<IconButton
+										icon={faArrowLeft}
+										label="Change email"
+										size="sm"
+										onClick={() => {
+											clearMessages();
+											setStep("email");
+										}}
+									/>
+									<span className="truncate text-xs font-medium text-[var(--text)]">{email}</span>
+								</div>
+								<button
+									type="button"
+									onClick={() =>
+										setEmailIntent((prev) => (prev === "signin" ? "signup" : "signin"))
+									}
+									className="ss-focus font-primary shrink-0 text-[11px] font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
+								>
+									{emailIntent === "signin" ? "Create account" : "Sign in instead"}
+								</button>
 							</div>
 							<div className="flex flex-col gap-1.5">
 								<label
@@ -208,6 +235,7 @@ export function MobileAuthView() {
 									<input
 										id={passwordId}
 										type={showPassword ? "text" : "password"}
+										autoComplete={emailIntent === "signin" ? "current-password" : "new-password"}
 										placeholder="Enter password"
 										value={password}
 										onChange={(event) => setPassword(event.target.value)}
@@ -222,120 +250,47 @@ export function MobileAuthView() {
 									/>
 								</div>
 							</div>
-							<PrimaryButton type="submit" fullWidth disabled>
-								Sign in (Awaiting Phase 2)
+							<PrimaryButton type="submit" fullWidth disabled={busy || !configured}>
+								{busy ? "Please wait..." : emailIntent === "signin" ? "Sign in" : "Create account"}
 							</PrimaryButton>
+							{emailIntent === "signin" ? (
+								<button
+									type="button"
+									disabled={busy}
+									onClick={() => void sendPasswordReset(email)}
+									className="ss-focus font-primary text-center text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+								>
+									Forgot password?
+								</button>
+							) : null}
 						</form>
 					) : null}
 
 					{step === "phone" ? (
-						<form
-							onSubmit={(event) => {
-								event.preventDefault();
-								handlePhoneNext();
-							}}
-							className="mt-5 flex flex-col gap-4"
-						>
+						<div className="mt-5 flex flex-col gap-4">
 							<div className="flex items-center justify-between gap-2">
 								<div className="flex items-center gap-2">
 									<IconButton
 										icon={faArrowLeft}
 										label="Back"
 										size="sm"
-										onClick={() => {
-											setPhoneError("");
-											setStep("choose");
-										}}
+										onClick={() => setStep("choose")}
 									/>
 									<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-										Phone
+										Phone No.
 									</span>
 								</div>
 								<StatusPill>Unavailable</StatusPill>
 							</div>
-							<div className="grid grid-cols-3 gap-2">
-								<div className="flex flex-col gap-1.5">
-									<label
-										htmlFor={codeId}
-										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-									>
-										Code
-									</label>
-									<select
-										id={codeId}
-										value={countryCode}
-										onChange={(event) => setCountryCode(event.target.value)}
-										className="ss-focus tabular-nums min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-2 text-sm text-[var(--text)]"
-									>
-										<option value="+91">+91</option>
-										<option value="+1">+1</option>
-										<option value="+44">+44</option>
-									</select>
-								</div>
-								<div className="col-span-2">
-									<TextField
-										label="Phone No."
-										type="tel"
-										inputMode="tel"
-										placeholder="9876543210"
-										value={phone}
-										errorText={phoneError}
-										onChange={(event) => setPhone(event.target.value)}
-									/>
-								</div>
-							</div>
-							<SecondaryButton type="submit" fullWidth>
-								Preview OTP step
-							</SecondaryButton>
-						</form>
-					) : null}
-
-					{step === "phone-otp" ? (
-						<form
-							onSubmit={(event) => {
-								event.preventDefault();
-							}}
-							className="mt-5 flex flex-col gap-4"
-						>
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2">
-									<IconButton
-										icon={faArrowLeft}
-										label="Change phone"
-										size="sm"
-										onClick={() => setStep("phone")}
-									/>
-									<span className="tabular-nums text-xs text-[var(--text)]">
-										{countryCode} {phone}
-									</span>
-								</div>
-								<StatusPill>Unavailable</StatusPill>
-							</div>
-							<TextField
-								label="OTP"
-								inputMode="numeric"
-								maxLength={6}
-								placeholder="000000"
-								value={otp}
-								onChange={(event) => setOtp(event.target.value)}
-								helperText="OTP sending is disabled in Phase 1."
-							/>
-							<PrimaryButton type="submit" fullWidth disabled>
-								Verify OTP (Awaiting Backend)
-							</PrimaryButton>
-						</form>
+							<p className="text-xs leading-relaxed text-[var(--text-muted)]">
+								Phone OTP authentication is scheduled for a future phase. Use Email or Google to
+								sign in now.
+							</p>
+						</div>
 					) : null}
 
 					<div className="ss-divider-top mt-6 pt-3.5 text-xs text-[var(--text-muted)]">
-						<p>about: Phase 1 displays authentication layout only without fake sessions.</p>
-						{showDevPreview ? (
-							<Link
-								href="/home"
-								className="ss-focus font-primary mt-2 inline-block font-semibold text-[var(--text)] underline decoration-dashed underline-offset-4"
-							>
-								Open Phone UI Preview (Dev)
-							</Link>
-						) : null}
+						<p>about: SmartSpend secures your ledger with Supabase Auth and Row Level Security.</p>
 					</div>
 				</div>
 			</main>

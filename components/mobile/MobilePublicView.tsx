@@ -1,6 +1,5 @@
 "use client";
 
-import { isDevUiPreviewEnabled } from "@/lib/preview";
 import {
 	faArrowRight,
 	faBars,
@@ -13,7 +12,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconButton } from "@/components/ui/Buttons";
@@ -21,11 +20,6 @@ import { IconButton } from "@/components/ui/Buttons";
 export function MobilePublicView() {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [infoTab, setInfoTab] = useState<"why" | "how">("why");
-	const [showDevPreview, setShowDevPreview] = useState(false);
-
-	useEffect(() => {
-		setShowDevPreview(isDevUiPreviewEnabled());
-	}, []);
 
 	return (
 		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
@@ -94,22 +88,12 @@ export function MobilePublicView() {
 							>
 								Sign In / Up
 							</Link>
-							{showDevPreview ? (
-								<Link
-									href="/home"
-									onClick={() => setMenuOpen(false)}
-									className="ss-focus font-primary flex min-h-11 items-center rounded-2xl border border-dashed border-[var(--border-dashed)] px-3 text-xs font-semibold text-[var(--text-muted)]"
-								>
-									Phone UI Preview (Dev)
-								</Link>
-							) : null}
 						</div>
 					</nav>
 				) : null}
 			</header>
 
 			<main className="px-4 pb-10">
-				{/* About app — "with two words on above and two down" (Sketch 3) */}
 				<section className="ss-divider-bottom py-8 text-center">
 					<h1 className="font-display text-3xl font-bold leading-tight text-[var(--text)]">
 						<span className="block">Know what</span>
@@ -119,7 +103,6 @@ export function MobilePublicView() {
 						Track daily expenses in seconds. Keep your monthly budget clear.
 					</p>
 
-					{/* Side-by-side Why... / How... pills (Sketch 3) */}
 					<div id="phone-info" className="mt-5 flex items-center justify-center gap-2.5">
 						<button
 							type="button"
@@ -164,14 +147,13 @@ export function MobilePublicView() {
 									Type or tap in seconds
 								</p>
 								<p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-									Set a budget, log expenses in English or Hinglish, and review your monthly pace.
+									Set a budget, log expenses quickly, and review your monthly spending pace.
 								</p>
 							</>
 						)}
 					</div>
 				</section>
 
-				{/* "Less text, More visuals" section (Sketch 3) */}
 				<section className="ss-divider-bottom py-7">
 					<p className="font-primary mb-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
 						App preview
@@ -231,11 +213,9 @@ export function MobilePublicView() {
 					<Link href="/auth" className="ss-focus hover:text-[var(--text)]">
 						Sign In
 					</Link>
-					{showDevPreview ? (
-						<Link href="/home" className="ss-focus hover:text-[var(--text)]">
-							Preview
-						</Link>
-					) : null}
+					<Link href="/home" className="ss-focus hover:text-[var(--text)]">
+						Open App
+					</Link>
 				</div>
 			</footer>
 		</div>

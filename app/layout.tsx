@@ -2,10 +2,14 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SupabaseConfigProvider } from "@/lib/supabase/config-context";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import "./globals.css";
 
 config.autoAddCss = false;
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
 	title: "SmartSpend",
@@ -19,13 +23,17 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+	const supabasePublicEnv = getSupabasePublicEnv();
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
 			<body className="antialiased">
-				<ThemeProvider>{children}</ThemeProvider>
+				<ThemeProvider>
+					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>
+				</ThemeProvider>
 			</body>
 		</html>
 	);

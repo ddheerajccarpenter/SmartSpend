@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { FinanceProvider } from "@/lib/finance/client-context";
 
 type DeviceViewportSwitchProps = {
 	phone: ReactNode;
@@ -19,5 +22,17 @@ export function DeviceViewportSwitch({ phone, desktop }: DeviceViewportSwitchPro
 				{desktop}
 			</div>
 		</>
+	);
+}
+
+/**
+ * Provides one shared FinanceProvider across both device shells on protected routes
+ * so only a single /api/summary request runs per page load.
+ */
+export function ProtectedDeviceViewportSwitch({ phone, desktop }: DeviceViewportSwitchProps) {
+	return (
+		<FinanceProvider>
+			<DeviceViewportSwitch phone={phone} desktop={desktop} />
+		</FinanceProvider>
 	);
 }
