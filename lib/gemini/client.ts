@@ -13,7 +13,7 @@ import {
 	observationsOutputSchema,
 	parsedExpenseOutputSchema,
 } from "./schemas";
-import type { GeminiServerConfig } from "./env";
+import { FALLBACK_GEMINI_MODELS, type GeminiServerConfig } from "./env";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -55,6 +55,32 @@ type CallGeminiJsonOptions<T> = {
 	temperature?: number;
 };
 
+function buildCandidateModels(primaryModel: string): string[] {
+	const list = [primaryModel, ...FALLBACK_GEMINI_MODELS];
+	const seen = new Set<string>();
+	const unique: string[] = [];
+	for (const m of list) {
+		const trimmed = m.trim();
+		if (trimmed && !seen.has(trimmed)) {
+			seen.add(trimmed);
+			unique.push(trimmed);
+		}
+	}
+	return unique;
+}
+
+function isRetryableStatus(status: number): boolean {
+	return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function isModelUnavailableStatus(status: number): boolean {
+	return status === 404 || status === 503;
+}
+
+async function sleepMs(ms: number): Promise<void> {
+	await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function callGeminiStructuredJson<T>({
 	config,
 	systemInstruction,
@@ -68,81 +94,122 @@ export async function callGeminiStructuredJson<T>({
 		throw new GeminiRequestError("Gemini assistant is not configured in this environment.", 503);
 	}
 
-	const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(config.model)}:generateContent`;
-
-	let response: Response;
-	try {
-		response = await fetchImpl(endpoint, {
-			signal: AbortSignal.timeout(20000),
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				// Pass API key strictly via header, never in URL query params.
-				"x-goog-api-key": config.apiKey,
+	const candidateModels = buildCandidateModels(config.model);
+	const requestBody = JSON.stringify({
+		systemInstruction: {
+			parts: [{ text: systemInstruction }],
+		},
+		contents: [
+			{
+				role: "user",
+				parts,
 			},
-			body: JSON.stringify({
-				systemInstruction: {
-					parts: [{ text: systemInstruction }],
-				},
-				contents: [
-					{
-						role: "user",
-						parts,
+		],
+		generationConfig: {
+			temperature,
+			responseMimeType: "application/json",
+			responseJsonSchema,
+		},
+	});
+
+	let lastError: GeminiRequestError | null = null;
+
+	for (let modelIdx = 0; modelIdx < candidateModels.length; modelIdx++) {
+		const model = candidateModels[modelIdx];
+		const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
+		const maxAttempts = modelIdx === 0 ? 2 : 1;
+
+		for (let attempt = 0; attempt < maxAttempts; attempt++) {
+			if (attempt > 0) {
+				await sleepMs(180 * attempt);
+			}
+
+			let response: Response;
+			try {
+				response = await fetchImpl(endpoint, {
+					signal: AbortSignal.timeout(20000),
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						// Pass API key strictly via header, never in URL query params.
+						"x-goog-api-key": config.apiKey,
 					},
-				],
-				generationConfig: {
-					temperature,
-					responseMimeType: "application/json",
-					responseJsonSchema,
-				},
-			}),
-		});
-	} catch {
-		throw new GeminiRequestError("Unable to reach AI service right now. Please try again.", 502);
-	}
+					body: requestBody,
+				});
+			} catch {
+				lastError = new GeminiRequestError(
+					"Unable to reach AI service right now. Please try again.",
+					502,
+				);
+				continue;
+			}
 
-	if (!response.ok) {
-		if (response.status === 429) {
-			throw new GeminiRequestError(
-				"AI request limit reached temporarily. Please wait a moment and try again.",
-				429,
-			);
+			if (!response.ok) {
+				if (response.status === 401 || response.status === 403) {
+					throw new GeminiRequestError("AI service authentication failed on the server.", 503);
+				}
+				if (response.status === 400) {
+					throw new GeminiRequestError("Unable to process AI request right now.", 502);
+				}
+				if (response.status === 429) {
+					lastError = new GeminiRequestError(
+						"AI request limit reached temporarily. Please wait a moment and try again.",
+						429,
+					);
+					if (isModelUnavailableStatus(response.status)) break;
+					continue;
+				}
+				if (isRetryableStatus(response.status) || response.status === 404) {
+					lastError = new GeminiRequestError("Unable to process AI request right now.", 502);
+					if (isModelUnavailableStatus(response.status)) {
+						// Move directly to the next fallback model instead of retrying an overloaded/missing model.
+						break;
+					}
+					continue;
+				}
+				throw new GeminiRequestError("Unable to process AI request right now.", 502);
+			}
+
+			let payload: GeminiApiResponse;
+			try {
+				payload = (await response.json()) as GeminiApiResponse;
+			} catch {
+				lastError = new GeminiRequestError("Received an unreadable AI response.", 502);
+				continue;
+			}
+
+			const rawText = payload.candidates?.[0]?.content?.parts
+				?.map((part) => part.text ?? "")
+				.join("")
+				.trim();
+
+			if (!rawText) {
+				lastError = new GeminiRequestError("AI service returned an empty response.", 502);
+				continue;
+			}
+
+			let parsedJson: unknown;
+			try {
+				parsedJson = JSON.parse(rawText);
+			} catch {
+				lastError = new GeminiRequestError(
+					"AI response did not match the expected structure.",
+					502,
+				);
+				continue;
+			}
+
+			const validated = outputSchema.safeParse(parsedJson);
+			if (!validated.success) {
+				lastError = new GeminiRequestError("AI response failed validation.", 502);
+				continue;
+			}
+
+			return validated.data;
 		}
-		if (response.status === 401 || response.status === 403) {
-			throw new GeminiRequestError("AI service authentication failed on the server.", 503);
-		}
-		throw new GeminiRequestError("Unable to process AI request right now.", 502);
 	}
 
-	let payload: GeminiApiResponse;
-	try {
-		payload = (await response.json()) as GeminiApiResponse;
-	} catch {
-		throw new GeminiRequestError("Received an unreadable AI response.", 502);
-	}
-
-	const rawText = payload.candidates?.[0]?.content?.parts
-		?.map((part) => part.text ?? "")
-		.join("")
-		.trim();
-
-	if (!rawText) {
-		throw new GeminiRequestError("AI service returned an empty response.", 502);
-	}
-
-	let parsedJson: unknown;
-	try {
-		parsedJson = JSON.parse(rawText);
-	} catch {
-		throw new GeminiRequestError("AI response did not match the expected structure.", 502);
-	}
-
-	const validated = outputSchema.safeParse(parsedJson);
-	if (!validated.success) {
-		throw new GeminiRequestError("AI response failed validation.", 502);
-	}
-
-	return validated.data;
+	throw lastError ?? new GeminiRequestError("Unable to process AI request right now.", 502);
 }
 
 export type ParseExpenseInput = {

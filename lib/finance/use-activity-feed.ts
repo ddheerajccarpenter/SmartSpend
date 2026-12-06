@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { useFinance } from "@/lib/finance/client-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 
 export type ActivityPeriodFilter = "month" | "week" | "all";
 
 export function useActivityFeed() {
+	const viewportActive = useIsViewportActive();
 	const { periodMonth, summary, deleteExpense } = useFinance();
 	const [period, setPeriod] = useState<ActivityPeriodFilter>("month");
 	const [searchQuery, setSearchQuery] = useState("");
@@ -70,11 +72,12 @@ export function useActivityFeed() {
 	);
 
 	useEffect(() => {
+		if (!viewportActive) return;
 		const timer = setTimeout(() => {
 			void fetchExpenses(0, false);
 		}, 120);
 		return () => clearTimeout(timer);
-	}, [fetchExpenses, summary]);
+	}, [fetchExpenses, summary, viewportActive]);
 
 	const handleDelete = useCallback(
 		async (id: string) => {

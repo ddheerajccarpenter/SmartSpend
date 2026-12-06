@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import type { ExpenseCategory } from "@/lib/finance/categories";
 
 import type { AskOutput, ObservationsOutput } from "@/lib/gemini/schemas";
@@ -21,6 +22,7 @@ export type ChatTurn = {
 };
 
 export function useInsightsAi(periodMonth: string, ready: boolean, revision: string) {
+	const viewportActive = useIsViewportActive();
 	const [observations, setObservations] = useState<ObservationsOutput | null>(null);
 	const [observationsLoading, setObservationsLoading] = useState(false);
 	const [observationsError, setObservationsError] = useState<string | null>(null);
@@ -57,12 +59,13 @@ export function useInsightsAi(periodMonth: string, ready: boolean, revision: str
 	}, [periodMonth]);
 
 	useEffect(() => {
+		if (!viewportActive) return;
 		if (!ready) {
 			setObservations(null);
 			return;
 		}
 		void loadObservations();
-	}, [ready, revision, loadObservations]);
+	}, [ready, revision, loadObservations, viewportActive]);
 
 	const askQuestion = useCallback(
 		async (questionText: string) => {

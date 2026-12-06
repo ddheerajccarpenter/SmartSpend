@@ -1,4 +1,4 @@
-import { config } from "@fortawesome/fontawesome-svg-core";
+import "@/lib/fontawesome";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -7,8 +7,6 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import "./globals.css";
 import { ClipboardScope } from "@/components/ClipboardScope";
-
-config.autoAddCss = false;
 
 export const dynamic = "force-dynamic";
 

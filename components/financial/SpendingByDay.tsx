@@ -17,7 +17,7 @@ export function SpendingByDay() {
 					.map(([day, total]) => (
 						<div
 							key={day}
-							className="mt-2 grid grid-cols-[6rem_1fr_auto] items-center gap-2 text-xs"
+							className="mt-2 grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-2 text-xs"
 						>
 							<time>{day}</time>
 							<div

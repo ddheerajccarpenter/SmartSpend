@@ -112,18 +112,18 @@ type SummaryMetricProps = {
 
 export function SummaryMetric({ label, value, emptyLabel = "—", icon }: SummaryMetricProps) {
 	return (
-		<div className="ss-surface rounded-2xl p-4">
+		<div className="ss-surface min-w-0 rounded-2xl p-3.5 sm:p-4">
 			<div className="flex items-center justify-between gap-2">
-				<span className="font-primary text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+				<span className="font-primary truncate text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
 					{label}
 				</span>
 				{icon ? (
-					<span aria-hidden="true" className="text-xs text-[var(--text-muted)]">
+					<span aria-hidden="true" className="shrink-0 text-xs text-[var(--text-muted)]">
 						<FontAwesomeIcon icon={icon} />
 					</span>
 				) : null}
 			</div>
-			<p className="font-display tabular-nums mt-2 text-xl font-bold text-[var(--text)]">
+			<p className="font-display tabular-nums mt-2 truncate text-lg font-bold text-[var(--text)] sm:text-xl">
 				{value ?? emptyLabel}
 			</p>
 		</div>
@@ -150,24 +150,24 @@ export function TransactionRow({
 	onDelete,
 }: TransactionRowProps) {
 	return (
-		<div className="ss-surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
-			<div className="flex min-w-0 items-center gap-3">
+		<div className="ss-surface flex w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+			<div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
 				<span
 					aria-hidden="true"
-					className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-sm text-[var(--text)]"
+					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--text)] sm:h-10 sm:w-10 sm:text-sm"
 				>
 					<FontAwesomeIcon icon={icon} />
 				</span>
-				<div className="min-w-0">
+				<div className="min-w-0 flex-1">
 					<p className="truncate text-sm font-medium text-[var(--text)]">{description}</p>
-					<p className="tabular-nums text-xs text-[var(--text-muted)]">
+					<p className="tabular-nums truncate text-xs text-[var(--text-muted)]">
 						{categoryLabel ? `${categoryLabel} · ` : ""}
 						{date}
 					</p>
 				</div>
 			</div>
-			<div className="flex shrink-0 items-center gap-2">
-				<span className="font-primary tabular-nums text-sm font-semibold text-[var(--text)]">
+			<div className="flex shrink-0 items-center gap-1 sm:gap-2">
+				<span className="font-primary tabular-nums text-xs font-semibold text-[var(--text)] sm:text-sm">
 					{amount}
 				</span>
 				{onEdit ? (

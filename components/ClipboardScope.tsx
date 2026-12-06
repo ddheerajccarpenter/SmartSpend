@@ -1,4 +1,5 @@
 "use client";
+import "@/lib/fontawesome";
 import { useEffect } from "react";
 export function ClipboardScope() {
 	useEffect(() => {

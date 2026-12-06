@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { requireAuthenticatedRoute, sanitizeSupabaseError } from "@/lib/supabase/api-helpers";
-import { getTodayDateInTimeZone } from "@/lib/finance/dates";
-import { interpretExpenses } from "@/lib/gemini/expense-batch";
-import { getGeminiServerConfig } from "@/lib/gemini/env";
+import { DEFAULT_TIMEZONE, getTodayDateInTimeZone } from "@/lib/finance/dates";
 import { GeminiRequestError } from "@/lib/gemini/client";
+import { getGeminiServerConfig } from "@/lib/gemini/env";
+import { type InterpretedExpenseRow, interpretExpenses } from "@/lib/gemini/expense-batch";
 import { checkGeminiRateLimit } from "@/lib/gemini/rate-limit";
+import { requireAuthenticatedRoute, sanitizeSupabaseError } from "@/lib/supabase/api-helpers";
+import { ensureUserProfile } from "@/lib/supabase/server";
 
 const input = z.object({
 	requestId: z.uuid(),
@@ -12,6 +13,23 @@ const input = z.object({
 	text: z.string().trim().min(1).max(500),
 	source: z.enum(["ai_text", "ai_voice"]),
 });
+
+async function resolveUserTimeZone(
+	supabase: Parameters<typeof ensureUserProfile>[0],
+	user: Parameters<typeof ensureUserProfile>[1],
+): Promise<string> {
+	try {
+		const profile = await supabase.from("profiles").select("timezone").eq("id", user.id).single();
+		if (!profile.error && profile.data && typeof profile.data.timezone === "string") {
+			return profile.data.timezone || DEFAULT_TIMEZONE;
+		}
+		await ensureUserProfile(supabase, user);
+	} catch {
+		// Fall back to default operating timezone if profile row is missing or being initialized.
+	}
+	return DEFAULT_TIMEZONE;
+}
+
 async function handle(request: Request, undo: boolean) {
 	const origin = request.headers.get("origin");
 	if (origin && origin !== new URL(request.url).origin)
@@ -20,6 +38,7 @@ async function handle(request: Request, undo: boolean) {
 	if (auth instanceof Response) return auth;
 	const body = await request.json().catch(() => null);
 	let result;
+	let parsedRows: InterpretedExpenseRow[] | undefined;
 	if (undo) {
 		const id = z.object({ requestId: z.uuid() }).safeParse(body);
 		if (!id.success) return auth.json({ error: "Invalid batch." }, 400);
@@ -48,29 +67,34 @@ async function handle(request: Request, undo: boolean) {
 		}
 		if (!checkGeminiRateLimit(auth.user.id).allowed)
 			return auth.json({ error: "Try again in a minute." }, 429);
-		const profile = await auth.supabase
-			.from("profiles")
-			.select("timezone")
-			.eq("id", auth.user.id)
-			.single();
-		if (profile.error) return auth.json({ error: "Could not load your timezone." }, 503);
-		let rows;
+
+		const timeZone = await resolveUserTimeZone(auth.supabase, auth.user);
+		const today = getTodayDateInTimeZone(timeZone);
+		const geminiConfig = getGeminiServerConfig();
+
 		try {
-			rows = await interpretExpenses(
-				text,
-				getTodayDateInTimeZone(profile.data.timezone),
-				getGeminiServerConfig(),
- source==="ai_voice",
-			);
+			parsedRows = await interpretExpenses(text, today, geminiConfig, source === "ai_voice");
 		} catch (e) {
-			return auth.json(
-				{ error: e instanceof Error ? e.message : "Check the expense." },
-				e instanceof GeminiRequestError ? e.status : 422,
-			);
+			if (e instanceof GeminiRequestError) {
+				// Graceful deterministic fallback if Gemini is temporarily unavailable or unconfigured.
+				try {
+					parsedRows = await interpretExpenses(
+						text,
+						today,
+						{ ...geminiConfig, configured: false, apiKey: "" },
+						false,
+					);
+				} catch {
+					return auth.json({ error: e.message }, e.status);
+				}
+			} else {
+				return auth.json({ error: e instanceof Error ? e.message : "Check the expense." }, 422);
+			}
 		}
+
 		result = await auth.supabase.rpc("record_expense_batch", {
 			...args,
-			p_rows: rows,
+			p_rows: parsedRows,
 		});
 	}
 	if (result.error) {
@@ -80,7 +104,7 @@ async function handle(request: Request, undo: boolean) {
 		);
 		return auth.json({ error: error.message }, error.status);
 	}
-	return auth.json({ result: result.data });
+	return auth.json({ result: result.data, items: parsedRows });
 }
 export const POST = (request: Request) => handle(request, false);
 export const DELETE = (request: Request) => handle(request, true);

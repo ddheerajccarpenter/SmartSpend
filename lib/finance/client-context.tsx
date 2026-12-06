@@ -212,19 +212,32 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 	useEffect(() => {
 		const subscription = getBrowserSupabaseClient(supabaseEnv)?.auth.onAuthStateChange(
 			(event, session) => {
+				if (event === "SIGNED_OUT") {
+					++sequence.current;
+					setSummary(null);
+					setError(null);
+					setUnauthorized(true);
+					return;
+				}
 				if (
-					event === "SIGNED_OUT" ||
-					(event === "SIGNED_IN" && session?.user.id !== summary?.profile.id)
+					(event === "SIGNED_IN" || event === "USER_UPDATED") &&
+					session?.user.id !== summary?.profile.id
 				) {
 					++sequence.current;
 					setSummary(null);
-					setUnauthorized(event === "SIGNED_OUT");
-					if (event === "SIGNED_IN") void refresh();
+					setError(null);
+					setUnauthorized(false);
+					void refresh();
+					return;
+				}
+				if (event === "TOKEN_REFRESHED" && unauthorized) {
+					setUnauthorized(false);
+					void refresh();
 				}
 			},
 		);
 		return () => subscription?.data.subscription.unsubscribe();
-	}, [supabaseEnv, refresh, summary?.profile.id]);
+	}, [supabaseEnv, refresh, summary?.profile.id, unauthorized]);
 
 	useEffect(() => {
 		if (!summary?.todayDate) return;
@@ -381,6 +394,10 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 	);
 
 	const signOut = useCallback(async () => {
+		++sequence.current;
+		setSummary(null);
+		setError(null);
+		setUnauthorized(true);
 		try {
 			const browserClient = getBrowserSupabaseClient(supabaseEnv);
 			if (browserClient) {
@@ -389,6 +406,7 @@ function FinanceProviderRoot({ children }: Readonly<{ children: ReactNode }>) {
 		} finally {
 			resetBrowserSupabaseClientCache();
 			await fetch("/api/auth/signout", { method: "POST" }).catch(() => undefined);
+			notifyFinanceChanged();
 			setSummary(null);
 			setError(null);
 		}

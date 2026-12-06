@@ -114,12 +114,12 @@ function MobilePublicFrame({
 		<div className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--text)]">
 			<MobilePublicHeader activeRoute={activeRoute} />
 
-			<main className="flex-1 px-4 pb-10">{children}</main>
+			<main className="w-full min-w-0 flex-1 px-4 pb-10">{children}</main>
 
 			<footer className="border-t border-[var(--border)]">
-				<div className="flex items-center justify-between px-4 py-5 text-xs text-[var(--text-muted)]">
+				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
-					<div className="flex flex-wrap items-center gap-4">
+					<div className="flex flex-wrap items-center gap-3">
 						<Link href="/expense-guide">Expense guide</Link>
 						<Link href="/privacy">Privacy</Link>
 						<Link href="/about" className="ss-focus hover:text-[var(--text)]">

@@ -1,6 +1,11 @@
 import { env as workerEnv } from "cloudflare:workers";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const FALLBACK_GEMINI_MODELS = [
+	"gemini-3.5-flash-lite",
+	"gemini-3.1-flash-lite",
+	"gemini-3-flash-preview",
+] as const;
 
 export type GeminiServerConfig = {
 	configured: boolean;

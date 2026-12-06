@@ -146,7 +146,8 @@ export function createRouteHandlerSupabaseClient(request: Request): {
 }
 
 /**
- * Verifies the authenticated caller on the server via getClaims() (never trusting getSession() alone).
+ * Verifies the authenticated caller on the server via getClaims() (never trusting getSession() alone),
+ * falling back to getUser() when an expired access token needs server-side refresh verification.
  */
 export async function getVerifiedUserIdentity(
 	supabase: SupabaseClient | null,
@@ -154,25 +155,48 @@ export async function getVerifiedUserIdentity(
 	if (!supabase) return null;
 
 	const { data, error } = await supabase.auth.getClaims();
-	if (error || !data?.claims?.sub) {
+	if (!error && data?.claims?.sub) {
+		const claims = data.claims as Record<string, unknown>;
+		const userId = String(claims.sub);
+		const email = typeof claims.email === "string" ? claims.email : null;
+		const meta =
+			claims.user_metadata && typeof claims.user_metadata === "object"
+				? (claims.user_metadata as Record<string, unknown>)
+				: null;
+		const rawName =
+			(meta && typeof meta.full_name === "string" && meta.full_name) ||
+			(meta && typeof meta.name === "string" && meta.name) ||
+			(email ? email.split("@")[0] : "");
+
+		return {
+			id: userId,
+			email,
+			displayName: rawName.slice(0, 100),
+		};
+	}
+
+	if (!error) {
 		return null;
 	}
 
-	const claims = data.claims as Record<string, unknown>;
-	const userId = String(claims.sub);
-	const email = typeof claims.email === "string" ? claims.email : null;
+	const { data: userData, error: userError } = await supabase.auth.getUser();
+	if (userError || !userData?.user?.id) {
+		return null;
+	}
+
+	const u = userData.user;
 	const meta =
-		claims.user_metadata && typeof claims.user_metadata === "object"
-			? (claims.user_metadata as Record<string, unknown>)
+		u.user_metadata && typeof u.user_metadata === "object"
+			? (u.user_metadata as Record<string, unknown>)
 			: null;
 	const rawName =
 		(meta && typeof meta.full_name === "string" && meta.full_name) ||
 		(meta && typeof meta.name === "string" && meta.name) ||
-		(email ? email.split("@")[0] : "");
+		(u.email ? u.email.split("@")[0] : "");
 
 	return {
-		id: userId,
-		email,
+		id: u.id,
+		email: u.email ?? null,
 		displayName: rawName.slice(0, 100),
 	};
 }

@@ -90,7 +90,14 @@ function describeDesktopSafeToSpend(
 export function DesktopHomeView() {
 	return (
 		<DesktopAppShell>
-			{({ openQuickExpense }) => <ExpenseHome onEdit={(row) => openQuickExpense("", row)} />}
+			{({ openQuickExpense }) => (
+				<ExpenseHome
+					onEdit={(row) => openQuickExpense("", row)}
+					onClarify={(note, defaultDate) =>
+						openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
+					}
+				/>
+			)}
 		</DesktopAppShell>
 	);
 }

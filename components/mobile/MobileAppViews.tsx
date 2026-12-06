@@ -90,7 +90,14 @@ function describeSafeToSpend(
 export function MobileHomeView() {
 	return (
 		<MobileAppShell>
-			{({ openQuickExpense }) => <ExpenseHome onEdit={(row) => openQuickExpense("", row)} />}
+			{({ openQuickExpense }) => (
+				<ExpenseHome
+					onEdit={(row) => openQuickExpense("", row)}
+					onClarify={(note, defaultDate) =>
+						openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
+					}
+				/>
+			)}
 		</MobileAppShell>
 	);
 }

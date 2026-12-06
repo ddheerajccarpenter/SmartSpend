@@ -8,17 +8,201 @@ it.each([
 	["Aaj 40 auto mein lage", [4000], ["Transport"]],
 	["Aaj 50 chai mein aur 90 dinner mein kharch hue", [5000, 9000], ["Food", "Food"]],
 	["120 lunch 40 auto 250 notebooks", [12000, 4000, 25000], ["Food", "Transport", "Education"]],
-	[
-		"Spent 100 on breakfast, 200 on books, and 30 on tea",
-		[10000, 20000, 3000],
-		["Food", "Education", "Food"],
-	],
+	["Spent 100 on breakfast, 200 on books, and 30 on tea", [10000, 20000, 3000], ["Food", "Education", "Food"]],
 	["₹45.50 cab", [4550], ["Transport"]],
+	["₹150 lunch", [15000], ["Food"]],
+	["Spent 250 rupees on lunch.", [25000], ["Food"]],
+	["Auto ka 60 rupaye laga.", [6000], ["Transport"]],
+	["Aaj 120 ka petrol bharaya.", [12000], ["Transport"]],
+	["₹500 groceries and ₹90 snacks.", [50000, 9000], ["Food", "Food"]],
+	["Paid 7500 for room rent.", [750000], ["Housing"]],
+	["Bought tea for 20 and biscuits for 30.", [2000, 3000], ["Food", "Food"]],
 ] as const)("saves clear note %s", async (text, amounts, categories) => {
 	const rows = await parse(text);
 	expect(rows.map((r) => r.amountMinor)).toEqual(amounts);
 	expect(rows.map((r) => r.category)).toEqual(categories);
 	expect(rows.every((r) => r.expenseDate === "2026-12-06")).toBe(true);
+});
+
+it("resolves yesterday expenses deterministically without Gemini", async () => {
+	const rows = await parse("Yesterday I spent 200 on medicine.");
+	expect(rows).toEqual([
+		{
+			amountMinor: 20000,
+			description: "Medicine",
+			category: "Health",
+			expenseDate: "2026-12-05",
+		},
+	]);
+});
+
+it("handles Hinglish kal and quantity phrases via Gemini without inventing amounts", async () => {
+	const fetcher = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValueOnce(
+			Response.json({
+				candidates: [
+					{
+						content: {
+							parts: [
+								{
+									text: JSON.stringify({
+										clarification: "",
+										transactions: [
+											{
+												amount: "150",
+												currency: "INR",
+												description: "Khana",
+												category: "Food",
+												expenseDate: "2026-12-05",
+											},
+										],
+									}),
+								},
+							],
+						},
+					},
+				],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				candidates: [
+					{
+						content: {
+							parts: [
+								{
+									text: JSON.stringify({
+										clarification: "",
+										transactions: [
+											{
+												amount: "150",
+												currency: "INR",
+												description: "2 coffees",
+												category: "Food",
+												expenseDate: "2026-12-06",
+											},
+										],
+									}),
+								},
+							],
+						},
+					},
+				],
+			}),
+		);
+	try {
+		const cfg = { configured: true, apiKey: "test", model: "gemini-3.5-flash-lite" };
+		const kalRows = await interpretExpenses("Maine kal 150 ka khana khaya.", "2026-12-06", cfg);
+		expect(kalRows).toEqual([
+			{
+				amountMinor: 15000,
+				description: "Khana",
+				category: "Food",
+				expenseDate: "2026-12-05",
+			},
+		]);
+		const qtyRows = await interpretExpenses("Bought 2 coffees for 150", "2026-12-06", cfg);
+		expect(qtyRows).toEqual([
+			{
+				amountMinor: 15000,
+				description: "2 coffees",
+				category: "Food",
+				expenseDate: "2026-12-06",
+			},
+		]);
+	} finally {
+		fetcher.mockRestore();
+	}
+});
+
+it("resolves yesterday expenses deterministically without Gemini", async () => {
+	const rows = await parse("Yesterday I spent 200 on medicine.");
+	expect(rows).toEqual([
+		{
+			amountMinor: 20000,
+			description: "Medicine",
+			category: "Health",
+			expenseDate: "2026-12-05",
+		},
+	]);
+});
+
+it("handles Hinglish kal and quantity phrases via Gemini without inventing amounts", async () => {
+	const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+		Response.json({
+			candidates: [
+				{
+					content: {
+						parts: [
+							{
+								text: JSON.stringify({
+									clarification: "",
+									transactions: [
+										{
+											amount: "150",
+											currency: "INR",
+											description: "Khana",
+											category: "Food",
+											expenseDate: "2026-12-05",
+										},
+									],
+								}),
+							},
+						],
+					},
+				},
+			],
+		}),
+	).mockResolvedValueOnce(
+		Response.json({
+			candidates: [
+				{
+					content: {
+						parts: [
+							{
+								text: JSON.stringify({
+									clarification: "",
+									transactions: [
+										{
+											amount: "150",
+											currency: "INR",
+											description: "2 coffees",
+											category: "Food",
+											expenseDate: "2026-12-06",
+										},
+									],
+								}),
+							},
+						],
+					},
+				},
+			],
+		}),
+	);
+	try {
+		const cfg = { configured: true, apiKey: "test", model: "gemini-3.5-flash-lite" };
+		const kalRows = await interpretExpenses("Maine kal 150 ka khana khaya.", "2026-12-06", cfg);
+		expect(kalRows).toEqual([
+			{
+				amountMinor: 15000,
+				description: "Khana",
+				category: "Food",
+				expenseDate: "2026-12-05",
+			},
+		]);
+		const qtyRows = await interpretExpenses("Bought 2 coffees for 150", "2026-12-06", cfg);
+		expect(qtyRows).toEqual([
+			{
+				amountMinor: 15000,
+				description: "2 coffees",
+				category: "Food",
+				expenseDate: "2026-12-06",
+			},
+		]);
+	} finally {
+		fetcher.mockRestore();
+	}
 });
 it.each([
 	"Kal 500 kharch kiye",
@@ -84,34 +268,32 @@ it("rejects a provider amount that is absent from the note", async () => {
 	}
 });
 it("categorizes a spoken train fare with the configured Gemini backend", async () => {
-	const fetcher = vi
-		.spyOn(globalThis, "fetch")
-		.mockResolvedValue(
-			Response.json({
-				candidates: [
-					{
-						content: {
-							parts: [
-								{
-									text: JSON.stringify({
-										clarification: "",
-										transactions: [
-											{
-												amount: "454",
-												currency: "INR",
-												description: "Train ticket",
-												category: "Transport",
-												expenseDate: "2026-12-06",
-											},
-										],
-									}),
-								},
-							],
-						},
+	const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+		Response.json({
+			candidates: [
+				{
+					content: {
+						parts: [
+							{
+								text: JSON.stringify({
+									clarification: "",
+									transactions: [
+										{
+											amount: "454",
+											currency: "INR",
+											description: "Train ticket",
+											category: "Transport",
+											expenseDate: "2026-12-06",
+										},
+									],
+								}),
+							},
+						],
 					},
-				],
-			}),
-		);
+				},
+			],
+		}),
+	);
 	try {
 		const rows = await interpretExpenses(
 			"454 rupees for train ticket",

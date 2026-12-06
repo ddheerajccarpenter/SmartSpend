@@ -60,7 +60,7 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 	);
 
 	return (
-		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+		<div className="min-h-dvh w-full min-w-0 bg-[var(--bg)] text-[var(--text)]">
 			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
 				<div className="flex h-14 items-center justify-between gap-2 px-4">
 					<Link href="/home" aria-label="SmartSpend Home" className="ss-focus rounded-full">
@@ -93,7 +93,7 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 				</div>
 			</header>
 
-			<main className="ss-main-mobile-clearance px-4 pt-4">
+			<main className="ss-main-mobile-clearance w-full min-w-0 px-4 pt-4">
 				{unauthorized ? (
 					<div className="py-12 text-center">
 						<p className="text-xs text-[var(--text-muted)]">Redirecting to sign in...</p>

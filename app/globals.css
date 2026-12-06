@@ -68,6 +68,8 @@ html[data-theme="dark"] {
 }
 
 html {
+	max-width: 100%;
+	overflow-x: clip;
 	background-color: var(--bg);
 	color: var(--text);
 	font-family: var(--font-body);
@@ -78,6 +80,7 @@ html {
 
 body {
 	margin: 0;
+	max-width: 100%;
 	min-height: 100dvh;
 	background-color: var(--bg);
 	color: var(--text);
@@ -86,7 +89,14 @@ body {
 	transition:
 		background-color var(--motion-normal) ease,
 		color var(--motion-normal) ease;
-	overflow-x: hidden;
+	overflow-x: clip;
+}
+
+input,
+textarea,
+select,
+button {
+	max-width: 100%;
 }
 
 .font-primary {

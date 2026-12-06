@@ -228,13 +228,58 @@ it("rejects unsupported audio mime formats and enforces out-of-scope refusals", 
 });
 
 it("sanitizes upstream Gemini errors without exposing keys and enforces rate limits", async () => {
+	let attempts = 0;
 	await expect(
 		parseNaturalLanguageExpense(
 			TEST_GEMINI_CONFIG,
 			{ text: "coffee 50", todayDate: "2026-12-06", currency: "INR", timeZone: "Asia/Kolkata" },
-			async () => new Response("invalid key test-server-secret-not-real", { status: 403 }),
+			async () => {
+				attempts += 1;
+				return new Response("invalid key test-server-secret-not-real", { status: 403 });
+			},
 		),
 	).rejects.toThrowError(GeminiRequestError);
+	expect(attempts).toBe(1);
+
+	let fallbackModelCalled = "";
+	const fallbackParsed = await parseNaturalLanguageExpense(
+		{ configured: true, apiKey: "test-key", model: "gemini-3.5-flash" },
+		{ text: "coffee 50", todayDate: "2026-12-06", currency: "INR", timeZone: "Asia/Kolkata" },
+		async (input) => {
+			const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+			if (url.includes("gemini-3.5-flash:")) {
+				return new Response("high demand", { status: 503 });
+			}
+			fallbackModelCalled = url;
+			return new Response(
+				JSON.stringify({
+					candidates: [
+						{
+							content: {
+								parts: [
+									{
+										text: JSON.stringify({
+											status: "ok",
+											amountMinor: 5000,
+											description: "Coffee",
+											category: "Food",
+											expenseDate: "2026-12-06",
+											transcript: null,
+											confidence: "high",
+											note: "",
+										}),
+									},
+								],
+							},
+						},
+					],
+				}),
+				{ status: 200 },
+			);
+		},
+	);
+	expect(fallbackModelCalled).toContain("gemini-3.5-flash-lite");
+	expect(fallbackParsed.amountMinor).toBe(5000);
 
 	resetGeminiRateLimitForTests();
 	expect(checkGeminiRateLimit("user-1", 2, 60_000, 1_000).allowed).toBe(true);
