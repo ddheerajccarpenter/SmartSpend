@@ -31,6 +31,12 @@ export function pushToast(payload: ToastPayload): void {
 
 export function ToastViewport() {
 	return (
-		<GlassToaster title="SmartSpend" side="top" align="end" aria-label="Action notifications" />
+		<GlassToaster
+			title="SmartSpend"
+			side="top"
+			align="end"
+			offset={76}
+			aria-label="Action notifications"
+		/>
 	);
 }

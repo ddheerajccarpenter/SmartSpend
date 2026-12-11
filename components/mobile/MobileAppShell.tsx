@@ -12,7 +12,7 @@ import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { QuickExpenseSheet } from "@/components/expense/QuickExpenseSheet";
-import { GlassButton, GlassLayer } from "@/components/liquid-glass";
+import { GlassButton } from "@/components/liquid-glass";
 import { MobileBottomNavigation } from "@/components/navigation/Navigation";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton, skeletonVariantForPath } from "@/components/ui/States";
@@ -62,11 +62,7 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 
 	return (
 		<div className="min-h-dvh w-full min-w-0 text-[var(--text)]">
-			<header
-				data-glass-host=""
-				className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
-			>
-				<GlassLayer material="clear" tint={0.76} blur={8} live swell={false} />
+			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
 				<div className="flex h-14 items-center justify-between gap-2 px-4">
 					<Link href="/home" aria-label="SmartSpend Home" className="ss-focus rounded-full">
 						<BrandMark compact showWordmark={false} />

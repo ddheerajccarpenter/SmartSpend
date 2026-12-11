@@ -120,7 +120,7 @@ export function SpendingCalendarCard() {
 			</div>
 
 			{selectedDay ? (
-				<GlassCard tint={0.72} blur={3} className="mt-3 rounded-2xl p-3 text-xs">
+				<div className="ss-surface-secondary mt-3 rounded-2xl p-3 text-xs">
 					<div className="flex items-center justify-between">
 						<span className="font-primary font-semibold text-[var(--text)]">{selectedDay}</span>
 						<span className="tabular-nums font-semibold text-[var(--text)]">
@@ -146,14 +146,10 @@ export function SpendingCalendarCard() {
 							No expenses recorded on this day.
 						</p>
 					)}
-				</GlassCard>
+				</div>
 			) : null}
 
-			<GlassCard
-				tint={0.72}
-				blur={3}
-				className="mt-3 grid grid-cols-2 gap-2 rounded-2xl p-3 text-xs"
-			>
+			<div className="ss-surface-secondary mt-3 grid grid-cols-2 gap-2 rounded-2xl p-3 text-xs">
 				<div>
 					<p className="font-primary text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Confirmed unpaid bills
@@ -170,7 +166,7 @@ export function SpendingCalendarCard() {
 						{formatPaise(recurringMonthly, currency)}
 					</p>
 				</div>
-			</GlassCard>
+			</div>
 		</GlassCard>
 	);
 }

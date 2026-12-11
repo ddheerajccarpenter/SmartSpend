@@ -9,7 +9,6 @@ import {
 	faSliders,
 	faTrash,
 	faUser,
-	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
@@ -61,21 +60,17 @@ function ToggleRow({
 	onChange: (next: boolean) => void;
 }) {
 	return (
-		<GlassCard
-			tint={0.74}
-			blur={3}
-			className="flex items-start justify-between gap-3 rounded-2xl px-3.5 py-2.5"
-		>
-			<div className="min-w-0 flex-1">
-				<span className="font-primary block text-xs font-semibold text-[var(--text)]">{label}</span>
-				{description ? (
-					<span className="mt-0.5 block text-[11px] leading-snug text-[var(--text-muted)]">
-						{description}
-					</span>
-				) : null}
-			</div>
-			<Switch size="sm" label="" checked={checked} disabled={disabled} onChange={onChange} />
-		</GlassCard>
+		<div className="ss-surface-secondary rounded-2xl px-3.5 py-2.5 [&>div]:w-full [&>div]:justify-between">
+			<Switch
+				size="sm"
+				label={label}
+				description={description}
+				labelSide="left"
+				checked={checked}
+				disabled={disabled}
+				onChange={onChange}
+			/>
+		</div>
 	);
 }
 
@@ -391,13 +386,9 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 							label: opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish",
 						}))}
 						tempo="quick"
-						className="w-full"
+						className="!w-full"
 					/>
-					<GlassCard
-						tint={0.72}
-						blur={3}
-						className="flex flex-col justify-end rounded-2xl px-3.5 py-2.5 text-xs"
-					>
+					<div className="ss-surface-secondary flex flex-col justify-end rounded-2xl px-3.5 py-2.5 text-xs">
 						<span className="font-primary text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 							Member since
 						</span>
@@ -406,7 +397,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 								? accountMeta.createdAt.slice(0, 10)
 								: (summary?.profile.created_at?.slice(0, 10) ?? "Active")}
 						</span>
-					</GlassCard>
+					</div>
 				</div>
 				{profileErr ? <ErrorState title="Update failed" description={profileErr} /> : null}
 				{profileMsg ? <p className="text-xs text-[var(--positive)]">{profileMsg}</p> : null}
@@ -465,7 +456,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 									: "Full micro-interactions",
 					}))}
 					tempo="quick"
-					className="w-full"
+					className="!w-full"
 				/>
 			</div>
 		</GlassCard>
@@ -496,7 +487,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					}}
 					options={DISPLAY_CURRENCIES.map((c) => ({ value: c, label: c }))}
 					tempo="quick"
-					className="w-full"
+					className="!w-full"
 				/>
 				<GlassSelect
 					label={
@@ -517,7 +508,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					}}
 					options={CURATED_TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
 					tempo="quick"
-					className="w-full"
+					className="!w-full"
 				/>
 				<GlassSelect
 					label={
@@ -532,7 +523,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					}}
 					options={DATE_FORMATS.map((fmt) => ({ value: fmt, label: fmt }))}
 					tempo="quick"
-					className="w-full"
+					className="!w-full"
 				/>
 				<GlassSelect
 					label={
@@ -550,7 +541,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 						label: fmt === "indian" ? "1,00,000 (Indian)" : "100,000 (International)",
 					}))}
 					tempo="quick"
-					className="w-full"
+					className="!w-full"
 				/>
 				<div className="sm:col-span-2">
 					<GlassSelect
@@ -569,7 +560,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 							label: day === "monday" ? "Monday (Standard)" : "Sunday",
 						}))}
 						tempo="quick"
-						className="w-full"
+						className="!w-full"
 					/>
 				</div>
 			</div>
@@ -590,10 +581,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 				<div className="flex items-center gap-2">
-					<FontAwesomeIcon
-						icon={faWandMagicSparkles}
-						className="text-xs text-[var(--text-muted)]"
-					/>
+					<FontAwesomeIcon icon={faSliders} className="text-xs text-[var(--text-muted)]" />
 					<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 						AI & Notification Preferences
 					</h2>
@@ -666,14 +654,10 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 							label: opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish",
 						}))}
 						tempo="quick"
-						className="w-full"
+						className="!w-full"
 					/>
 				</div>
-				<GlassCard
-					tint={0.72}
-					blur={3}
-					className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
-				>
+				<div className="ss-surface-secondary flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs">
 					<div className="flex items-center gap-2">
 						<FontAwesomeIcon icon={faBell} className="text-[var(--text-muted)]" />
 						<span className="text-[var(--text-muted)]">Browser notifications: {notifPerm}</span>
@@ -690,7 +674,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 							Enable
 						</SecondaryButton>
 					) : null}
-				</GlassCard>
+				</div>
 			</div>
 		</GlassCard>
 	);

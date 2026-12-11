@@ -27,11 +27,11 @@ import {
 	faChevronLeft,
 	faChevronRight,
 	faDownload,
+	faLightbulb,
 	faMagnifyingGlass,
 	faPlus,
 	faReceipt,
 	faWallet,
-	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
@@ -150,7 +150,7 @@ function DesktopActivityContent({
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="border-b border-[var(--border)] pb-5">
+			<div className="ss-divider-bottom pb-5">
 				<SectionHeader
 					title="Activity"
 					subtitle={
@@ -178,7 +178,7 @@ function DesktopActivityContent({
 					<div className="min-w-0 flex-1">
 						<GlassInput
 							type="search"
-							size="md"
+							size="lg"
 							aria-label="Search expenses"
 							clearLabel="Clear search"
 							start={
@@ -186,7 +186,7 @@ function DesktopActivityContent({
 							}
 							value={feed.searchQuery}
 							onValueChange={(next) => feed.setSearchQuery(next)}
-							placeholder="Search expenses..."
+							placeholder="Search expenses"
 							className="w-full"
 						/>
 					</div>
@@ -199,7 +199,7 @@ function DesktopActivityContent({
 						}}
 						options={PERIOD_LABELS}
 						tempo="quick"
-						className="w-44"
+						className="!w-44 !gap-0"
 					/>
 
 					<GlassSelect
@@ -210,7 +210,7 @@ function DesktopActivityContent({
 						}}
 						options={SORT_LABELS}
 						tempo="quick"
-						className="w-48"
+						className="!w-48 !gap-0"
 					/>
 				</div>
 
@@ -358,7 +358,7 @@ function DesktopBudgetContent() {
 	const [cError, setCError] = useState<string | null>(null);
 
 	const [payTarget, setPayTarget] = useState<CommitmentRow | null>(null);
-	const [linkExpenseId, setLinkExpenseId] = useState("");
+	const [linkExpenseId, setLinkExpenseId] = useState("__new__");
 	const [rowBusy, setRowBusy] = useState(false);
 	const [rowError, setRowError] = useState<string | null>(null);
 
@@ -545,11 +545,7 @@ function DesktopBudgetContent() {
 						/>
 						<BudgetThresholdBanner />
 						{budgetMinor !== null ? (
-							<GlassCard
-								tint={0.78}
-								blur={3.5}
-								className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs"
-							>
+							<div className="ss-surface-secondary flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Spent:{" "}
 									<strong className="tabular-nums text-[var(--text)]">
@@ -568,7 +564,7 @@ function DesktopBudgetContent() {
 										{formatPaise(summary?.paidCommitmentTotalMinor ?? 0, currency)}
 									</strong>
 								</span>
-							</GlassCard>
+							</div>
 						) : null}
 					</div>
 
@@ -617,7 +613,7 @@ function DesktopBudgetContent() {
 											busy={rowBusy}
 											onPay={() => {
 												setRowError(null);
-												setLinkExpenseId("");
+												setLinkExpenseId("__new__");
 												setPayTarget(item);
 											}}
 											onUnpay={() => {
@@ -770,16 +766,16 @@ function DesktopBudgetContent() {
 									</span>
 								}
 								value={linkExpenseId}
-								onValueChange={(val) => setLinkExpenseId(val ?? "")}
+								onValueChange={(val) => setLinkExpenseId(val ?? "__new__")}
 								options={[
-									{ value: "", label: "Create new payment expense" },
+									{ value: "__new__", label: "Create new payment expense" },
 									...eligibleExpensesForPay.map((exp) => ({
 										value: exp.id,
 										label: `Link existing: ${exp.description || exp.category} (${exp.expense_date})`,
 									})),
 								]}
 								tempo="quick"
-								className="w-full"
+								className="!w-full"
 							/>
 						) : null}
 						{rowError ? <ErrorState title="Payment failed" description={rowError} /> : null}
@@ -795,7 +791,8 @@ function DesktopBudgetContent() {
 									setRowBusy(true);
 									void payCommitment(payTarget.id, {
 										expenseDate: todayDate,
-										existingExpenseId: linkExpenseId || undefined,
+										existingExpenseId:
+											linkExpenseId && linkExpenseId !== "__new__" ? linkExpenseId : undefined,
 									})
 										.then(() => setPayTarget(null))
 										.catch((err) =>
@@ -847,7 +844,7 @@ function DesktopInsightsContent() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="border-b border-[var(--border)] pb-4">
+			<div className="ss-divider-bottom pb-4">
 				<SectionHeader
 					title="Insights"
 					subtitle={
@@ -999,7 +996,7 @@ function DesktopInsightsContent() {
 								))
 							) : (
 								<EmptyState
-									icon={faWandMagicSparkles}
+									icon={faLightbulb}
 									title="Ask about your budget"
 									description="Questions are answered strictly from your current month's budget, commitments, and expenses."
 								/>
@@ -1016,7 +1013,7 @@ export function DesktopSettingsView() {
 	return (
 		<DesktopAppShell>
 			<div className="flex flex-col gap-6">
-				<div className="border-b border-[var(--border)] pb-4">
+				<div className="ss-divider-bottom pb-4">
 					<SectionHeader
 						title="Account & Settings"
 						subtitle="Manage your profile, security, regional formats, AI preferences, and personal data."

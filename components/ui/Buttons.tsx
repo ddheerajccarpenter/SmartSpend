@@ -67,6 +67,7 @@ type IconButtonProps = Omit<GlassButtonProps, "children" | "material" | "size" |
 	label: string;
 	variant?: "surface" | "ghost" | "accent";
 	size?: "sm" | "md" | "lg";
+	lightweight?: boolean;
 };
 
 export function IconButton({
@@ -74,8 +75,11 @@ export function IconButton({
 	label,
 	variant = "surface",
 	size = "md",
+	lightweight = false,
 	className = "",
 	type = "button",
+	onClick,
+	disabled,
 	...props
 }: IconButtonProps) {
 	const sizeClass =
@@ -87,6 +91,27 @@ export function IconButton({
 
 	const isAccent = variant === "accent";
 
+	if (lightweight) {
+		const toneClass = isAccent
+			? "border border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+			: variant === "ghost"
+				? "border border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--surface-2)]/80 hover:text-[var(--text)]"
+				: "border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)] hover:bg-[var(--surface-2)]";
+
+		return (
+			<button
+				type={type}
+				aria-label={label}
+				title={label}
+				onClick={onClick as React.MouseEventHandler<HTMLButtonElement> | undefined}
+				disabled={disabled}
+				className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-50 ${toneClass} ${sizeClass} ${className}`}
+			>
+				<FontAwesomeIcon icon={icon} />
+			</button>
+		);
+	}
+
 	return (
 		<GlassButton
 			type={type}
@@ -96,6 +121,8 @@ export function IconButton({
 			tempo="quick"
 			aria-label={label}
 			title={label}
+			onClick={onClick}
+			disabled={disabled}
 			className={`shrink-0 ${
 				isAccent ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
 			} ${sizeClass} ${className}`}

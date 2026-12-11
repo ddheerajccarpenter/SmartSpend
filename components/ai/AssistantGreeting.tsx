@@ -89,6 +89,7 @@ export function AssistantGreeting() {
 			</div>
 			<div className="flex shrink-0 items-center gap-1">
 				<IconButton
+					lightweight
 					icon={speaking ? faVolumeXmark : faVolumeHigh}
 					label={speaking ? "Stop spoken greeting" : "Play spoken greeting"}
 					size="sm"
@@ -106,6 +107,7 @@ export function AssistantGreeting() {
 					}}
 				/>
 				<IconButton
+					lightweight
 					icon={faXmark}
 					label="Enable quiet mode and hide greetings"
 					size="sm"

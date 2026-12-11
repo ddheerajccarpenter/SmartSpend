@@ -13,7 +13,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
-import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
@@ -500,12 +500,10 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 					}}
 				>
 					<div
-						data-glass-host=""
-						className={`relative flex min-w-0 flex-1 items-center border border-black/10 bg-white/70 shadow-sm backdrop-blur-md transition-[border-radius] duration-200 dark:border-white/15 dark:bg-neutral-900/70 ${
+						className={`ss-surface-secondary relative flex min-w-0 flex-1 items-center transition-[border-radius] duration-200 ${
 							expanded ? "rounded-2xl" : "rounded-full"
 						}`}
 					>
-						<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
 						<textarea
 							cols={1}
 							rows={expanded ? 4 : 1}
@@ -570,7 +568,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 					tempo="quick"
 					disabled={busy && !listening}
 					onClick={() => void record()}
-					className={`w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
+					className={`!h-auto min-h-16 w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl [&_svg]:!size-6 sm:[&_svg]:!size-7 ${
 						listening ? "ss-voice-listening" : ""
 					}`}
 				>
@@ -593,12 +591,10 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 				</GlassButton>
 
 				{stage !== "idle" ? (
-					<GlassCard
-						tint={0.78}
-						blur={4}
+					<div
 						role="status"
 						aria-live="polite"
-						className="ss-row-enter mt-3 rounded-2xl p-3.5"
+						className="ss-surface-secondary ss-row-enter mt-3 rounded-2xl p-3.5"
 					>
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<div className="flex flex-wrap items-center gap-1.5">
@@ -639,7 +635,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							{describeStage(stage, elapsedSeconds)}
 						</p>
 						<div className="ss-progress-indeterminate mt-2 h-1 w-full rounded-full bg-[var(--border)]" />
-					</GlassCard>
+					</div>
 				) : null}
 
 				<p className="mt-2 text-xs text-[var(--text-muted)]">
@@ -696,11 +692,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								Today
 							</SecondaryButton>
 						) : null}
-						<div
-							data-glass-host=""
-							className="relative flex min-h-10 items-center rounded-full border border-black/10 bg-white/70 px-3 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
-						>
-							<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+						<div className="ss-surface flex min-h-10 items-center rounded-full px-3">
 							<input
 								type="date"
 								aria-label="Expense day"

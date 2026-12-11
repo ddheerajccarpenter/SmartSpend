@@ -89,13 +89,31 @@ body {
 	max-width: 100%;
 	min-height: 100dvh;
 	background-color: var(--bg);
+	background-image:
+		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.08), transparent 42%),
+		radial-gradient(circle at 86% 24%, rgba(23, 23, 23, 0.05), transparent 46%),
+		radial-gradient(circle at 50% 92%, rgba(21, 128, 61, 0.055), transparent 44%),
+		linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
+	background-size:
+		100% 100%,
+		100% 100%,
+		100% 100%,
+		40px 40px,
+		40px 40px;
 	color: var(--text);
 	font-family: var(--font-body);
 	line-height: 1.5;
-	transition:
-		background-color var(--motion-normal) ease,
-		color var(--motion-normal) ease;
 	overflow-x: clip;
+}
+
+html[data-theme="dark"] body {
+	background-image:
+		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.14), transparent 44%),
+		radial-gradient(circle at 86% 24%, rgba(245, 245, 242, 0.055), transparent 46%),
+		radial-gradient(circle at 50% 92%, rgba(74, 222, 128, 0.08), transparent 44%),
+		linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
 input,
@@ -133,54 +151,60 @@ button {
 }
 
 .ss-surface {
-	background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+	background-color: color-mix(in srgb, var(--surface) 88%, transparent);
 	border: 1px solid var(--border);
-	backdrop-filter: blur(12px) saturate(1.35);
-	-webkit-backdrop-filter: blur(12px) saturate(1.35);
 }
 
 .ss-surface-secondary {
-	background-color: color-mix(in srgb, var(--surface-2) 78%, transparent);
+	background-color: color-mix(in srgb, var(--surface-2) 84%, transparent);
 	border: 1px solid var(--border);
-	backdrop-filter: blur(8px) saturate(1.2);
-	-webkit-backdrop-filter: blur(8px) saturate(1.2);
 }
 
-/* Subtle architectural grid + ambient tone so Liquid Glass refraction shows crisp rim bending */
-.ss-ambient-canvas {
-	position: fixed;
-	inset: 0;
-	z-index: -10;
-	pointer-events: none;
-	overflow: hidden;
-	background-color: var(--bg);
-	background-image:
-		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.08), transparent 42%),
-		radial-gradient(circle at 86% 24%, rgba(23, 23, 23, 0.05), transparent 46%),
-		radial-gradient(circle at 50% 92%, rgba(21, 128, 61, 0.055), transparent 44%),
-		linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
-		linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
-	background-size:
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		40px 40px,
-		40px 40px;
+/* Synchronized GPU View Transition for Dark ↔ Light theme switching */
+.ss-theme-switching *,
+.ss-theme-switching *::before,
+.ss-theme-switching *::after {
+	transition: none !important;
 }
 
-html[data-theme="dark"] .ss-ambient-canvas {
-	background-image:
-		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.14), transparent 44%),
-		radial-gradient(circle at 86% 24%, rgba(245, 245, 242, 0.055), transparent 46%),
-		radial-gradient(circle at 50% 92%, rgba(74, 222, 128, 0.08), transparent 44%),
-		linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-		linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-	background-size:
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		40px 40px,
-		40px 40px;
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+html[data-theme-transition]::view-transition-old(root) {
+	z-index: 1;
+}
+
+html[data-theme-transition]::view-transition-new(root) {
+	z-index: 999;
+}
+
+@keyframes ss-theme-reveal {
+	from {
+		clip-path: circle(0px at var(--ss-theme-x, 50%) var(--ss-theme-y, 50%));
+	}
+	to {
+		clip-path: circle(var(--ss-theme-r, 150vmax) at var(--ss-theme-x, 50%) var(--ss-theme-y, 50%));
+	}
+}
+
+@keyframes ss-theme-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+html[data-theme-transition="reveal"]::view-transition-new(root) {
+	animation: ss-theme-reveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-theme-transition="fade"]::view-transition-new(root) {
+	animation: ss-theme-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Focus indicators */

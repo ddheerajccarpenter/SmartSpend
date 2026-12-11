@@ -1,9 +1,10 @@
 "use client";
 
-import type { ThemePreference } from "@/lib/theme";
+import type { ThemeOrigin, ThemePreference } from "@/lib/theme";
 import { useTheme } from "@/lib/theme";
 import { faCircleHalfStroke, faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRef } from "react";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 
 const THEME_OPTIONS: Array<{
@@ -22,22 +23,37 @@ type ThemeToggleProps = {
 
 export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 	const { preference, resolvedTheme, setPreference } = useTheme();
+	const pointerOriginRef = useRef<ThemeOrigin | undefined>(undefined);
 
 	if (variant === "segmented") {
 		return (
-			<GlassTabs
-				aria-label="Theme preference"
-				value={preference}
-				onValueChange={setPreference}
-				size="lg"
-				highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
-				className="w-full sm:w-auto"
-				options={THEME_OPTIONS.map((option) => ({
-					value: option.value,
-					label: option.label,
-					icon: <FontAwesomeIcon icon={option.icon} className="text-xs" />,
-				}))}
-			/>
+			<div
+				className="inline-flex w-full sm:w-auto"
+				onPointerDownCapture={(e) => {
+					pointerOriginRef.current = { x: e.clientX, y: e.clientY };
+				}}
+				onKeyDownCapture={() => {
+					pointerOriginRef.current = undefined;
+				}}
+			>
+				<GlassTabs
+					aria-label="Theme preference"
+					value={preference}
+					onValueChange={(next) => {
+						const origin = pointerOriginRef.current;
+						pointerOriginRef.current = undefined;
+						setPreference(next, origin);
+					}}
+					size="lg"
+					highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+					className="w-full sm:w-auto"
+					options={THEME_OPTIONS.map((option) => ({
+						value: option.value,
+						label: option.label,
+						icon: <FontAwesomeIcon icon={option.icon} className="text-xs" />,
+					}))}
+				/>
+			</div>
 		);
 	}
 
@@ -51,7 +67,18 @@ export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 			tint={0.68}
 			size="sm"
 			tempo="quick"
-			onClick={() => setPreference(next.value)}
+			onClick={(e) => {
+				const hasPointer = e.clientX !== 0 || e.clientY !== 0;
+				const origin: ThemeOrigin | undefined = hasPointer
+					? { x: e.clientX, y: e.clientY }
+					: (() => {
+							const rect = e.currentTarget.getBoundingClientRect();
+							return rect.width > 0
+								? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+								: undefined;
+						})();
+				setPreference(next.value, origin);
+			}}
 			aria-label={`Theme: ${current.label}. Switch to ${next.label} mode`}
 			title={`Theme: ${current.label}`}
 			icon={<FontAwesomeIcon icon={current.icon} className="text-xs" />}

@@ -14,8 +14,7 @@ export function LiquidNavigationDock({ variant }: { variant: "mobile" | "desktop
 
 	return (
 		<GlassCard
-			live
-			blur={6}
+			blur={5}
 			tint={0.78}
 			className={
 				isMobile
@@ -62,15 +61,7 @@ export function LiquidNavigationDock({ variant }: { variant: "mobile" | "desktop
 							) : null}
 							<FontAwesomeIcon
 								icon={item.icon}
-								className={
-									isMobile
-										? `relative z-20 text-sm transition-transform duration-150 ${
-												isSelected ? "scale-105" : "group-hover:-translate-y-0.5"
-											}`
-										: `relative z-20 text-xs transition-transform duration-150 ${
-												isSelected ? "scale-110" : "group-hover:-translate-y-0.5"
-											}`
-								}
+								className={isMobile ? "relative z-20 text-sm" : "relative z-20 text-xs"}
 							/>
 							<span className="font-primary relative z-20 leading-none">
 								{isMobile ? item.shortLabel : item.label}

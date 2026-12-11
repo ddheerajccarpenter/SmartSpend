@@ -14,7 +14,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlassBadge, GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 
 export type DesktopPublicRoute = "/" | "/about" | "/how-it-works" | "/auth";
 
@@ -30,11 +30,7 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 	];
 
 	return (
-		<header
-			data-glass-host=""
-			className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
-		>
-			<GlassLayer material="clear" tint={0.76} blur={8} live swell={false} />
+		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
 			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-8">
 				<Link href="/" className="ss-focus shrink-0 rounded-full">
 					<BrandMark />
@@ -105,8 +101,12 @@ function DesktopPublicFrame({
 						<Link href="/" className="ss-focus hover:text-[var(--text)]">
 							Home
 						</Link>
-						<Link href="/expense-guide">Expense guide</Link>
-						<Link href="/privacy">Privacy</Link>
+						<Link href="/expense-guide" className="ss-focus hover:text-[var(--text)]">
+							Expense guide
+						</Link>
+						<Link href="/privacy" className="ss-focus hover:text-[var(--text)]">
+							Privacy
+						</Link>
 						<Link href="/about" className="ss-focus hover:text-[var(--text)]">
 							About
 						</Link>
@@ -170,7 +170,7 @@ export function DesktopPublicView() {
 							</div>
 
 							<div className="mt-5 flex flex-col gap-3.5">
-								<GlassCard tint={0.68} blur={3} className="rounded-2xl p-4">
+								<div className="ss-surface-secondary rounded-2xl p-4">
 									<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 										<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
 										<span className="font-primary uppercase tracking-wide">Expense entry</span>
@@ -178,9 +178,9 @@ export function DesktopPublicView() {
 									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
 										Text to add expense in English or Hinglish
 									</p>
-								</GlassCard>
+								</div>
 
-								<GlassCard tint={0.68} blur={3} className="rounded-2xl p-4">
+								<div className="ss-surface-secondary rounded-2xl p-4">
 									<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 										<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
 										<span className="font-primary uppercase tracking-wide">Voice entry</span>
@@ -188,9 +188,9 @@ export function DesktopPublicView() {
 									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
 										Say in local language to capture expenses faster
 									</p>
-								</GlassCard>
+								</div>
 
-								<GlassCard tint={0.68} blur={3} className="rounded-2xl p-4">
+								<div className="ss-surface-secondary rounded-2xl p-4">
 									<div className="flex items-center justify-between gap-3">
 										<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
 											<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
@@ -203,12 +203,9 @@ export function DesktopPublicView() {
 									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
 										Your remaining allowance updates after monthly commitments are reserved.
 									</p>
-								</GlassCard>
+								</div>
 							</div>
 						</GlassCard>
-						<GlassBadge className="absolute -right-3 -top-3 bg-[#0a6cff] text-white">
-							Gemini AI
-						</GlassBadge>
 					</div>
 				</div>
 			</section>

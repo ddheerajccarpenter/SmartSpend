@@ -320,7 +320,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								href={`/rooms/${room.id}`}
 								className="group ss-focus block rounded-[28px]"
 							>
-								<GlassCard className="flex h-full flex-col justify-between gap-3 rounded-[28px] p-4 transition-transform duration-150 group-hover:-translate-y-0.5 sm:p-5">
+								<GlassCard className="flex h-full flex-col justify-between gap-3 rounded-[28px] p-4 sm:p-5">
 									<div className="flex items-start justify-between gap-3">
 										<div className="min-w-0">
 											<div className="flex flex-wrap items-center gap-2">
@@ -339,11 +339,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 										</span>
 									</div>
 
-									<GlassCard
-										tint={0.7}
-										blur={3}
-										className="grid grid-cols-3 gap-2 rounded-2xl p-3 text-xs"
-									>
+									<div className="ss-surface-secondary grid grid-cols-3 gap-2 rounded-2xl p-3 text-xs">
 										<div>
 											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
 												Owed to you
@@ -368,7 +364,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 												{room.pendingRequestsCount}
 											</strong>
 										</div>
-									</GlassCard>
+									</div>
 								</GlassCard>
 							</Link>
 						))}
@@ -462,7 +458,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 							}}
 							options={ROOM_TYPES.map((t) => ({ value: t, label: t }))}
 							tempo="quick"
-							className="w-full"
+							className="!w-full"
 						/>
 						{showCurrencyPicker ? (
 							<div className="flex flex-col gap-1">
@@ -489,7 +485,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 									}}
 									options={DISPLAY_CURRENCIES.map((c) => ({ value: c, label: c }))}
 									tempo="quick"
-									className="w-full"
+									className="!w-full !gap-0"
 								/>
 							</div>
 						) : (
@@ -527,12 +523,17 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 							}}
 							options={ROOM_SPLIT_METHODS.map((m) => ({ value: m, label: m }))}
 							tempo="quick"
-							className="w-full"
+							className="!w-full"
 						/>
 					</div>
-					<div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2.5 text-xs">
-						<span>Require participant confirmation before splits affect confirmed balances</span>
-						<Switch size="sm" label="" checked={requireApproval} onChange={setRequireApproval} />
+					<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2.5 text-xs [&>div]:w-full [&>div]:justify-between">
+						<Switch
+							size="sm"
+							label="Require participant confirmation before splits affect confirmed balances"
+							labelSide="left"
+							checked={requireApproval}
+							onChange={setRequireApproval}
+						/>
 					</div>
 					{createErr ? <ErrorState title="Could not create Room" description={createErr} /> : null}
 					<div className="flex justify-end gap-2 pt-2">

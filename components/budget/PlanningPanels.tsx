@@ -320,11 +320,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 
 					{activeTab === "periods" ? (
 						<div className="flex flex-col gap-4">
-							<GlassCard
-								tint={0.72}
-								blur={3}
-								className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-xs"
-							>
+							<div className="ss-surface-secondary flex flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-xs">
 								<div>
 									<p className="font-primary font-semibold text-[var(--text)]">
 										Active view: {preferences.budgetPeriodMode}
@@ -356,10 +352,10 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										onChange={(next) => void updatePreferences({ budgetRolloverEnabled: next })}
 									/>
 								</div>
-							</GlassCard>
+							</div>
 
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-								<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<div className="ss-surface-secondary rounded-2xl p-3.5">
 									<form
 										onSubmit={(e) => {
 											e.preventDefault();
@@ -392,9 +388,9 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											Save weekly cap
 										</PrimaryButton>
 									</form>
-								</GlassCard>
+								</div>
 
-								<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<div className="ss-surface-secondary rounded-2xl p-3.5">
 									<form
 										onSubmit={(e) => {
 											e.preventDefault();
@@ -446,10 +442,10 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											Save custom period
 										</PrimaryButton>
 									</form>
-								</GlassCard>
+								</div>
 							</div>
 
-							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+							<div className="ss-surface-secondary rounded-2xl p-3.5">
 								<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
 									Category budgets (monthly)
 								</p>
@@ -483,7 +479,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											}}
 											options={categorySelectOptions}
 											tempo="quick"
-											className="w-full"
+											className="!w-full"
 										/>
 									</div>
 									<div className="min-w-36 flex-1">
@@ -538,17 +534,13 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										})}
 									</div>
 								) : null}
-							</GlassCard>
+							</div>
 						</div>
 					) : null}
 
 					{activeTab === "recurring" ? (
 						<div className="flex flex-col gap-3">
-							<GlassCard
-								tint={0.72}
-								blur={3}
-								className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
-							>
+							<div className="ss-surface-secondary flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Est. monthly recurring:{" "}
 									<strong className="tabular-nums text-[var(--text)]">
@@ -561,9 +553,9 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										{formatPaise(monthlySubEstMinor * 12, currency)}
 									</strong>
 								</span>
-							</GlassCard>
+							</div>
 
-							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+							<div className="ss-surface-secondary rounded-2xl p-3.5">
 								<form
 									onSubmit={(e) => {
 										e.preventDefault();
@@ -621,7 +613,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											{ value: "yearly", label: "Yearly" },
 										]}
 										tempo="quick"
-										className="w-full"
+										className="!w-full"
 									/>
 									<GlassSelect
 										label={
@@ -635,7 +627,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										}}
 										options={categorySelectOptions}
 										tempo="quick"
-										className="w-full"
+										className="!w-full"
 									/>
 									<DateInput
 										label="Next due date"
@@ -649,14 +641,12 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										</PrimaryButton>
 									</div>
 								</form>
-							</GlassCard>
+							</div>
 
 							{recurring.map((item) => (
-								<GlassCard
+								<div
 									key={item.id}
-									tint={0.8}
-									blur={3}
-									className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
+									className="ss-surface-secondary flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
 								>
 									<div className="min-w-0">
 										<div className="flex items-center gap-2">
@@ -710,20 +700,21 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											{item.status === "active" ? "Pause" : "Resume"}
 										</SecondaryButton>
 										<IconButton
+											lightweight
 											icon={faTrash}
 											label={`Delete ${item.name}`}
 											size="sm"
 											onClick={() => void deletePlanning("recurring", item.id)}
 										/>
 									</div>
-								</GlassCard>
+								</div>
 							))}
 						</div>
 					) : null}
 
 					{activeTab === "goals" ? (
 						<div className="flex flex-col gap-3">
-							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+							<div className="ss-surface-secondary rounded-2xl p-3.5">
 								<form
 									onSubmit={(e) => {
 										e.preventDefault();
@@ -771,7 +762,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										</PrimaryButton>
 									</div>
 								</form>
-							</GlassCard>
+							</div>
 
 							{goals.map((goal) => {
 								const pct = Math.min(
@@ -779,7 +770,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 									Math.round((goal.contributedMinor * 100) / goal.targetMinor),
 								);
 								return (
-									<GlassCard key={goal.id} tint={0.8} blur={3} className="rounded-2xl p-3 text-xs">
+									<div key={goal.id} className="ss-surface-secondary rounded-2xl p-3 text-xs">
 										<div className="flex flex-wrap items-center justify-between gap-2">
 											<div>
 												<p className="font-primary font-semibold text-[var(--text)]">{goal.name}</p>
@@ -802,6 +793,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 													+ ₹500
 												</SecondaryButton>
 												<IconButton
+													lightweight
 													icon={faTrash}
 													label={`Delete ${goal.name}`}
 													size="sm"
@@ -815,7 +807,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												style={{ width: `${pct}%` }}
 											/>
 										</div>
-									</GlassCard>
+									</div>
 								);
 							})}
 						</div>
@@ -827,7 +819,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								Deterministic rules match keywords in natural-language and voice notes before
 								calling Gemini.
 							</p>
-							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+							<div className="ss-surface-secondary rounded-2xl p-3.5">
 								<form
 									onSubmit={(e) => {
 										e.preventDefault();
@@ -863,14 +855,14 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											}}
 											options={categorySelectOptions}
 											tempo="quick"
-											className="w-full"
+											className="!w-full"
 										/>
 									</div>
 									<PrimaryButton type="submit" size="sm" disabled={busy}>
 										Add rule
 									</PrimaryButton>
 								</form>
-							</GlassCard>
+							</div>
 							<div className="flex flex-wrap gap-1.5">
 								{rules.map((rule) => (
 									<span
@@ -900,7 +892,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								Track Cash, UPI, or Bank balances separately. Internal transfers never inflate
 								expenditures.
 							</p>
-							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+							<div className="ss-surface-secondary rounded-2xl p-3.5">
 								<form
 									onSubmit={(e) => {
 										e.preventDefault();
@@ -942,7 +934,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											{ value: "card", label: "Card" },
 										]}
 										tempo="quick"
-										className="w-full"
+										className="!w-full"
 									/>
 									<AmountField
 										label="Balance"
@@ -956,15 +948,13 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										</PrimaryButton>
 									</div>
 								</form>
-							</GlassCard>
+							</div>
 
 							<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 								{wallets.accounts.map((acc) => (
-									<GlassCard
+									<div
 										key={acc.id}
-										tint={0.8}
-										blur={3}
-										className="flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs"
+										className="ss-surface-secondary flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs"
 									>
 										<div>
 											<p className="font-primary font-semibold text-[var(--text)]">
@@ -978,17 +968,18 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											</p>
 										</div>
 										<IconButton
+											lightweight
 											icon={faTrash}
 											label={`Delete ${acc.name}`}
 											size="sm"
 											onClick={() => void deletePlanning("wallet", acc.id)}
 										/>
-									</GlassCard>
+									</div>
 								))}
 							</div>
 
 							{wallets.accounts.length >= 2 ? (
-								<GlassCard tint={0.76} blur={3} className="rounded-2xl p-3 text-xs">
+								<div className="ss-surface-secondary rounded-2xl p-3 text-xs">
 									<form
 										onSubmit={(e) => {
 											e.preventDefault();
@@ -1008,7 +999,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												"Internal transfer recorded (excluded from spending).",
 											).then(() => setTxAmount(""));
 										}}
-										className="flex flex-wrap items-end gap-2"
+										className="flex flex-wrap items-center gap-2"
 									>
 										<div className="min-w-32 flex-1">
 											<GlassSelect
@@ -1018,7 +1009,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												onValueChange={(val) => setTxFrom(val ?? "")}
 												options={wallets.accounts.map((a) => ({ value: a.id, label: a.name }))}
 												tempo="quick"
-												className="w-full"
+												className="!w-full !gap-0"
 											/>
 										</div>
 										<div className="min-w-32 flex-1">
@@ -1029,24 +1020,24 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												onValueChange={(val) => setTxTo(val ?? "")}
 												options={wallets.accounts.map((a) => ({ value: a.id, label: a.name }))}
 												tempo="quick"
-												className="w-full"
+												className="!w-full !gap-0"
 											/>
 										</div>
 										<GlassInput
-											size="md"
+											size="lg"
 											type="text"
 											inputMode="decimal"
 											clearable={false}
 											value={txAmount}
 											onChange={(e) => setTxAmount(e.target.value)}
 											placeholder="₹ Amount"
-											className="w-28"
+											className="w-28 !shrink"
 										/>
 										<SecondaryButton type="submit" size="sm" disabled={busy}>
 											Transfer
 										</SecondaryButton>
 									</form>
-								</GlassCard>
+								</div>
 							) : null}
 						</div>
 					) : null}

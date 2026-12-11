@@ -1,15 +1,10 @@
 import { BrandMark } from "@/components/BrandMark";
-import { GlassLayer } from "@/components/liquid-glass";
 import { LoadingSkeleton, type SkeletonVariant } from "@/components/ui/States";
 
 export function RouteLoadingShell({ variant = "list" }: { variant?: SkeletonVariant }) {
 	return (
 		<div className="min-h-dvh w-full min-w-0 text-[var(--text)]">
-			<header
-				data-glass-host=""
-				className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
-			>
-				<GlassLayer material="clear" tint={0.76} blur={8} swell={false} />
+			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
 				<div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 md:h-16 md:px-8">
 					<span className="md:hidden">
 						<BrandMark compact showWordmark={false} />

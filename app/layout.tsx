@@ -33,7 +33,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 			</head>
 			<body className="antialiased" suppressHydrationWarning>
 				<GlassStyles />
-				<div aria-hidden="true" className="ss-ambient-canvas" />
 				<ClipboardScope />
 				<ThemeProvider>
 					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>

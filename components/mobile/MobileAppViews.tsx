@@ -27,11 +27,11 @@ import {
 	faChevronLeft,
 	faChevronRight,
 	faDownload,
+	faLightbulb,
 	faMagnifyingGlass,
 	faPlus,
 	faReceipt,
 	faWallet,
-	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
@@ -150,7 +150,7 @@ function MobileActivityContent({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="border-b border-[var(--border)] pb-4">
+			<div className="ss-divider-bottom pb-4">
 				<SectionHeader
 					title="Activity"
 					subtitle={
@@ -185,7 +185,7 @@ function MobileActivityContent({
 						}
 						value={feed.searchQuery}
 						onValueChange={(next) => feed.setSearchQuery(next)}
-						placeholder="Search expenses..."
+						placeholder="Search expenses"
 						className="w-full"
 					/>
 
@@ -198,7 +198,7 @@ function MobileActivityContent({
 							}}
 							options={PERIOD_LABELS}
 							tempo="quick"
-							className="w-full"
+							className="!w-full !gap-0"
 						/>
 						<GlassSelect
 							label={<span className="sr-only">Sort expenses</span>}
@@ -208,7 +208,7 @@ function MobileActivityContent({
 							}}
 							options={SORT_LABELS}
 							tempo="quick"
-							className="w-full"
+							className="!w-full !gap-0"
 						/>
 					</div>
 				</div>
@@ -360,7 +360,7 @@ function MobileBudgetContent() {
 	const [cError, setCError] = useState<string | null>(null);
 
 	const [payTarget, setPayTarget] = useState<CommitmentRow | null>(null);
-	const [linkExpenseId, setLinkExpenseId] = useState("");
+	const [linkExpenseId, setLinkExpenseId] = useState("__new__");
 	const [rowBusy, setRowBusy] = useState(false);
 	const [rowError, setRowError] = useState<string | null>(null);
 
@@ -558,11 +558,7 @@ function MobileBudgetContent() {
 				<BudgetThresholdBanner />
 
 				{budgetMinor !== null ? (
-					<GlassCard
-						tint={0.78}
-						blur={3.5}
-						className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs"
-					>
+					<div className="ss-surface-secondary flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
 						<span className="text-[var(--text-muted)]">
 							Spent:{" "}
 							<strong className="tabular-nums text-[var(--text)]">
@@ -581,7 +577,7 @@ function MobileBudgetContent() {
 								{formatPaise(summary?.paidCommitmentTotalMinor ?? 0, currency)}
 							</strong>
 						</span>
-					</GlassCard>
+					</div>
 				) : null}
 
 				<section className="border-t border-[var(--border)] pt-4">
@@ -613,7 +609,7 @@ function MobileBudgetContent() {
 									busy={rowBusy}
 									onPay={() => {
 										setRowError(null);
-										setLinkExpenseId("");
+										setLinkExpenseId("__new__");
 										setPayTarget(item);
 									}}
 									onUnpay={() => {
@@ -769,16 +765,16 @@ function MobileBudgetContent() {
 									</span>
 								}
 								value={linkExpenseId}
-								onValueChange={(val) => setLinkExpenseId(val ?? "")}
+								onValueChange={(val) => setLinkExpenseId(val ?? "__new__")}
 								options={[
-									{ value: "", label: "Create new payment expense" },
+									{ value: "__new__", label: "Create new payment expense" },
 									...eligibleExpensesForPay.map((exp) => ({
 										value: exp.id,
 										label: `Link existing: ${exp.description || exp.category} (${exp.expense_date})`,
 									})),
 								]}
 								tempo="quick"
-								className="w-full"
+								className="!w-full"
 							/>
 						) : null}
 						{rowError ? <ErrorState title="Payment failed" description={rowError} /> : null}
@@ -794,7 +790,8 @@ function MobileBudgetContent() {
 									setRowBusy(true);
 									void payCommitment(payTarget.id, {
 										expenseDate: todayDate,
-										existingExpenseId: linkExpenseId || undefined,
+										existingExpenseId:
+											linkExpenseId && linkExpenseId !== "__new__" ? linkExpenseId : undefined,
 									})
 										.then(() => setPayTarget(null))
 										.catch((err) =>
@@ -846,7 +843,7 @@ function MobileInsightsContent() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="border-b border-[var(--border)] pb-3">
+			<div className="ss-divider-bottom pb-3">
 				<SectionHeader
 					title="Insights"
 					subtitle={
@@ -996,7 +993,7 @@ function MobileInsightsContent() {
 						))
 					) : (
 						<EmptyState
-							icon={faWandMagicSparkles}
+							icon={faLightbulb}
 							title="Ask about your budget"
 							description="Answers use your current month's budget, commitments, and expenses."
 						/>
@@ -1011,7 +1008,7 @@ export function MobileSettingsView() {
 	return (
 		<MobileAppShell>
 			<div className="flex flex-col gap-4">
-				<div className="border-b border-[var(--border)] pb-3">
+				<div className="ss-divider-bottom pb-3">
 					<SectionHeader title="Settings" />
 				</div>
 				<SettingsWorkspace />

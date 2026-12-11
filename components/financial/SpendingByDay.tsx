@@ -8,7 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMemo, useState } from "react";
-import { GlassCard, GlassLayer, GlassTabs } from "@/components/liquid-glass";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 import { calculateCategorySummaries } from "@/lib/finance/calculations";
 import { getCategoryIcon } from "@/lib/finance/categories";
@@ -165,12 +165,10 @@ export function SpendingByDay() {
 									const isOpen = expandedDay === day;
 									const pct = Math.max(4, Math.round((100 * entry.total) / maxMonthDay));
 									return (
-										<GlassCard
+										<div
 											key={day}
-											tint={0.72}
-											blur={3}
 											style={{ "--stagger-index": Math.min(index, 8) } as React.CSSProperties}
-											className="ss-stagger-item rounded-2xl px-3 py-2.5"
+											className="ss-surface-secondary ss-stagger-item rounded-2xl px-3 py-2.5"
 										>
 											<button
 												type="button"
@@ -221,7 +219,7 @@ export function SpendingByDay() {
 													))}
 												</div>
 											) : null}
-										</GlassCard>
+										</div>
 									);
 								})}
 							</div>
@@ -296,11 +294,7 @@ export function SpendingByDay() {
 									onClick={() => setSelectedDay(addDaysIso(activeDailyDate, -1))}
 								/>
 							) : null}
-							<div
-								data-glass-host=""
-								className="relative flex min-h-10 items-center rounded-full border border-black/10 bg-white/70 px-3 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
-							>
-								<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+							<div className="ss-surface-secondary relative flex min-h-10 items-center rounded-full px-3">
 								<input
 									type="date"
 									aria-label="Insights day"

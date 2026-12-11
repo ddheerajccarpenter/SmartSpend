@@ -1,8 +1,7 @@
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { ReactNode } from "react";
-import { GlassCard } from "@/components/liquid-glass";
+import type { CSSProperties, ReactNode } from "react";
 
 type SectionHeaderProps = {
 	title: string;
@@ -57,11 +56,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
 	return (
-		<GlassCard
-			tint={0.78}
-			blur={4}
-			className="ss-row-enter flex flex-col items-center justify-center rounded-3xl px-5 py-8 text-center"
-		>
+		<div className="ss-surface ss-row-enter flex flex-col items-center justify-center rounded-3xl px-5 py-8 text-center">
 			{icon ? (
 				<span
 					aria-hidden="true"
@@ -75,7 +70,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
 				{description}
 			</p>
 			{action ? <div className="mt-4">{action}</div> : null}
-		</GlassCard>
+		</div>
 	);
 }
 
@@ -94,12 +89,10 @@ function SkeletonRowList({ rows }: { rows: number }) {
 	return (
 		<div className="flex w-full min-w-0 flex-col gap-2.5">
 			{Array.from({ length: rows }).map((_, index) => (
-				<GlassCard
+				<div
 					key={index}
-					tint={0.8}
-					blur={3}
-					style={{ "--stagger-index": index } as React.CSSProperties}
-					className="ss-stagger-item flex w-full min-w-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-3.5 sm:px-4"
+					style={{ "--stagger-index": index } as CSSProperties}
+					className="ss-surface ss-stagger-item flex w-full min-w-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-3.5 sm:px-4"
 				>
 					<div className="flex min-w-0 items-center gap-3">
 						<span className="ss-skeleton h-9 w-9 shrink-0 rounded-full" />
@@ -109,7 +102,7 @@ function SkeletonRowList({ rows }: { rows: number }) {
 						</div>
 					</div>
 					<span className="ss-skeleton h-4 w-14 shrink-0 rounded-full" />
-				</GlassCard>
+				</div>
 			))}
 		</div>
 	);
@@ -133,7 +126,7 @@ export function LoadingSkeleton({
 				aria-label={label}
 				className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-5"
 			>
-				<GlassCard className="w-full min-w-0 rounded-3xl p-4 sm:p-5">
+				<div className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
 					<span className="ss-skeleton block h-6 w-36 rounded-full" />
 					<div className="my-3 flex w-full min-w-0 items-center gap-2">
 						<span className="ss-skeleton h-12 min-w-0 flex-1 rounded-full sm:h-14" />
@@ -142,7 +135,7 @@ export function LoadingSkeleton({
 					</div>
 					<span className="ss-skeleton block h-16 w-full rounded-3xl sm:h-20" />
 					<span className="ss-skeleton mt-3 block h-3 w-3/4 rounded-full" />
-				</GlassCard>
+				</div>
 				<div className="w-full min-w-0">
 					<div className="mb-3 flex items-center justify-between gap-2">
 						<span className="ss-skeleton h-6 w-32 rounded-full" />
@@ -193,7 +186,7 @@ export function LoadingSkeleton({
 						<span className="ss-skeleton h-10 w-10 rounded-full" />
 					</div>
 				</div>
-				<GlassCard className="rounded-3xl p-5 sm:p-6">
+				<div className="ss-surface rounded-3xl p-5 sm:p-6">
 					<div className="flex items-start justify-between gap-3">
 						<div className="flex min-w-0 flex-1 flex-col gap-2">
 							<span className="ss-skeleton h-3 w-28 rounded-full" />
@@ -202,21 +195,21 @@ export function LoadingSkeleton({
 						</div>
 						<span className="ss-skeleton h-10 w-24 shrink-0 rounded-full" />
 					</div>
-				</GlassCard>
-				<div className="grid grid-cols-2 gap-3">
-					<GlassCard className="rounded-2xl p-4">
-						<span className="ss-skeleton block h-3 w-20 rounded-full" />
-						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
-					</GlassCard>
-					<GlassCard className="rounded-2xl p-4">
-						<span className="ss-skeleton block h-3 w-20 rounded-full" />
-						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
-					</GlassCard>
 				</div>
-				<GlassCard className="rounded-2xl p-4">
+				<div className="grid grid-cols-2 gap-3">
+					<div className="ss-surface rounded-2xl p-4">
+						<span className="ss-skeleton block h-3 w-20 rounded-full" />
+						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
+					</div>
+					<div className="ss-surface rounded-2xl p-4">
+						<span className="ss-skeleton block h-3 w-20 rounded-full" />
+						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
+					</div>
+				</div>
+				<div className="ss-surface rounded-2xl p-4">
 					<span className="ss-skeleton block h-3 w-32 rounded-full" />
 					<span className="ss-skeleton mt-3 block h-2.5 w-full rounded-full" />
-				</GlassCard>
+				</div>
 				<SkeletonRowList rows={2} />
 			</div>
 		);
@@ -230,28 +223,28 @@ export function LoadingSkeleton({
 					<span className="ss-skeleton mt-1.5 block h-3 w-40 rounded-full" />
 				</div>
 				<div className="grid grid-cols-2 gap-3">
-					<GlassCard className="rounded-2xl p-4">
+					<div className="ss-surface rounded-2xl p-4">
 						<span className="ss-skeleton block h-3 w-16 rounded-full" />
 						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
-					</GlassCard>
-					<GlassCard className="rounded-2xl p-4">
+					</div>
+					<div className="ss-surface rounded-2xl p-4">
 						<span className="ss-skeleton block h-3 w-20 rounded-full" />
 						<span className="ss-skeleton mt-3 block h-6 w-24 rounded-full" />
-					</GlassCard>
+					</div>
 				</div>
-				<GlassCard className="rounded-3xl p-5">
+				<div className="ss-surface rounded-3xl p-5">
 					<span className="ss-skeleton block h-4 w-36 rounded-full" />
 					<div className="mt-4 flex flex-col gap-3">
 						<span className="ss-skeleton h-3 w-full rounded-full" />
 						<span className="ss-skeleton h-3 w-5/6 rounded-full" />
 						<span className="ss-skeleton h-3 w-2/3 rounded-full" />
 					</div>
-				</GlassCard>
-				<GlassCard className="rounded-2xl p-4">
+				</div>
+				<div className="ss-surface rounded-2xl p-4">
 					<span className="ss-skeleton block h-4 w-40 rounded-full" />
 					<span className="ss-skeleton mt-3 block h-3 w-full rounded-full" />
 					<span className="ss-skeleton mt-2 block h-3 w-4/5 rounded-full" />
-				</GlassCard>
+				</div>
 			</div>
 		);
 	}
@@ -262,16 +255,16 @@ export function LoadingSkeleton({
 				<div className="border-b border-[var(--border)] pb-3">
 					<span className="ss-skeleton block h-5 w-24 rounded-full" />
 				</div>
-				<GlassCard className="rounded-3xl p-4 sm:p-5">
+				<div className="ss-surface rounded-3xl p-4 sm:p-5">
 					<span className="ss-skeleton block h-4 w-28 rounded-full" />
 					<span className="ss-skeleton mt-2 block h-3 w-44 rounded-full" />
 					<span className="ss-skeleton mt-4 block h-11 w-full rounded-2xl" />
 					<span className="ss-skeleton mt-3 block h-10 w-32 rounded-full" />
-				</GlassCard>
-				<GlassCard className="rounded-3xl p-4 sm:p-5">
+				</div>
+				<div className="ss-surface rounded-3xl p-4 sm:p-5">
 					<span className="ss-skeleton block h-4 w-28 rounded-full" />
 					<span className="ss-skeleton mt-3 block h-11 w-full rounded-full" />
-				</GlassCard>
+				</div>
 			</div>
 		);
 	}

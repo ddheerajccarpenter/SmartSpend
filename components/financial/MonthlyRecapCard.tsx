@@ -103,7 +103,7 @@ export function MonthlyRecapCard() {
 		// Header
 		ctx.fillStyle = muted;
 		ctx.font = "700 24px 'Avenir Next', system-ui, sans-serif";
-		ctx.fillText("SMARTSPEND · MONTHLY RECAP", 104, 134);
+		ctx.fillText("SmartSpend · Monthly recap", 104, 134);
 
 		ctx.fillStyle = text;
 		ctx.font = "700 54px 'Avenir Next', system-ui, sans-serif";
@@ -118,7 +118,7 @@ export function MonthlyRecapCard() {
 
 		ctx.fillStyle = muted;
 		ctx.font = "600 22px 'Avenir Next', system-ui, sans-serif";
-		ctx.fillText("TOTAL SPENT", 140, 294);
+		ctx.fillText("Total spent", 140, 294);
 
 		ctx.fillStyle = text;
 		ctx.font = "700 72px 'Avenir Next', system-ui, sans-serif";
@@ -135,10 +135,10 @@ export function MonthlyRecapCard() {
 		// 3 mini stat boxes
 		const statW = (width - 208 - 32) / 3;
 		const stats = [
-			{ label: "EXPENSES", value: String(monthExpenses.length) },
-			{ label: "ACTIVE DAYS", value: `${dailyStats.activeDays}/${dailyStats.daysInMonth}` },
+			{ label: "Expenses", value: String(monthExpenses.length) },
+			{ label: "Active days", value: `${dailyStats.activeDays}/${dailyStats.daysInMonth}` },
 			{
-				label: "BIGGEST DAY",
+				label: "Peak day",
 				value: dailyStats.peakDay ? formatPaise(dailyStats.peakMinor, currency) : "—",
 			},
 		];
@@ -162,7 +162,7 @@ export function MonthlyRecapCard() {
 		// Daily rhythm graphical chart
 		ctx.fillStyle = muted;
 		ctx.font = "700 22px 'Avenir Next', system-ui, sans-serif";
-		ctx.fillText("DAY-TO-DAY RHYTHM", 104, 646);
+		ctx.fillText("Day-to-day rhythm", 104, 646);
 
 		drawRoundedRect(ctx, 104, 670, width - 208, 220, 26);
 		ctx.fillStyle = surface2;
@@ -186,7 +186,7 @@ export function MonthlyRecapCard() {
 		// Top categories bars
 		ctx.fillStyle = muted;
 		ctx.font = "700 22px 'Avenir Next', system-ui, sans-serif";
-		ctx.fillText("TOP CATEGORIES", 104, 948);
+		ctx.fillText("Top categories", 104, 948);
 
 		const topCats = categories.slice(0, 4);
 		topCats.forEach((cat, idx) => {
@@ -263,7 +263,7 @@ export function MonthlyRecapCard() {
 				<EmptyState
 					icon={faImage}
 					title="No monthly recap yet"
-					description="Record expenses this month to unlock your graphical recap and downloadable summary image."
+					description="Record expenses this month to generate your monthly recap and summary image."
 				/>
 			</GlassCard>
 		);
@@ -293,33 +293,33 @@ export function MonthlyRecapCard() {
 			</div>
 
 			<div className="mt-4 grid grid-cols-3 gap-2">
-				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
+				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Transactions
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
 						{monthExpenses.length}
 					</p>
-				</GlassCard>
-				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
+				</div>
+				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Active days
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
 						{dailyStats.activeDays}/{dailyStats.daysInMonth}
 					</p>
-				</GlassCard>
-				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
+				</div>
+				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Peak day
 					</p>
 					<p className="font-display tabular-nums mt-1 truncate text-lg font-bold text-[var(--text)]">
 						{dailyStats.peakDay ? formatPaise(dailyStats.peakMinor, currency) : "—"}
 					</p>
-				</GlassCard>
+				</div>
 			</div>
 
-			<GlassCard tint={0.72} blur={3} className="mt-3 rounded-2xl p-3.5">
+			<div className="ss-surface-secondary mt-3 rounded-2xl p-3.5">
 				<div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
 					<span className="font-primary font-semibold uppercase">Day-to-day rhythm</span>
 					<span className="tabular-nums">Days 1–{dailyStats.daysInMonth}</span>
@@ -342,10 +342,10 @@ export function MonthlyRecapCard() {
 						);
 					})}
 				</div>
-			</GlassCard>
+			</div>
 
 			{showPreview && previewUrl ? (
-				<GlassCard tint={0.78} blur={3.5} className="ss-row-enter mt-4 rounded-2xl p-3">
+				<div className="ss-surface-secondary ss-row-enter mt-4 rounded-2xl p-3">
 					<p className="font-primary mb-2 text-[11px] font-semibold uppercase text-[var(--text-muted)]">
 						Shareable recap image preview (PNG)
 					</p>
@@ -354,7 +354,7 @@ export function MonthlyRecapCard() {
 						alt={`Monthly spending recap for ${monthLabel}`}
 						className="mx-auto w-full max-w-xs rounded-2xl border border-[var(--border)]"
 					/>
-				</GlassCard>
+				</div>
 			) : null}
 		</GlassCard>
 	);

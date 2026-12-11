@@ -17,13 +17,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-	GlassBadge,
-	GlassButton,
-	GlassCard,
-	GlassLayer,
-	GlassTabs,
-} from "@/components/liquid-glass";
+import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 
 export type MobilePublicRoute = "/" | "/about" | "/how-it-works" | "/auth";
@@ -39,11 +33,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 		}`;
 
 	return (
-		<header
-			data-glass-host=""
-			className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
-		>
-			<GlassLayer material="clear" tint={0.76} blur={8} live swell={false} />
+		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
 			<div className="flex h-14 items-center justify-between gap-2 px-4">
 				<Link href="/" aria-label="SmartSpend Home" className="ss-focus shrink-0 rounded-full">
 					<BrandMark compact showWordmark={false} />
@@ -74,7 +64,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 
 			{menuOpen ? (
 				<div className="px-4 pb-3 pt-1">
-					<GlassCard tint={0.86} blur={8} className="ss-dropdown-enter rounded-3xl p-2">
+					<div className="ss-surface ss-dropdown-enter rounded-3xl p-2 shadow-sm">
 						<nav aria-label="Phone navigation menu" className="flex flex-col gap-1">
 							<Link
 								href="/"
@@ -109,7 +99,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 								Sign In / Up
 							</Link>
 						</nav>
-					</GlassCard>
+					</div>
 				</div>
 			) : null}
 		</header>
@@ -133,8 +123,12 @@ function MobilePublicFrame({
 				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
 					<div className="flex flex-wrap items-center gap-3">
-						<Link href="/expense-guide">Expense guide</Link>
-						<Link href="/privacy">Privacy</Link>
+						<Link href="/expense-guide" className="ss-focus hover:text-[var(--text)]">
+							Expense guide
+						</Link>
+						<Link href="/privacy" className="ss-focus hover:text-[var(--text)]">
+							Privacy
+						</Link>
 						<Link href="/about" className="ss-focus hover:text-[var(--text)]">
 							About
 						</Link>
@@ -231,7 +225,7 @@ export function MobilePublicView() {
 						</div>
 
 						<div className="mt-3.5 flex flex-col gap-2.5">
-							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+							<div className="ss-surface-secondary rounded-2xl p-3">
 								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
 									<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
 									<span className="font-primary uppercase">Expense entry</span>
@@ -239,9 +233,9 @@ export function MobilePublicView() {
 								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
 									Text to add daily expenses
 								</p>
-							</GlassCard>
+							</div>
 
-							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+							<div className="ss-surface-secondary rounded-2xl p-3">
 								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
 									<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
 									<span className="font-primary uppercase">Voice entry</span>
@@ -249,9 +243,9 @@ export function MobilePublicView() {
 								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
 									Speak in English or Hinglish
 								</p>
-							</GlassCard>
+							</div>
 
-							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+							<div className="ss-surface-secondary rounded-2xl p-3">
 								<div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text)]">
 									<span className="inline-flex items-center gap-1.5">
 										<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
@@ -261,12 +255,9 @@ export function MobilePublicView() {
 										Set your budget
 									</span>
 								</div>
-							</GlassCard>
+							</div>
 						</div>
 					</GlassCard>
-					<GlassBadge className="absolute -right-2 -top-2.5 bg-[#0a6cff] text-white">
-						Voice AI
-					</GlassBadge>
 				</div>
 
 				<div className="mt-6 flex justify-center">

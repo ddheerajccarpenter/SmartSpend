@@ -1,12 +1,8 @@
-import {
-	faArrowRight,
-	faRotateRight,
-	faWandMagicSparkles,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faMessage, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useId } from "react";
 import type { FormEvent } from "react";
-import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton, StatusPill } from "@/components/ui/States";
 
@@ -33,16 +29,14 @@ export function AssistantInput({
 
 	return (
 		<form
-			data-glass-host=""
 			onSubmit={(event) => {
 				event.preventDefault();
 				onSubmit?.(event);
 			}}
-			className="flex items-center gap-2 rounded-full border border-black/10 bg-white/70 p-1.5 pl-4 shadow-sm backdrop-blur-md focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] dark:border-white/15 dark:bg-neutral-900/70"
+			className="ss-surface-secondary flex items-center gap-2 rounded-full p-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]"
 		>
-			<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
 			<span aria-hidden="true" className="text-xs text-[var(--text-muted)]">
-				<FontAwesomeIcon icon={faWandMagicSparkles} />
+				<FontAwesomeIcon icon={faMessage} />
 			</span>
 			<label htmlFor={inputId} className="sr-only">
 				Ask SmartSpend
@@ -138,6 +132,7 @@ export function InsightCard({
 					<StatusPill tone={statusTone}>{statusLabel}</StatusPill>
 					{onRefresh ? (
 						<IconButton
+							lightweight
 							icon={faRotateRight}
 							label="Refresh observations"
 							size="sm"
@@ -194,14 +189,11 @@ type AssistantMessageProps = {
 
 export function AssistantMessage({ role, content, highlights }: AssistantMessageProps) {
 	return (
-		<GlassCard
-			material={role === "user" ? "tinted" : "clear"}
-			tint={0.78}
-			blur={3.5}
+		<div
 			className={`ss-row-enter rounded-2xl p-3.5 text-xs leading-relaxed ${
 				role === "user"
-					? "ml-auto max-w-[85%] bg-[var(--accent)] text-[var(--accent-fg)]"
-					: "mr-auto max-w-[92%] text-[var(--text)]"
+					? "ml-auto max-w-[85%] bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs"
+					: "ss-surface-secondary mr-auto max-w-[92%] text-[var(--text)]"
 			}`}
 		>
 			<p>{content}</p>
@@ -217,6 +209,6 @@ export function AssistantMessage({ role, content, highlights }: AssistantMessage
 					))}
 				</div>
 			) : null}
-		</GlassCard>
+		</div>
 	);
 }

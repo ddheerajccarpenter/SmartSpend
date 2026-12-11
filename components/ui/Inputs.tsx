@@ -4,7 +4,7 @@ import { EXPENSE_CATEGORIES } from "@/lib/tokens";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ChangeEvent, InputHTMLAttributes } from "react";
 import { useId } from "react";
-import { GlassButton, GlassLayer } from "@/components/liquid-glass";
+import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
@@ -145,11 +145,7 @@ export function DateInput({ label, id, className = "", ...props }: DateInputProp
 			>
 				{label}
 			</label>
-			<div
-				data-glass-host=""
-				className="relative flex min-h-12 w-full items-center rounded-full border border-black/10 bg-white/70 px-4 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
-			>
-				<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+			<div className="ss-surface-secondary relative flex min-h-12 w-full items-center rounded-full px-4">
 				<input
 					id={inputId}
 					type="date"

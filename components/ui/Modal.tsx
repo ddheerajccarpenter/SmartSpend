@@ -41,14 +41,14 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 							{title}
 						</GlassDialogTitle>
 						{description ? (
-							<GlassDialogDescription className="mt-1.5 text-xs">
+							<GlassDialogDescription className="!mt-1.5 text-xs">
 								{description}
 							</GlassDialogDescription>
 						) : null}
 					</div>
-					<IconButton icon={faXmark} label="Close dialog" size="sm" onClick={onClose} />
+					<IconButton lightweight icon={faXmark} label="Close dialog" size="sm" onClick={onClose} />
 				</div>
-				<div className="min-h-0 flex-1 overflow-y-auto pr-0.5">{children}</div>
+				<div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-4">{children}</div>
 			</GlassDialogContent>
 		</GlassDialog>
 	);
