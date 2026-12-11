@@ -1,6 +1,7 @@
 "use client";
 import {
 	faArrowRight,
+	faCheck,
 	faChevronLeft,
 	faChevronRight,
 	faCompress,
@@ -10,21 +11,23 @@ import {
 	faStop,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { DistortionWave } from "distortion-waves";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
-import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
+import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
 import { notifyFinanceChanged, useFinance } from "@/lib/finance/client-context";
 import { formatPaise } from "@/lib/finance/money";
-import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import {
 	pickSupportedAudioMimeType,
 	prepareAudioForTranscription,
 	stopAfterSpeech,
 } from "@/lib/gemini/voice";
+import { useGlassPerf } from "@/lib/glass-perf";
+import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 
 type ExpenseHomeProps = {
@@ -93,6 +96,7 @@ function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
 export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const { summary, refresh, deleteExpense, setPeriodMonth } = useFinance();
 	const tabWorkspace = useTabWorkspace();
+	const { lowGpu } = useGlassPerf();
 	const [text, setText] = useState("");
 	const [status, setStatus] = useState("");
 	const [statusIsError, setStatusIsError] = useState(false);
@@ -102,6 +106,14 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const [listening, setListening] = useState(false);
 	const [stage, setStage] = useState<PipelineStage>("idle");
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
+	const [waveOrigin, setWaveOrigin] = useState<"mic" | "submit">("mic");
+	const [savedBatch, setSavedBatch] = useState<{
+		summaryText: string;
+		items: SavedBatchItem[];
+		totalMinor: number;
+	} | null>(null);
+	const micSourceRef = useRef<HTMLDivElement>(null);
+	const submitSourceRef = useRef<HTMLSpanElement>(null);
 	const lock = useRef(false);
 	const stop = useRef<null | (() => void)>(null);
 	const mounted = useRef(false);
@@ -144,6 +156,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 		setBusy(true);
 		setStatusIsError(false);
 		setNeedsClarification(false);
+		setWaveOrigin(source === "ai_voice" ? "mic" : "submit");
 		setStage(source === "ai_voice" ? "saving" : "extracting");
 		setStatus(source === "ai_voice" ? "Saving expense…" : "Understanding and saving…");
 
@@ -205,6 +218,11 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 						: "";
 				const msg = `${countLabel}${amountSuffix}${dateSuffix}`;
 				setStatus(msg);
+				setSavedBatch({
+					summaryText: msg,
+					items: savedItems,
+					totalMinor: totalSavedMinor,
+				});
 				pushToast({
 					title: "Added successfully",
 					detail: msg,
@@ -248,6 +266,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 				throw new Error(errPayload.error || "Undo failed.");
 			}
 			setUndo("");
+			setSavedBatch(null);
 			setStatus("Expenses undone.");
 			pushToast({ title: "Expense batch undone", tone: "info" });
 			notifyFinanceChanged();
@@ -461,223 +480,301 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 
 	return (
 		<div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-5">
-			<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<h1 className="font-display text-xl">Add an expense</h1>
-					<div className="flex items-center gap-1.5">
-						{typeof remainingMinor === "number" ? (
-							<GlassButton
-								asChild
-								material="clear"
-								tint={0.68}
-								size="sm"
-								tempo="quick"
-								className="font-primary !h-9 px-3 text-[11px]"
-							>
-								<Link
-									href="/budget"
-									onClick={(event) => tabWorkspace?.onTabLinkClick("/budget", event)}
-								>
-									Left: {formatPaise(remainingMinor)}
-								</Link>
-							</GlassButton>
-						) : null}
-						{onManual ? (
-							<GlassButton
-								type="button"
-								material="clear"
-								tint={0.68}
-								size="sm"
-								tempo="quick"
-								icon={<FontAwesomeIcon icon={faPlus} className="text-[11px]" />}
-								iconPosition="start"
-								onClick={() => onManual(day || summary?.todayDate || "")}
-								className="font-primary !h-9 px-3 text-[11px]"
-							>
-								Manual
-							</GlassButton>
-						) : null}
-					</div>
-				</div>
-				<form
-					className="my-3 flex w-full min-w-0 items-center gap-2"
-					onSubmit={(e) => {
-						e.preventDefault();
-						void save(text, pending.current?.text === text ? pending.current.source : "ai_text");
-					}}
-				>
-					<div
-						className={`ss-surface-secondary relative flex min-w-0 flex-1 items-center transition-[border-radius] duration-200 ${
-							expanded ? "rounded-2xl" : "rounded-full"
-						}`}
-					>
-						<textarea
-							cols={1}
-							rows={expanded ? 4 : 1}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-									e.preventDefault();
-									e.currentTarget.form?.requestSubmit();
-								}
-							}}
-							aria-label="Expense note"
-							className="ss-focus min-w-0 w-full flex-1 resize-none bg-transparent px-4 py-3 text-base leading-snug text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] sm:px-5 sm:py-3.5 sm:text-lg"
-							placeholder="₹84 bus and ₹45 cab"
-							value={text}
-							disabled={busy}
-							maxLength={500}
-							onChange={(e) => {
-								setText(e.target.value);
-								if (needsClarification) setNeedsClarification(false);
-							}}
-						/>
-					</div>
-					<IconButton
-						icon={expanded ? faCompress : faExpand}
-						label={expanded ? "Collapse expense editor" : "Expand expense editor"}
-						aria-expanded={expanded}
-						onClick={() => setExpanded((v) => !v)}
-						className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
-					/>
-					<IconButton
-						className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
-						variant="accent"
-						type="submit"
-						label="Save expenses"
-						icon={faArrowRight}
-						disabled={busy || !text.trim()}
-					/>
-				</form>
-
-				{!text && !busy && !listening ? (
-					<div className="mb-3 flex flex-wrap items-center gap-1.5">
-						{QUICK_EXAMPLES.map((sample) => (
-							<GlassButton
-								key={sample}
-								type="button"
-								material="clear"
-								tint={0.62}
-								size="sm"
-								tempo="quick"
-								onClick={() => setText(sample)}
-								className="!h-8 px-3 text-[11px] font-medium"
-							>
-								{sample}
-							</GlassButton>
-						))}
-					</div>
-				) : null}
-
-				<GlassButton
-					type="button"
-					material="tinted"
-					size="xl"
-					tempo="quick"
-					disabled={busy && !listening}
-					onClick={() => void record()}
-					className={`!h-auto min-h-16 w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl [&_svg]:!size-6 sm:[&_svg]:!size-7 ${
-						listening ? "ss-voice-listening" : ""
-					}`}
-				>
-					<FontAwesomeIcon
-						className="text-2xl sm:text-3xl"
-						icon={listening ? faStop : faMicrophone}
-					/>
-					<span>
-						{listening
-							? `Stop and save (${formatElapsedSeconds(elapsedSeconds)})`
-							: "Speak an expense"}
-					</span>
-					{listening ? (
-						<span aria-hidden="true" className="inline-flex items-center gap-1">
-							<span className="ss-eq-bar" />
-							<span className="ss-eq-bar" />
-							<span className="ss-eq-bar" />
-						</span>
-					) : null}
-				</GlassButton>
-
-				{stage !== "idle" ? (
-					<div
-						role="status"
-						aria-live="polite"
-						className="ss-surface-secondary ss-row-enter mt-3 rounded-2xl p-3.5"
-					>
-						<div className="flex flex-wrap items-center justify-between gap-2">
-							<div className="flex flex-wrap items-center gap-1.5">
-								{PIPELINE_STEPS.map((step, idx) => {
-									const isCurrent = idx === activeStepOrder;
-									const isDone = activeStepOrder > idx;
-									return (
-										<span
-											key={step.id}
-											className={`font-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-												isCurrent
-													? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
-													: isDone
-														? "border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)]"
-														: "text-[var(--text-muted)]"
-											}`}
-										>
-											{step.label}
-										</span>
-									);
-								})}
+			<GlassCard className="w-full min-w-0 overflow-hidden rounded-[28px] !p-0">
+				<DistortionWave
+					revealed={Boolean(savedBatch)}
+					type="vertical"
+					source={waveOrigin === "submit" ? submitSourceRef : micSourceRef}
+					palette="colorful"
+					prewarm={!lowGpu}
+					reducedMotion={lowGpu ? "always" : "system"}
+					style={{ borderRadius: 28, overflow: "hidden" }}
+					revealedContent={
+						<div className="flex h-full min-w-0 flex-col justify-between gap-4 bg-[var(--surface)] p-4 sm:p-5">
+							<div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+								<div className="flex items-center gap-3">
+									<span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--positive-soft)] text-[var(--positive)]">
+										<FontAwesomeIcon icon={faCheck} className="text-sm" />
+									</span>
+									<div className="min-w-0">
+										<h2 className="font-display text-lg font-bold text-[var(--text)]">
+											Expense saved
+										</h2>
+										<p className="text-xs text-[var(--text-muted)]">
+											{savedBatch?.summaryText || status}
+										</p>
+									</div>
+								</div>
+								{savedBatch && savedBatch.totalMinor > 0 ? (
+									<span className="font-display tabular-nums text-lg font-bold text-[var(--text)]">
+										{formatPaise(savedBatch.totalMinor)}
+									</span>
+								) : null}
 							</div>
-							{listening ? (
-								<SecondaryButton
-									size="sm"
-									onClick={() => {
-										cancelCapture.current?.();
-										setStage("idle");
-										setStatusIsError(false);
-										setStatus("Cancelled.");
-									}}
-								>
-									Cancel
-								</SecondaryButton>
-							) : null}
-						</div>
-						<p className="mt-2 text-xs text-[var(--text)]">
-							{describeStage(stage, elapsedSeconds)}
-						</p>
-						<div className="ss-progress-indeterminate mt-2 h-1 w-full rounded-full bg-[var(--border)]" />
-					</div>
-				) : null}
 
-				<p className="mt-2 text-xs text-[var(--text-muted)]">
-					Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished to
-					save.
-				</p>
-				{status && stage === "idle" ? (
-					<div
-						key={status}
-						role="status"
-						className={`ss-status-pop mt-2 flex flex-wrap items-center gap-2 text-sm ${
-							statusIsError ? "text-[var(--danger)]" : "text-[var(--text)]"
-						}`}
-					>
-						<span>{status}</span>
-						{undo ? (
-							<button
-								type="button"
-								className="ss-focus font-primary font-semibold underline"
-								disabled={busy}
-								onClick={() => void reverse()}
+							{savedBatch && savedBatch.items.length > 0 ? (
+								<div className="flex flex-col gap-2">
+									{savedBatch.items.slice(0, 4).map((item, idx) => (
+										<div
+											key={`${item.expenseDate}-${item.amountMinor}-${idx}`}
+											className="ss-surface-secondary flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs"
+										>
+											<span className="flex min-w-0 items-center gap-2.5">
+												<FontAwesomeIcon
+													icon={getCategoryIcon(item.category)}
+													className="shrink-0 text-[var(--text-muted)]"
+												/>
+												<span className="truncate font-medium text-[var(--text)]">
+													{item.description || item.category}
+												</span>
+											</span>
+											<span className="tabular-nums shrink-0 font-semibold text-[var(--text)]">
+												{formatPaise(item.amountMinor)}
+											</span>
+										</div>
+									))}
+								</div>
+							) : null}
+
+							<div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+								{undo ? (
+									<SecondaryButton size="sm" disabled={busy} onClick={() => void reverse()}>
+										Undo
+									</SecondaryButton>
+								) : null}
+								<PrimaryButton size="sm" onClick={() => setSavedBatch(null)}>
+									Add another
+								</PrimaryButton>
+							</div>
+						</div>
+					}
+				>
+					<div className="w-full min-w-0 bg-[var(--surface)] p-4 sm:p-5">
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h1 className="font-display text-xl">Add an expense</h1>
+							<div className="flex items-center gap-1.5">
+								{typeof remainingMinor === "number" ? (
+									<GlassButton
+										asChild
+										material="clear"
+										tint={0.68}
+										size="sm"
+										tempo="quick"
+										className="font-primary !h-9 px-3 text-[11px]"
+									>
+										<Link
+											href="/budget"
+											onClick={(event) => tabWorkspace?.onTabLinkClick("/budget", event)}
+										>
+											Left: {formatPaise(remainingMinor)}
+										</Link>
+									</GlassButton>
+								) : null}
+								{onManual ? (
+									<GlassButton
+										type="button"
+										material="clear"
+										tint={0.68}
+										size="sm"
+										tempo="quick"
+										icon={<FontAwesomeIcon icon={faPlus} className="text-[11px]" />}
+										iconPosition="start"
+										onClick={() => onManual(day || summary?.todayDate || "")}
+										className="font-primary !h-9 px-3 text-[11px]"
+									>
+										Manual
+									</GlassButton>
+								) : null}
+							</div>
+						</div>
+						<form
+							className="my-3 flex w-full min-w-0 items-center gap-2"
+							onSubmit={(e) => {
+								e.preventDefault();
+								void save(
+									text,
+									pending.current?.text === text ? pending.current.source : "ai_text",
+								);
+							}}
+						>
+							<div
+								className={`ss-surface-secondary relative flex min-w-0 flex-1 items-center transition-[border-radius] duration-200 ${
+									expanded ? "rounded-2xl" : "rounded-full"
+								}`}
 							>
-								Undo
-							</button>
+								<textarea
+									cols={1}
+									rows={expanded ? 4 : 1}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+											e.preventDefault();
+											e.currentTarget.form?.requestSubmit();
+										}
+									}}
+									aria-label="Expense note"
+									className="ss-focus min-w-0 w-full flex-1 resize-none bg-transparent px-4 py-3 text-base leading-snug text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] sm:px-5 sm:py-3.5 sm:text-lg"
+									placeholder="₹84 bus and ₹45 cab"
+									value={text}
+									disabled={busy}
+									maxLength={500}
+									onChange={(e) => {
+										setText(e.target.value);
+										if (needsClarification) setNeedsClarification(false);
+									}}
+								/>
+							</div>
+							<IconButton
+								icon={expanded ? faCompress : faExpand}
+								label={expanded ? "Collapse expense editor" : "Expand expense editor"}
+								aria-expanded={expanded}
+								onClick={() => setExpanded((v) => !v)}
+								className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
+							/>
+							<span ref={submitSourceRef} className="inline-flex shrink-0">
+								<IconButton
+									className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
+									variant="accent"
+									type="submit"
+									label="Save expenses"
+									icon={faArrowRight}
+									disabled={busy || !text.trim()}
+								/>
+							</span>
+						</form>
+
+						{!text && !busy && !listening ? (
+							<div className="mb-3 flex flex-wrap items-center gap-1.5">
+								{QUICK_EXAMPLES.map((sample) => (
+									<GlassButton
+										key={sample}
+										type="button"
+										material="clear"
+										tint={0.62}
+										size="sm"
+										tempo="quick"
+										onClick={() => setText(sample)}
+										className="!h-8 px-3 text-[11px] font-medium"
+									>
+										{sample}
+									</GlassButton>
+								))}
+							</div>
 						) : null}
-						{needsClarification && onClarify && text.trim() ? (
-							<SecondaryButton
-								size="sm"
-								onClick={() => onClarify(text.trim(), day || summary?.todayDate || "")}
+
+						<div ref={micSourceRef} className="w-full">
+							<GlassButton
+								type="button"
+								material="tinted"
+								size="xl"
+								tempo="quick"
+								disabled={busy && !listening}
+								onClick={() => void record()}
+								className={`!h-auto min-h-16 w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl [&_svg]:!size-6 sm:[&_svg]:!size-7 ${
+									listening ? "ss-voice-listening" : ""
+								}`}
 							>
-								Edit details
-							</SecondaryButton>
+								<FontAwesomeIcon
+									className="text-2xl sm:text-3xl"
+									icon={listening ? faStop : faMicrophone}
+								/>
+								<span>
+									{listening
+										? `Stop and save (${formatElapsedSeconds(elapsedSeconds)})`
+										: "Speak an expense"}
+								</span>
+								{listening ? (
+									<span aria-hidden="true" className="inline-flex items-center gap-1">
+										<span className="ss-eq-bar" />
+										<span className="ss-eq-bar" />
+										<span className="ss-eq-bar" />
+									</span>
+								) : null}
+							</GlassButton>
+						</div>
+
+						{stage !== "idle" ? (
+							<div
+								role="status"
+								aria-live="polite"
+								className="ss-surface-secondary ss-row-enter mt-3 rounded-2xl p-3.5"
+							>
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<div className="flex flex-wrap items-center gap-1.5">
+										{PIPELINE_STEPS.map((step, idx) => {
+											const isCurrent = idx === activeStepOrder;
+											const isDone = activeStepOrder > idx;
+											return (
+												<span
+													key={step.id}
+													className={`font-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+														isCurrent
+															? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
+															: isDone
+																? "border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)]"
+																: "text-[var(--text-muted)]"
+													}`}
+												>
+													{step.label}
+												</span>
+											);
+										})}
+									</div>
+									{listening ? (
+										<SecondaryButton
+											size="sm"
+											onClick={() => {
+												cancelCapture.current?.();
+												setStage("idle");
+												setStatusIsError(false);
+												setStatus("Cancelled.");
+											}}
+										>
+											Cancel
+										</SecondaryButton>
+									) : null}
+								</div>
+								<p className="mt-2 text-xs text-[var(--text)]">
+									{describeStage(stage, elapsedSeconds)}
+								</p>
+								<div className="ss-progress-indeterminate mt-2 h-1 w-full rounded-full bg-[var(--border)]" />
+							</div>
+						) : null}
+
+						<p className="mt-2 text-xs text-[var(--text-muted)]">
+							Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished
+							to save.
+						</p>
+						{status && stage === "idle" ? (
+							<div
+								key={status}
+								role="status"
+								className={`ss-status-pop mt-2 flex flex-wrap items-center gap-2 text-sm ${
+									statusIsError ? "text-[var(--danger)]" : "text-[var(--text)]"
+								}`}
+							>
+								<span>{status}</span>
+								{undo ? (
+									<button
+										type="button"
+										className="ss-focus font-primary font-semibold underline"
+										disabled={busy}
+										onClick={() => void reverse()}
+									>
+										Undo
+									</button>
+								) : null}
+								{needsClarification && onClarify && text.trim() ? (
+									<SecondaryButton
+										size="sm"
+										onClick={() => onClarify(text.trim(), day || summary?.todayDate || "")}
+									>
+										Edit details
+									</SecondaryButton>
+								) : null}
+							</div>
 						) : null}
 					</div>
-				) : null}
+				</DistortionWave>
 			</GlassCard>
 			<section className="w-full min-w-0">
 				<div className="flex flex-wrap items-center justify-between gap-2.5">

@@ -177,17 +177,9 @@ function paintOptions(
 					ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
 					ctx.letterSpacing = st.letterSpacing === "normal" ? "0px" : st.letterSpacing;
 					ctx.textAlign = "left";
-					ctx.textBaseline = "alphabetic";
-					const mt = ctx.measureText(text);
+					ctx.textBaseline = "middle";
 					ctx.fillStyle = color;
-					ctx.fillText(
-						text,
-						m.left - o.left,
-						m.top -
-							o.top +
-							(m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 +
-							mt.fontBoundingBoxAscent,
-					);
+					ctx.fillText(text, m.left - o.left, m.top - o.top + m.height / 2);
 				}
 			}
 		}
@@ -489,7 +481,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 								},
 								reach,
 								{
-									skip: (el) => el === canvas || el.hasAttribute("data-glass-skip"),
+									skip: (el) => el === canvas || el === root || el.hasAttribute("data-glass-skip"),
 									onStale: () => {
 										view.dirty = true;
 										engine.wake();
@@ -633,7 +625,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			if (e.pointerId !== finger) return;
 			const x = localX(e);
 			const y = localY(e);
-			if (!moved && Math.abs(vertical ? y - downY : x - downX) < 4) return;
+			if (!moved && Math.abs(vertical ? y - downY : x - downX) < 12) return;
 			moved = true;
 			if (vertical) dragY = y;
 			else dragX = x;

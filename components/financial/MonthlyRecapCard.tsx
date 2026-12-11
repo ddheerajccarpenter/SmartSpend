@@ -2,13 +2,15 @@
 
 import { faDownload, faEye, faImage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useMemo, useState } from "react";
+import { DistortionWave } from "distortion-waves";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { GlassCard } from "@/components/liquid-glass";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { EmptyState } from "@/components/ui/States";
 import { useFinance } from "@/lib/finance/client-context";
 import { formatMonthLabel, getMonthDateRange } from "@/lib/finance/dates";
 import { formatPaise } from "@/lib/finance/money";
+import { useGlassPerf } from "@/lib/glass-perf";
 import { useTheme } from "@/lib/theme";
 
 function drawRoundedRect(
@@ -27,8 +29,10 @@ function drawRoundedRect(
 export function MonthlyRecapCard() {
 	const { summary, periodMonth } = useFinance();
 	const { resolvedTheme } = useTheme();
+	const { lowGpu } = useGlassPerf();
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 	const [showPreview, setShowPreview] = useState(false);
+	const previewSourceRef = useRef<HTMLSpanElement>(null);
 
 	const currency = summary?.profile.currency ?? "INR";
 	const monthLabel = formatMonthLabel(periodMonth);
@@ -255,9 +259,7 @@ export function MonthlyRecapCard() {
 		return (
 			<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 				<div className="mb-3 border-b border-[var(--border)] pb-3">
-					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
-						Monthly recap
-					</h2>
+					<h2 className="font-primary text-sm font-semibold text-[var(--text)]">Monthly recap</h2>
 					<p className="mt-0.5 text-xs text-[var(--text-muted)]">{monthLabel}</p>
 				</div>
 				<EmptyState
@@ -269,93 +271,118 @@ export function MonthlyRecapCard() {
 		);
 	}
 
-	return (
-		<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
-			<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
-				<div className="min-w-0">
-					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
-						Monthly recap
-					</h2>
-					<p className="mt-0.5 text-xs text-[var(--text-muted)]">
-						{monthLabel} · Graphical summary
-					</p>
-				</div>
-				<div className="flex flex-wrap items-center gap-1.5">
-					<SecondaryButton size="sm" onClick={handleTogglePreview}>
+	const renderHeader = (interactive: boolean) => (
+		<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] bg-[var(--surface)] px-4 pb-3 pt-4 sm:px-5 sm:pt-5">
+			<div className="min-w-0">
+				<h2 className="font-primary text-sm font-semibold text-[var(--text)]">Monthly recap</h2>
+				<p className="mt-0.5 text-xs text-[var(--text-muted)]">{monthLabel} · Graphical summary</p>
+			</div>
+			<div className="flex flex-wrap items-center gap-1.5">
+				<span ref={interactive ? previewSourceRef : undefined} className="inline-flex shrink-0">
+					<SecondaryButton size="sm" onClick={interactive ? handleTogglePreview : undefined}>
 						<FontAwesomeIcon icon={faEye} className="text-xs" />
 						<span>{showPreview ? "Hide card" : "Preview"}</span>
 					</SecondaryButton>
-					<PrimaryButton size="sm" onClick={handleDownloadImage}>
-						<FontAwesomeIcon icon={faDownload} className="text-xs" />
-						<span>Save image</span>
-					</PrimaryButton>
-				</div>
+				</span>
+				<PrimaryButton size="sm" onClick={interactive ? handleDownloadImage : undefined}>
+					<FontAwesomeIcon icon={faDownload} className="text-xs" />
+					<span>Save image</span>
+				</PrimaryButton>
 			</div>
+		</div>
+	);
 
-			<div className="mt-4 grid grid-cols-3 gap-2">
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
-						Transactions
-					</p>
-					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
-						{monthExpenses.length}
-					</p>
-				</div>
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
-						Active days
-					</p>
-					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
-						{dailyStats.activeDays}/{dailyStats.daysInMonth}
-					</p>
-				</div>
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
-						Peak day
-					</p>
-					<p className="font-display tabular-nums mt-1 truncate text-lg font-bold text-[var(--text)]">
-						{dailyStats.peakDay ? formatPaise(dailyStats.peakMinor, currency) : "—"}
-					</p>
-				</div>
-			</div>
+	return (
+		<GlassCard className="w-full min-w-0 overflow-hidden rounded-[28px] !p-0">
+			<DistortionWave
+				revealed={Boolean(showPreview && previewUrl)}
+				type="center"
+				source={previewSourceRef}
+				palette="colorful"
+				prewarm={!lowGpu}
+				reducedMotion={lowGpu ? "always" : "system"}
+				style={{ borderRadius: 28, overflow: "hidden" }}
+				overlay={renderHeader(true)}
+				revealedContent={
+					<div className="flex h-full min-w-0 flex-col bg-[var(--surface)]">
+						<div aria-hidden="true" className="invisible pointer-events-none select-none">
+							{renderHeader(false)}
+						</div>
+						<div className="flex flex-1 flex-col items-center justify-center p-4 sm:p-5">
+							<p className="font-primary mb-3 text-xs font-medium text-[var(--text-muted)]">
+								Shareable recap image preview (PNG)
+							</p>
+							{previewUrl ? (
+								<img
+									src={previewUrl}
+									alt={`Monthly spending recap for ${monthLabel}`}
+									className="mx-auto w-full max-w-xs rounded-2xl border border-[var(--border)]"
+								/>
+							) : null}
+						</div>
+					</div>
+				}
+			>
+				<div className="flex h-full min-w-0 flex-col bg-[var(--surface)]">
+					<div aria-hidden="true" className="invisible pointer-events-none select-none">
+						{renderHeader(false)}
+					</div>
+					<div className="p-4 sm:p-5">
+						<div className="grid grid-cols-3 gap-2">
+							<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+								<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
+									Transactions
+								</p>
+								<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
+									{monthExpenses.length}
+								</p>
+							</div>
+							<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+								<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
+									Active days
+								</p>
+								<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
+									{dailyStats.activeDays}/{dailyStats.daysInMonth}
+								</p>
+							</div>
+							<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+								<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
+									Peak day
+								</p>
+								<p className="font-display tabular-nums mt-1 truncate text-lg font-bold text-[var(--text)]">
+									{dailyStats.peakDay ? formatPaise(dailyStats.peakMinor, currency) : "—"}
+								</p>
+							</div>
+						</div>
 
-			<div className="ss-surface-secondary mt-3 rounded-2xl p-3.5">
-				<div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-					<span className="font-primary font-semibold">Day-to-day rhythm</span>
-					<span className="tabular-nums">Days 1–{dailyStats.daysInMonth}</span>
-				</div>
-				<div
-					aria-label="Daily spending sparkline for the month"
-					className="flex h-16 items-end gap-[2px]"
-				>
-					{dailyStats.dayTotals.map((amt, idx) => {
-						const pct = amt > 0 ? Math.max(12, Math.round((amt / dailyStats.maxDaily) * 100)) : 6;
-						return (
+						<div className="ss-surface-secondary mt-3 rounded-2xl p-3.5">
+							<div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+								<span className="font-primary font-semibold">Day-to-day rhythm</span>
+								<span className="tabular-nums">Days 1–{dailyStats.daysInMonth}</span>
+							</div>
 							<div
-								key={idx}
-								title={`Day ${idx + 1}: ${formatPaise(amt, currency)}`}
-								className={`min-w-0 flex-1 rounded-t-sm transition-[height] duration-300 ${
-									amt > 0 ? "bg-[var(--accent)]" : "bg-[var(--border)]"
-								}`}
-								style={{ height: `${pct}%` }}
-							/>
-						);
-					})}
+								aria-label="Daily spending sparkline for the month"
+								className="flex h-16 items-end gap-[2px]"
+							>
+								{dailyStats.dayTotals.map((amt, idx) => {
+									const pct =
+										amt > 0 ? Math.max(12, Math.round((amt / dailyStats.maxDaily) * 100)) : 6;
+									return (
+										<div
+											key={idx}
+											title={`Day ${idx + 1}: ${formatPaise(amt, currency)}`}
+											className={`min-w-0 flex-1 rounded-t-sm transition-[height] duration-300 ${
+												amt > 0 ? "bg-[var(--accent)]" : "bg-[var(--border)]"
+											}`}
+											style={{ height: `${pct}%` }}
+										/>
+									);
+								})}
+							</div>
+						</div>
+					</div>
 				</div>
-			</div>
-
-			{showPreview && previewUrl ? (
-				<div className="ss-surface-secondary ss-row-enter mt-4 rounded-2xl p-3">
-					<p className="font-primary mb-2 text-[11px] font-semibold uppercase text-[var(--text-muted)]">
-						Shareable recap image preview (PNG)
-					</p>
-					<img
-						src={previewUrl}
-						alt={`Monthly spending recap for ${monthLabel}`}
-						className="mx-auto w-full max-w-xs rounded-2xl border border-[var(--border)]"
-					/>
-				</div>
-			) : null}
+			</DistortionWave>
 		</GlassCard>
 	);
 }

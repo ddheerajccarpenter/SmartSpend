@@ -295,7 +295,7 @@ it("renders smooth sliding navbar pill state across tabs and hides on settings",
 		),
 	);
 	expect(budgetDock).toContain("translate3d(200%, 0, 0)");
-	expect(budgetDock).toContain("opacity:1");
+	expect(budgetDock).toContain("opacity-100");
 
 	const settingsDock = renderToStaticMarkup(
 		createElement(
@@ -311,5 +311,5 @@ it("renders smooth sliding navbar pill state across tabs and hides on settings",
 			createElement(LiquidNavigationDock, { variant: "mobile" }),
 		),
 	);
-	expect(settingsDock).toContain("opacity:0");
+	expect(settingsDock).toContain("opacity-0");
 });
