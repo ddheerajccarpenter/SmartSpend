@@ -65,7 +65,7 @@ import {
 } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
-import { MobileAppShell } from "@/components/mobile/MobileAppShell";
+import { MobileAppShell, type MobileAppShellContext } from "@/components/mobile/MobileAppShell";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
@@ -94,23 +94,29 @@ function describeSafeToSpend(
 	};
 }
 
+type QuickExpenseOpener = MobileAppShellContext["openQuickExpense"];
+
+export function MobileHomeContent({ openQuickExpense }: { openQuickExpense: QuickExpenseOpener }) {
+	return (
+		<div className="flex flex-col gap-3">
+			<AssistantGreeting />
+			<ExpenseHome
+				onEdit={(row) => openQuickExpense("", row)}
+				onClarify={(note, defaultDate) =>
+					openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
+				}
+				onManual={(defaultDate) =>
+					openQuickExpense({ expenseDate: defaultDate || undefined }, null)
+				}
+			/>
+		</div>
+	);
+}
+
 export function MobileHomeView() {
 	return (
 		<MobileAppShell>
-			{({ openQuickExpense }) => (
-				<div className="flex flex-col gap-3">
-					<AssistantGreeting />
-					<ExpenseHome
-						onEdit={(row) => openQuickExpense("", row)}
-						onClarify={(note, defaultDate) =>
-							openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
-						}
-						onManual={(defaultDate) =>
-							openQuickExpense({ expenseDate: defaultDate || undefined }, null)
-						}
-					/>
-				</div>
-			)}
+			{({ openQuickExpense }) => <MobileHomeContent openQuickExpense={openQuickExpense} />}
 		</MobileAppShell>
 	);
 }
@@ -136,7 +142,7 @@ export function MobileActivityView() {
 	);
 }
 
-function MobileActivityContent({
+export function MobileActivityContent({
 	openQuickExpense,
 }: {
 	openQuickExpense: (
@@ -328,7 +334,7 @@ export function MobileBudgetView() {
 	);
 }
 
-function MobileBudgetContent() {
+export function MobileBudgetContent() {
 	const {
 		periodMonth,
 		setPeriodMonth,
@@ -825,7 +831,7 @@ export function MobileInsightsView() {
 	);
 }
 
-function MobileInsightsContent() {
+export function MobileInsightsContent() {
 	const { summary, periodMonth } = useFinance();
 	const [question, setQuestion] = useState("");
 	const currency = summary?.profile.currency ?? "INR";
@@ -1004,15 +1010,21 @@ function MobileInsightsContent() {
 	);
 }
 
+export function MobileSettingsContent() {
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="ss-divider-bottom pb-3">
+				<SectionHeader title="Settings" />
+			</div>
+			<SettingsWorkspace />
+		</div>
+	);
+}
+
 export function MobileSettingsView() {
 	return (
 		<MobileAppShell>
-			<div className="flex flex-col gap-4">
-				<div className="ss-divider-bottom pb-3">
-					<SectionHeader title="Settings" />
-				</div>
-				<SettingsWorkspace />
-			</div>
+			<MobileSettingsContent />
 		</MobileAppShell>
 	);
 }

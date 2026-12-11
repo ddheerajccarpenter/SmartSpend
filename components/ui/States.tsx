@@ -13,9 +13,7 @@ export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-3">
 			<div className="min-w-0">
-				<h2 className="font-primary text-sm font-bold uppercase tracking-wide text-[var(--text)]">
-					{title}
-				</h2>
+				<h2 className="font-primary text-sm font-semibold text-[var(--text)]">{title}</h2>
 				{subtitle ? <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p> : null}
 			</div>
 			{action ? <div className="shrink-0">{action}</div> : null}
@@ -40,7 +38,7 @@ export function StatusPill({ children, tone = "neutral" }: StatusPillProps) {
 
 	return (
 		<span
-			className={`font-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wide backdrop-blur-sm ${toneClass}`}
+			className={`font-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${toneClass}`}
 		>
 			{children}
 		</span>
@@ -286,16 +284,14 @@ export function ErrorState({ title, description, action }: ErrorStateProps) {
 	return (
 		<div
 			role="alert"
-			className="ss-row-enter flex flex-col items-start gap-3 rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger-soft)] p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between"
+			className="ss-row-enter flex flex-col items-start gap-3 rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger-soft)] p-4 sm:flex-row sm:items-center sm:justify-between"
 		>
 			<div className="flex items-start gap-3">
 				<span aria-hidden="true" className="mt-0.5 text-base text-[var(--danger)]">
 					<FontAwesomeIcon icon={faCircleExclamation} />
 				</span>
 				<div>
-					<p className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--danger)]">
-						{title}
-					</p>
+					<p className="font-primary text-xs font-semibold text-[var(--danger)]">{title}</p>
 					<p className="mt-0.5 text-xs text-[var(--text)]">{description}</p>
 				</div>
 			</div>

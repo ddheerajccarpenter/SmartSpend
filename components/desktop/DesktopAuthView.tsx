@@ -53,11 +53,11 @@ export function DesktopAuthView() {
 	};
 
 	return (
-		<div className="min-h-dvh text-[var(--text)]">
+		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<DesktopPublicHeader activeRoute="/auth" />
 
-			<main className="ss-page-enter mx-auto flex max-w-md flex-col px-6 py-12 sm:py-16">
-				<GlassCard className="rounded-[34px] p-7 sm:p-8">
+			<main className="ss-page-enter mx-auto flex w-full max-w-md flex-1 flex-col items-center px-6 py-12 sm:py-16">
+				<GlassCard className="my-auto w-full rounded-[34px] p-7 sm:p-8">
 					<div className="border-b border-[var(--border)] pb-4">
 						<h1 className="font-display text-2xl font-bold text-[var(--text)]">
 							Sign in to SmartSpend

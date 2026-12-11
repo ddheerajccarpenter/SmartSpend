@@ -31,6 +31,7 @@
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 
 import { useEffect, useRef } from "react";
+import { useGlassPerf } from "@/lib/glass-perf";
 
 import { drawAround } from "./dom-snapshot";
 import { GlassStyles } from "./glass-layer";
@@ -53,7 +54,7 @@ const OPTICS = (OPTION_UNITS * 1.35) / 120;
 const TRAVEL_W = 0.12;
 const TRAVEL_H = 0.35;
 /** A press on another option is held this long (ms) before glass appears under it; a quicker click sends the lens travelling. */
-const HOLD = 100;
+const HOLD = 175;
 /** The click that chooses comes right after the press is let go: this long (ms) without one, and the glass that appeared goes out. */
 const GRACE = 80;
 
@@ -203,6 +204,8 @@ export type GlassLensProps = {
 };
 
 export function GlassLens({ value, orientation, disabled = false }: GlassLensProps) {
+	const { lowGpu } = useGlassPerf();
+	const effectiveDisabled = disabled || lowGpu;
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const syncRef = useRef<((slide: boolean) => void) | null>(null);
 
@@ -210,7 +213,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 		const canvas = canvasRef.current;
 		const root = canvas?.parentElement;
 		const ctx = canvas?.getContext("2d");
-		const engine = disabled ? null : getGlassEngine();
+		const engine = effectiveDisabled ? null : getGlassEngine();
 		if (!canvas || !root || !ctx || !engine) return;
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -235,7 +238,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 		let fade: Animation | null = null;
 		let color: Rgb = [0, 0, 0];
 		let surface: Rgb = [1, 1, 1];
-		let selectedColor = "white";
+		let selectedColor = getComputedStyle(
+			root.querySelector('[role="radio"], [role="tab"]') ?? root,
+		).color;
 		/** The track the options sit on, as the clear lens shows it. */
 		let track: Rgb = [1, 1, 1];
 		const luminance = (c: readonly number[]) => {
@@ -542,6 +547,11 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 				r: r >= Math.min(w, h) / 2 - 0.5 ? null : r,
 			};
 		};
+		const isRootVisible = () => {
+			if (view.visible) return true;
+			const rect = root.getBoundingClientRect();
+			return rect.width > 1 && rect.height > 1 && rect.bottom > 0 && rect.top < window.innerHeight;
+		};
 		const sync = (slide: boolean) => {
 			const keepColor = selectedColor;
 			const old = target;
@@ -562,11 +572,12 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 				fade?.cancel();
 				fade = null;
 			}
-			if (!slide || byKey || !next || !old || !view.visible || reduced.matches) {
+			if (!slide || byKey || !next || !old || !isRootVisible() || reduced.matches) {
 				target = next;
 				if (active && !pressed) stop();
 				return;
 			}
+			view.visible = true;
 			selectedColor = keepColor;
 			start();
 			target = next;
@@ -578,6 +589,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 		// Press, drag, release. The pointer is not captured: a tap still clicks the option.
 		let downX = 0;
 		let downY = 0;
+		let downOption: Element | null = null;
 		let moved = false;
 		const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left;
 		const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top;
@@ -644,12 +656,15 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			if (moved && (dragX !== null || dragY !== null) && e.type === "pointerup") {
 				const near = nearest(dragX ?? mx.x, dragY ?? my.x);
 				if (near && !near.el.querySelector("[data-glass-highlight]")) {
-					near.el.dispatchEvent(
-						new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
-					);
-					near.el.click();
+					if (near.el !== downOption) {
+						near.el.dispatchEvent(
+							new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
+						);
+						near.el.click();
+					}
 				} else apart = false; // Dragged back over the selected option, the glass settles on it like any dragged lens.
 			}
+			downOption = null;
 			// Let go where it appeared: the click that follows chooses the option. A press that is
 			// cancelled, or one no click follows, chooses nothing.
 			if (apart) {
@@ -661,7 +676,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 		};
 		const onDown = (e: PointerEvent) => {
 			byKey = false;
-			if (e.button !== 0 || finger !== -1 || reduced.matches || !target || !view.visible) return;
+			if (e.button !== 0 || finger !== -1 || reduced.matches || !target || !isRootVisible()) return;
+			view.visible = true;
 			const option =
 				e.target instanceof Element ? e.target.closest('[role="radio"], [role="tab"]') : null;
 			if (!option) return;
@@ -672,6 +688,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			syncOrientation();
 			pressed = true;
 			finger = e.pointerId;
+			downOption = option;
 			moved = false;
 			downX = localX(e);
 			downY = localY(e);
@@ -709,8 +726,20 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			view.visible = entry.isIntersecting;
 		});
 		io.observe(root);
+		const themeMo = new MutationObserver(() => {
+			if (!active) {
+				const refreshed = measure();
+				if (refreshed) target = refreshed;
+			}
+		});
+		themeMo.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class", "data-theme"],
+		});
 		const ro = new ResizeObserver(() => {
 			syncOrientation();
+			const rect = root.getBoundingClientRect();
+			if (rect.width > 1 && rect.height > 1) view.visible = true;
 			if (!active) sync(false);
 		});
 		ro.observe(root);
@@ -722,6 +751,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			io.disconnect();
 			ro.disconnect();
 			mo.disconnect();
+			themeMo.disconnect();
 			root.removeEventListener("pointerdown", onDown);
 			root.removeEventListener("keydown", onKey, { capture: true });
 			root.removeEventListener("dragstart", onDragStart);
@@ -736,11 +766,13 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
 			delete root.dataset.glassMoving;
 			delete root.dataset.glassTraveling;
 		};
-	}, [disabled, orientation]);
+	}, [effectiveDisabled, orientation]);
 
 	useEffect(() => {
 		syncRef.current?.(true);
 	}, [value]);
+
+	if (effectiveDisabled) return <GlassStyles />;
 
 	return (
 		<>

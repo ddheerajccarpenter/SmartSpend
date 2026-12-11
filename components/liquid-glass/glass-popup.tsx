@@ -66,6 +66,7 @@ import {
 	type CSSProperties,
 	type ReactNode,
 } from "react";
+import { useGlassPerf } from "@/lib/glass-perf";
 
 import { drawAround, drawDom } from "./dom-snapshot";
 import {
@@ -2213,13 +2214,21 @@ const canvasStyle = {
 
 /** The surface's share of the glass: the first child of the popup's content. */
 export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
+	const { lowGpu } = useGlassPerf();
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const holdRef = useRef<HTMLSpanElement>(null);
 	const shadowRef = useRef<HTMLSpanElement>(null);
-	useEffect(() => morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current), [morph]);
+	useEffect(() => {
+		if (lowGpu) {
+			const el = holdRef.current?.parentElement;
+			if (el) el.dataset.glassOff = "";
+			return;
+		}
+		return morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current);
+	}, [lowGpu, morph]);
 	return (
 		<>
-			<canvas ref={canvasRef} aria-hidden style={canvasStyle} />
+			{!lowGpu && <canvas ref={canvasRef} aria-hidden style={canvasStyle} />}
 			<span ref={holdRef} aria-hidden data-glass-hold="" />
 			<span ref={shadowRef} aria-hidden data-glass-card-shadow="" />
 		</>
@@ -2228,15 +2237,19 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
 
 /** The anchor's share of the glass: the first child of the control that opens the popup. */
 export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
+	const { lowGpu } = useGlassPerf();
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	useEffect(() => popup.setTrigger(canvasRef.current), [popup]);
+	useEffect(() => {
+		if (lowGpu) return;
+		return popup.setTrigger(canvasRef.current);
+	}, [lowGpu, popup]);
 	return (
 		<>
 			<GlassStyles />
 			<style href="liquid-glass-popup" precedence="default">
 				{CSS}
 			</style>
-			<canvas ref={canvasRef} aria-hidden style={canvasStyle} />
+			{!lowGpu && <canvas ref={canvasRef} aria-hidden style={canvasStyle} />}
 		</>
 	);
 }

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { FinanceProvider, useFinance } from "@/lib/finance/client-context";
 import type { ExpensePrefillDraft } from "@/lib/gemini/use-expense-ai";
+import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -29,7 +30,9 @@ type MobileAppShellProps = {
 };
 
 function MobileAppShellInner({ children }: MobileAppShellProps) {
-	const pathname = usePathname();
+	const nextPathname = usePathname();
+	const tabWorkspace = useTabWorkspace();
+	const pathname = tabWorkspace?.pathname ?? nextPathname;
 	const router = useRouter();
 	const onSettings = pathname.startsWith("/settings");
 	const { summary, loading, error, unauthorized, refresh } = useFinance();
@@ -61,10 +64,15 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 	);
 
 	return (
-		<div className="min-h-dvh w-full min-w-0 text-[var(--text)]">
-			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
+		<div className="flex min-h-dvh w-full min-w-0 flex-col text-[var(--text)]">
+			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
 				<div className="flex h-14 items-center justify-between gap-2 px-4">
-					<Link href="/home" aria-label="SmartSpend Home" className="ss-focus rounded-full">
+					<Link
+						href="/home"
+						onClick={(event) => tabWorkspace?.onTabLinkClick("/home", event)}
+						aria-label="SmartSpend Home"
+						className="ss-focus rounded-full"
+					>
 						<BrandMark compact showWordmark={false} />
 					</Link>
 					<div className="flex items-center gap-1.5">
@@ -91,6 +99,9 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 						>
 							<Link
 								href={onSettings ? "/home" : "/settings"}
+								onClick={(event) =>
+									tabWorkspace?.onTabLinkClick(onSettings ? "/home" : "/settings", event)
+								}
 								aria-label={onSettings ? "Back to Home" : "Account"}
 							>
 								<FontAwesomeIcon icon={faUser} />
@@ -100,9 +111,9 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 				</div>
 			</header>
 
-			<main className="ss-main-mobile-clearance w-full min-w-0 px-4 pt-4">
+			<main className="ss-main-mobile-clearance mx-auto flex w-full min-w-0 max-w-2xl flex-1 flex-col items-center px-4 pt-4">
 				{unauthorized ? (
-					<div className="py-12 text-center">
+					<div className="my-auto w-full py-12 text-center">
 						<p className="text-xs text-[var(--text-muted)]">Redirecting to sign in...</p>
 						<GlassButton
 							asChild
@@ -114,23 +125,27 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 						</GlassButton>
 					</div>
 				) : loading && !summary ? (
-					<LoadingSkeleton
-						variant={skeletonVariantForPath(pathname)}
-						rows={4}
-						label="Loading SmartSpend"
-					/>
+					<div className="my-auto w-full min-w-0">
+						<LoadingSkeleton
+							variant={skeletonVariantForPath(pathname)}
+							rows={4}
+							label="Loading SmartSpend"
+						/>
+					</div>
 				) : error && !summary ? (
-					<ErrorState
-						title="Unable to load data"
-						description={error}
-						action={
-							<SecondaryButton size="sm" onClick={() => void refresh()}>
-								Retry
-							</SecondaryButton>
-						}
-					/>
+					<div className="my-auto w-full min-w-0">
+						<ErrorState
+							title="Unable to load data"
+							description={error}
+							action={
+								<SecondaryButton size="sm" onClick={() => void refresh()}>
+									Retry
+								</SecondaryButton>
+							}
+						/>
+					</div>
 				) : (
-					<div key={pathname} className="ss-page-enter w-full min-w-0">
+					<div key={pathname} className="ss-page-enter my-auto w-full min-w-0">
 						{typeof children === "function" ? children({ openQuickExpense }) : children}
 					</div>
 				)}

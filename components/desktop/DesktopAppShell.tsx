@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { FinanceProvider, useFinance } from "@/lib/finance/client-context";
 import type { ExpensePrefillDraft } from "@/lib/gemini/use-expense-ai";
+import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -40,7 +41,9 @@ function DesktopBottomDock() {
 }
 
 function DesktopAppShellInner({ children }: DesktopAppShellProps) {
-	const pathname = usePathname();
+	const nextPathname = usePathname();
+	const tabWorkspace = useTabWorkspace();
+	const pathname = tabWorkspace?.pathname ?? nextPathname;
 	const router = useRouter();
 	const onSettings = pathname.startsWith("/settings");
 	const { summary, loading, error, unauthorized, refresh } = useFinance();
@@ -72,10 +75,14 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 	);
 
 	return (
-		<div className="min-h-dvh text-[var(--text)]">
-			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
+		<div className="flex min-h-dvh w-full min-w-0 flex-col text-[var(--text)]">
+			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
 				<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-8">
-					<Link href="/home" className="ss-focus rounded-full">
+					<Link
+						href="/home"
+						onClick={(event) => tabWorkspace?.onTabLinkClick("/home", event)}
+						className="ss-focus rounded-full"
+					>
 						<BrandMark />
 					</Link>
 
@@ -103,6 +110,9 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 						>
 							<Link
 								href={onSettings ? "/home" : "/settings"}
+								onClick={(event) =>
+									tabWorkspace?.onTabLinkClick(onSettings ? "/home" : "/settings", event)
+								}
 								aria-label={onSettings ? "Back to Home" : "Open Account and Settings"}
 							>
 								<FontAwesomeIcon icon={faUser} className="text-xs" />
@@ -113,9 +123,9 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 				</div>
 			</header>
 
-			<main className="mx-auto w-full max-w-6xl px-8 pb-28 pt-8">
+			<main className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col items-center px-8 pb-28 pt-8">
 				{unauthorized ? (
-					<div className="py-16 text-center">
+					<div className="my-auto w-full py-16 text-center">
 						<p className="text-sm text-[var(--text-muted)]">Redirecting to sign in...</p>
 						<GlassButton
 							asChild
@@ -127,23 +137,27 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 						</GlassButton>
 					</div>
 				) : loading && !summary ? (
-					<LoadingSkeleton
-						variant={skeletonVariantForPath(pathname)}
-						rows={4}
-						label="Loading SmartSpend"
-					/>
+					<div className="my-auto w-full min-w-0">
+						<LoadingSkeleton
+							variant={skeletonVariantForPath(pathname)}
+							rows={4}
+							label="Loading SmartSpend"
+						/>
+					</div>
 				) : error && !summary ? (
-					<ErrorState
-						title="Unable to load data"
-						description={error}
-						action={
-							<SecondaryButton size="sm" onClick={() => void refresh()}>
-								Retry
-							</SecondaryButton>
-						}
-					/>
+					<div className="my-auto w-full min-w-0">
+						<ErrorState
+							title="Unable to load data"
+							description={error}
+							action={
+								<SecondaryButton size="sm" onClick={() => void refresh()}>
+									Retry
+								</SecondaryButton>
+							}
+						/>
+					</div>
 				) : (
-					<div key={pathname} className="ss-page-enter w-full min-w-0">
+					<div key={pathname} className="ss-page-enter my-auto w-full min-w-0">
 						{typeof children === "function" ? children({ openQuickExpense }) : children}
 					</div>
 				)}

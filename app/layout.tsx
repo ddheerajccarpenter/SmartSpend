@@ -9,6 +9,7 @@ import "./globals.css";
 import { ClipboardScope } from "@/components/ClipboardScope";
 import { GlassStyles } from "@/components/liquid-glass";
 import { ToastViewport } from "@/components/ui/Toast";
+import { GlassPerfProvider } from "@/lib/glass-perf";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +36,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 				<GlassStyles />
 				<ClipboardScope />
 				<ThemeProvider>
-					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>
-					<ToastViewport />
+					<GlassPerfProvider>
+						<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>
+						<ToastViewport />
+					</GlassPerfProvider>
 				</ThemeProvider>
 			</body>
 		</html>

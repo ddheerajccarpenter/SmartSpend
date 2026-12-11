@@ -66,8 +66,8 @@ export function SpendingCalendarCard() {
 				<div className="flex items-center gap-2">
 					<FontAwesomeIcon icon={faCalendarDays} className="text-xs text-[var(--text-muted)]" />
 					<div>
-						<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
-							Spending calendar & cash-flow outlook
+						<h2 className="font-primary text-sm font-semibold text-[var(--text)]">
+							Spending calendar &amp; cash-flow outlook
 						</h2>
 						<p className="text-xs text-[var(--text-muted)]">
 							{formatMonthLabel(periodMonth)} · Tap any day to inspect transactions
@@ -80,7 +80,7 @@ export function SpendingCalendarCard() {
 				{headers.map((h, i) => (
 					<span
 						key={`${h}-${i}`}
-						className="font-primary pb-1 text-[10px] font-bold uppercase text-[var(--text-muted)]"
+						className="font-primary pb-1 text-[11px] font-semibold text-[var(--text-muted)]"
 					>
 						{h}
 					</span>
@@ -99,10 +99,10 @@ export function SpendingCalendarCard() {
 							key={iso}
 							type="button"
 							onClick={() => setSelectedDay(iso)}
-							className={`ss-pressable ss-focus flex cursor-pointer flex-col items-center justify-center rounded-xl border py-1.5 text-xs backdrop-blur-sm ${
+							className={`ss-pressable ss-focus flex cursor-pointer flex-col items-center justify-center rounded-xl border py-1.5 text-xs ${
 								selected
 									? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-									: "border-[var(--border)] bg-[var(--surface-2)]/70 text-[var(--text)]"
+									: "border-[var(--border)] bg-[var(--surface-2)]/70 text-[var(--text)] hover:bg-[var(--surface-2)]"
 							}`}
 						>
 							<span className="tabular-nums font-semibold">{dayNum}</span>

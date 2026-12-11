@@ -31,9 +31,7 @@ export function FinancialSummaryCard({
 		<GlassCard className="rounded-[28px] p-5 sm:p-6">
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div>
-					<p className="font-primary text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-						{title}
-					</p>
+					<p className="font-primary text-xs font-semibold text-[var(--text-muted)]">{title}</p>
 					{primaryValue ? (
 						<p className="font-display tabular-nums mt-2 text-3xl font-bold text-[var(--text)] sm:text-4xl">
 							{primaryValue}
@@ -74,9 +72,7 @@ export function BudgetProgress({
 	return (
 		<GlassCard className="rounded-2xl p-4">
 			<div className="flex items-center justify-between gap-3">
-				<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
-					{label}
-				</span>
+				<span className="font-primary text-xs font-semibold text-[var(--text)]">{label}</span>
 				<span className="tabular-nums text-xs text-[var(--text-muted)]">
 					{hasValue ? `${budgetState.label} · ${Math.floor(percent)}%` : "Not set"}
 				</span>

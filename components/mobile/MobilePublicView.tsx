@@ -33,7 +33,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 		}`;
 
 	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
+		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
 			<div className="flex h-14 items-center justify-between gap-2 px-4">
 				<Link href="/" aria-label="SmartSpend Home" className="ss-focus shrink-0 rounded-full">
 					<BrandMark compact showWordmark={false} />
@@ -117,9 +117,11 @@ function MobilePublicFrame({
 		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<MobilePublicHeader activeRoute={activeRoute} />
 
-			<main className="ss-page-enter w-full min-w-0 flex-1 px-4 pb-10">{children}</main>
+			<main className="ss-page-enter flex w-full min-w-0 flex-1 flex-col items-center px-4 pb-10">
+				<div className="my-auto w-full min-w-0">{children}</div>
+			</main>
 
-			<footer className="border-t border-[var(--border)] bg-white/40 backdrop-blur-sm dark:bg-neutral-950/40">
+			<footer className="border-t border-[var(--border)] bg-[var(--bg)]">
 				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
 					<div className="flex flex-wrap items-center gap-3">

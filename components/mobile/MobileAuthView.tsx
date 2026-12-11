@@ -52,11 +52,11 @@ export function MobileAuthView() {
 	};
 
 	return (
-		<div className="min-h-dvh text-[var(--text)]">
+		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<MobilePublicHeader activeRoute="/auth" />
 
-			<main className="ss-page-enter px-4 py-8">
-				<GlassCard className="mx-auto max-w-sm rounded-[32px] p-5">
+			<main className="ss-page-enter flex w-full flex-1 flex-col items-center px-4 py-8">
+				<GlassCard className="my-auto w-full max-w-sm rounded-[32px] p-5">
 					<div className="border-b border-[var(--border)] pb-3.5">
 						<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
 						<p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">

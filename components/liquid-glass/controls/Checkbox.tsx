@@ -5,6 +5,7 @@
 
 import { Checkbox as CheckboxControl } from "@ui-sdk/react/checkbox";
 import { useId, useRef, type ReactNode } from "react";
+import { useGlassPerf } from "@/lib/glass-perf";
 
 import { roundRect, scaleOptics } from "./glass/draw";
 import {
@@ -52,6 +53,7 @@ export function useGlassCap({
 	pressed,
 	swell,
 	color,
+	enabled = true,
 	drawMark,
 }: {
 	box: number;
@@ -60,6 +62,7 @@ export function useGlassCap({
 	pressed: () => boolean;
 	swell: number;
 	color?: string;
+	enabled?: boolean;
 	drawMark: (
 		ctx: CanvasRenderingContext2D,
 		progress: number,
@@ -76,64 +79,69 @@ export function useGlassCap({
 		height: (BOX + MARGIN.top + MARGIN.bottom) * unit,
 	};
 
-	const { canvasRef } = useGlassCanvas({
-		...size,
-		unit,
-		cursorLight: true,
-		step(dt, reduced) {
-			const s = sim.current;
-			if (reduced) {
-				s.fill = { x: on ? 1 : 0, v: 0 };
-				s.press = { x: pressed() ? 1 : 0, v: 0 };
-				return false;
-			}
-			const a = stepSpring(s.fill, on ? 1 : 0, 18, 1, dt);
-			const b = stepSpring(s.press, pressed() ? 1 : 0, PRESS.omega, PRESS.zeta, dt);
-			return a || b;
-		},
-		draw(bg, _fg, tokens) {
-			const s = sim.current;
-			const x = MARGIN.x * unit;
-			const y = MARGIN.top * unit;
-			const r = (radius / BOX) * box;
-			// Recessed box, accent fill, then the mark — all beneath the glass.
-			roundRect(bg, x, y, box, box, r);
-			bg.fillStyle = tokens.well;
-			bg.fill();
-			const p = saturate(s.fill.x);
-			if (p > 0) {
-				bg.save();
-				bg.globalAlpha = p;
+	const { canvasRef } = useGlassCanvas(
+		{
+			...size,
+			unit,
+			cursorLight: true,
+			step(dt, reduced) {
+				const s = sim.current;
+				if (reduced) {
+					s.fill = { x: on ? 1 : 0, v: 0 };
+					s.press = { x: pressed() ? 1 : 0, v: 0 };
+					return false;
+				}
+				const a = stepSpring(s.fill, on ? 1 : 0, 18, 1, dt);
+				const b = stepSpring(s.press, pressed() ? 1 : 0, PRESS.omega, PRESS.zeta, dt);
+				return a || b;
+			},
+			draw(bg, _fg, tokens) {
+				const s = sim.current;
+				const x = MARGIN.x * unit;
+				const y = MARGIN.top * unit;
+				const r = (radius / BOX) * box;
+				// Recessed box, accent fill, then the mark — all beneath the glass.
 				roundRect(bg, x, y, box, box, r);
-				bg.fillStyle = color ?? tokens.accent;
+				bg.fillStyle = tokens.well;
 				bg.fill();
-				drawMark(bg, p, x + box / 2, y + box / 2, box, tokens);
-				bg.restore();
-			}
-			const scaled = scaleOptics(sliderOptics, (BOX * CAP * swell) / 120);
-			const o = {
-				...scaled,
-				restRefraction: scaled.refraction * REST_BEND,
-				cornerRadius: radius * CAP * swell,
-			};
-			const lens = pressedLens(
-				s.press.x,
-				{ w: BOX * CAP, h: BOX * CAP },
-				{ w: BOX * CAP * swell, h: BOX * CAP * swell },
-				0,
-				o,
-			);
-			lens.radius = radius * (lens.hy / (BOX / 2));
-			return {
-				...lens,
-				x: MARGIN.x + BOX / 2,
-				y: MARGIN.top + BOX / 2,
-				stretchX: 1,
-				stretchY: 1,
-				shiftX: 0,
-			};
+				const p = saturate(s.fill.x);
+				if (p > 0) {
+					bg.save();
+					bg.globalAlpha = p;
+					roundRect(bg, x, y, box, box, r);
+					bg.fillStyle = color ?? tokens.accent;
+					bg.fill();
+					drawMark(bg, p, x + box / 2, y + box / 2, box, tokens);
+					bg.restore();
+				}
+				const scaled = scaleOptics(sliderOptics, (BOX * CAP * swell) / 120);
+				const o = {
+					...scaled,
+					restRefraction: scaled.refraction * REST_BEND,
+					cornerRadius: radius * CAP * swell,
+				};
+				const lens = pressedLens(
+					s.press.x,
+					{ w: BOX * CAP, h: BOX * CAP },
+					{ w: BOX * CAP * swell, h: BOX * CAP * swell },
+					0,
+					o,
+				);
+				lens.radius = radius * (lens.hy / (BOX / 2));
+				return {
+					...lens,
+					x: MARGIN.x + BOX / 2,
+					y: MARGIN.top + BOX / 2,
+					stretchX: 1,
+					stretchY: 1,
+					shiftX: 0,
+				};
+			},
 		},
-	});
+		enabled,
+	);
+
+	if (!enabled) return null;
 
 	const canvas: ReactNode = (
 		<canvas
@@ -160,6 +168,7 @@ export function Checkbox({
 	swell = 1.18,
 }: CheckboxProps) {
 	const id = useId();
+	const { lowGpu } = useGlassPerf();
 	const [on, setOn] = useSyncedState(checked, onChange);
 	const box = boxSizes[size];
 	const pressedRef = useRef(false);
@@ -170,6 +179,7 @@ export function Checkbox({
 		pressed: () => pressedRef.current,
 		swell,
 		color,
+		enabled: !lowGpu,
 		drawMark(ctx, progress, cx, cy, b) {
 			if (progress <= 0.02) return;
 			// The check stroke draws itself in as the fill arrives.
@@ -208,10 +218,40 @@ export function Checkbox({
 				onPointerUp={() => (pressedRef.current = false)}
 				onPointerLeave={() => (pressedRef.current = false)}
 				onPointerCancel={() => (pressedRef.current = false)}
-				className={`relative shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
-				style={{ width: box, height: box, borderRadius: shape === "circle" ? box / 2 : box * 0.3 }}
+				className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${
+					lowGpu
+						? on
+							? "border border-transparent bg-[var(--accent)] text-white"
+							: "border border-black/15 bg-black/5 dark:border-white/20 dark:bg-white/10"
+						: ""
+				}`}
+				style={{
+					width: box,
+					height: box,
+					borderRadius: shape === "circle" ? box / 2 : box * 0.3,
+					backgroundColor: lowGpu && on && color ? color : undefined,
+				}}
 			>
-				{canvas}
+				{lowGpu ? (
+					on ? (
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 16 16"
+							fill="none"
+							className="h-3.5 w-3.5 text-white"
+						>
+							<path
+								d="M3.5 8.2 6.5 11.2 12.5 5"
+								stroke="currentColor"
+								strokeWidth="2.1"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
+					) : null
+				) : (
+					canvas
+				)}
 			</CheckboxControl>
 			{label && (
 				<label

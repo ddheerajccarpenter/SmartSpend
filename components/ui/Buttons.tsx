@@ -4,6 +4,7 @@ import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
 import { GlassButton, type GlassButtonProps } from "@/components/liquid-glass";
+import { useGlassPerf } from "@/lib/glass-perf";
 
 type PrimaryButtonProps = Omit<GlassButtonProps, "children" | "material" | "size"> & {
 	children: ReactNode;
@@ -90,8 +91,9 @@ export function IconButton({
 				: "!h-11 !w-11 !px-0 text-sm";
 
 	const isAccent = variant === "accent";
+	const { lowGpu } = useGlassPerf();
 
-	if (lightweight) {
+	if (lightweight || lowGpu) {
 		const toneClass = isAccent
 			? "border border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
 			: variant === "ghost"

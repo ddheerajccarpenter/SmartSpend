@@ -43,7 +43,7 @@ import {
 	SuggestionChip,
 } from "@/components/ai/AssistantPresentation";
 import { BudgetPlanningWorkspace, BudgetThresholdBanner } from "@/components/budget/PlanningPanels";
-import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
+import { DesktopAppShell, type DesktopAppShellContext } from "@/components/desktop/DesktopAppShell";
 import { ExpenseHome } from "@/components/expense/ExpenseHome";
 import {
 	BudgetProgress,
@@ -94,23 +94,29 @@ function describeDesktopSafeToSpend(
 	};
 }
 
+type QuickExpenseOpener = DesktopAppShellContext["openQuickExpense"];
+
+export function DesktopHomeContent({ openQuickExpense }: { openQuickExpense: QuickExpenseOpener }) {
+	return (
+		<div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+			<AssistantGreeting />
+			<ExpenseHome
+				onEdit={(row) => openQuickExpense("", row)}
+				onClarify={(note, defaultDate) =>
+					openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
+				}
+				onManual={(defaultDate) =>
+					openQuickExpense({ expenseDate: defaultDate || undefined }, null)
+				}
+			/>
+		</div>
+	);
+}
+
 export function DesktopHomeView() {
 	return (
 		<DesktopAppShell>
-			{({ openQuickExpense }) => (
-				<div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-					<AssistantGreeting />
-					<ExpenseHome
-						onEdit={(row) => openQuickExpense("", row)}
-						onClarify={(note, defaultDate) =>
-							openQuickExpense({ description: note, expenseDate: defaultDate || undefined }, null)
-						}
-						onManual={(defaultDate) =>
-							openQuickExpense({ expenseDate: defaultDate || undefined }, null)
-						}
-					/>
-				</div>
-			)}
+			{({ openQuickExpense }) => <DesktopHomeContent openQuickExpense={openQuickExpense} />}
 		</DesktopAppShell>
 	);
 }
@@ -136,7 +142,7 @@ export function DesktopActivityView() {
 	);
 }
 
-function DesktopActivityContent({
+export function DesktopActivityContent({
 	openQuickExpense,
 }: {
 	openQuickExpense: (
@@ -326,7 +332,7 @@ export function DesktopBudgetView() {
 	);
 }
 
-function DesktopBudgetContent() {
+export function DesktopBudgetContent() {
 	const {
 		periodMonth,
 		setPeriodMonth,
@@ -826,7 +832,7 @@ export function DesktopInsightsView() {
 	);
 }
 
-function DesktopInsightsContent() {
+export function DesktopInsightsContent() {
 	const { summary, periodMonth } = useFinance();
 	const [question, setQuestion] = useState("");
 	const currency = summary?.profile.currency ?? "INR";
@@ -1009,18 +1015,24 @@ function DesktopInsightsContent() {
 	);
 }
 
+export function DesktopSettingsContent() {
+	return (
+		<div className="flex flex-col gap-6">
+			<div className="ss-divider-bottom pb-4">
+				<SectionHeader
+					title="Account & Settings"
+					subtitle="Manage your profile, security, regional formats, AI preferences, and personal data."
+				/>
+			</div>
+			<SettingsWorkspace twoColumn />
+		</div>
+	);
+}
+
 export function DesktopSettingsView() {
 	return (
 		<DesktopAppShell>
-			<div className="flex flex-col gap-6">
-				<div className="ss-divider-bottom pb-4">
-					<SectionHeader
-						title="Account & Settings"
-						subtitle="Manage your profile, security, regional formats, AI preferences, and personal data."
-					/>
-				</div>
-				<SettingsWorkspace twoColumn />
-			</div>
+			<DesktopSettingsContent />
 		</DesktopAppShell>
 	);
 }

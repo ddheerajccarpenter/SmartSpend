@@ -37,7 +37,7 @@ function DialogShell({ open, onClose, title, description, children, variant }: D
 			>
 				<div className="ss-divider-bottom flex items-start justify-between gap-3 pb-3">
 					<div className="min-w-0">
-						<GlassDialogTitle className="font-primary text-sm font-bold uppercase tracking-wide">
+						<GlassDialogTitle className="font-primary text-base font-semibold text-[var(--text)]">
 							{title}
 						</GlassDialogTitle>
 						{description ? (

@@ -19,6 +19,7 @@ import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
 import { notifyFinanceChanged, useFinance } from "@/lib/finance/client-context";
 import { formatPaise } from "@/lib/finance/money";
+import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import {
 	pickSupportedAudioMimeType,
 	prepareAudioForTranscription,
@@ -91,6 +92,7 @@ function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
 
 export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const { summary, refresh, deleteExpense, setPeriodMonth } = useFinance();
+	const tabWorkspace = useTabWorkspace();
 	const [text, setText] = useState("");
 	const [status, setStatus] = useState("");
 	const [statusIsError, setStatusIsError] = useState(false);
@@ -472,7 +474,12 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								tempo="quick"
 								className="font-primary !h-9 px-3 text-[11px]"
 							>
-								<Link href="/budget">Left: {formatPaise(remainingMinor)}</Link>
+								<Link
+									href="/budget"
+									onClick={(event) => tabWorkspace?.onTabLinkClick("/budget", event)}
+								>
+									Left: {formatPaise(remainingMinor)}
+								</Link>
 							</GlassButton>
 						) : null}
 						{onManual ? (
@@ -482,7 +489,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								tint={0.68}
 								size="sm"
 								tempo="quick"
-								icon={<FontAwesomeIcon icon={faPlus} className="text-[10px]" />}
+								icon={<FontAwesomeIcon icon={faPlus} className="text-[11px]" />}
 								iconPosition="start"
 								onClick={() => onManual(day || summary?.todayDate || "")}
 								className="font-primary !h-9 px-3 text-[11px]"
@@ -604,7 +611,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 									return (
 										<span
 											key={step.id}
-											className={`font-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+											className={`font-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
 												isCurrent
 													? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
 													: isDone

@@ -89,31 +89,10 @@ body {
 	max-width: 100%;
 	min-height: 100dvh;
 	background-color: var(--bg);
-	background-image:
-		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.08), transparent 42%),
-		radial-gradient(circle at 86% 24%, rgba(23, 23, 23, 0.05), transparent 46%),
-		radial-gradient(circle at 50% 92%, rgba(21, 128, 61, 0.055), transparent 44%),
-		linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
-		linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
-	background-size:
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		40px 40px,
-		40px 40px;
 	color: var(--text);
 	font-family: var(--font-body);
 	line-height: 1.5;
 	overflow-x: clip;
-}
-
-html[data-theme="dark"] body {
-	background-image:
-		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.14), transparent 44%),
-		radial-gradient(circle at 86% 24%, rgba(245, 245, 242, 0.055), transparent 46%),
-		radial-gradient(circle at 50% 92%, rgba(74, 222, 128, 0.08), transparent 44%),
-		linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-		linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
 input,
@@ -317,13 +296,14 @@ html[data-theme-transition="fade"]::view-transition-new(root) {
 	animation: ss-dialog-in var(--motion-normal) var(--ease-tactile);
 }
 
-/* GPU-composited skeleton shimmer */
-@keyframes ss-shimmer {
-	0% {
-		transform: translateX(-100%);
-	}
+/* Solid non-gradient loading placeholder pulse */
+@keyframes ss-skeleton-pulse {
+	0%,
 	100% {
-		transform: translateX(100%);
+		opacity: 0.45;
+	}
+	50% {
+		opacity: 0.9;
 	}
 }
 
@@ -337,15 +317,29 @@ html[data-theme-transition="fade"]::view-transition-new(root) {
 	content: "";
 	position: absolute;
 	inset: 0;
-	transform: translateX(-100%);
-	background: linear-gradient(
-		90deg,
-		transparent 0%,
-		var(--skeleton-highlight) 50%,
-		transparent 100%
-	);
-	animation: ss-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-	will-change: transform;
+	background-color: var(--skeleton-highlight);
+	animation: ss-skeleton-pulse 1.35s ease-in-out infinite;
+	will-change: opacity;
+}
+
+@media (max-width: 767px) {
+	[class*="backdrop-blur"],
+	.backdrop-blur-md,
+	.backdrop-blur-sm,
+	[data-glass-host],
+	[data-glass-popup][data-glass-off] {
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+}
+
+html[data-low-gpu="true"] [class*="backdrop-blur"],
+html[data-low-gpu="true"] .backdrop-blur-md,
+html[data-low-gpu="true"] .backdrop-blur-sm,
+html[data-low-gpu="true"] [data-glass-host],
+html[data-low-gpu="true"] [data-glass-popup][data-glass-off] {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 }
 
 /* Tactile page, card, and row entrance animations */

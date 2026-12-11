@@ -30,7 +30,7 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 	];
 
 	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/80 backdrop-blur-md">
+		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
 			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-8">
 				<Link href="/" className="ss-focus shrink-0 rounded-full">
 					<BrandMark />
@@ -92,9 +92,11 @@ function DesktopPublicFrame({
 		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<DesktopPublicHeader activeRoute={activeRoute} />
 
-			<main className="ss-page-enter mx-auto w-full max-w-6xl flex-1 px-8">{children}</main>
+			<main className="ss-page-enter mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-8">
+				<div className="my-auto w-full min-w-0">{children}</div>
+			</main>
 
-			<footer className="border-t border-[var(--border)] bg-white/40 backdrop-blur-sm dark:bg-neutral-950/40">
+			<footer className="border-t border-[var(--border)] bg-[var(--bg)]">
 				<div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
 					<div className="flex items-center gap-6">

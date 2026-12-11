@@ -389,7 +389,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 						className="!w-full"
 					/>
 					<div className="ss-surface-secondary flex flex-col justify-end rounded-2xl px-3.5 py-2.5 text-xs">
-						<span className="font-primary text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+						<span className="font-primary text-[11px] font-medium text-[var(--text-muted)]">
 							Member since
 						</span>
 						<span className="tabular-nums mt-0.5 font-medium text-[var(--text)]">

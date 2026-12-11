@@ -352,6 +352,7 @@ export function GlassActionButton({
 				material={material}
 				tint={tint}
 				droplet={state === "idle" ? "apart" : "merged"}
+				optics={{ light: 0.5, rim: 0.5, fresnel: 0.5, reflection: 0.5, caustic: 0.5 }}
 				pulse={landed}
 				pulseHold={swollen}
 			/>

@@ -63,7 +63,7 @@ export function BudgetThresholdBanner() {
 	return (
 		<div
 			role="status"
-			className={`ss-row-enter flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs backdrop-blur-md ${bgClass}`}
+			className={`ss-row-enter flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${bgClass}`}
 		>
 			<div className="flex items-center gap-2">
 				<FontAwesomeIcon icon={faBell} className="shrink-0" />
@@ -867,7 +867,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								{rules.map((rule) => (
 									<span
 										key={rule.id}
-										className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 text-xs backdrop-blur-sm"
+										className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 text-xs"
 									>
 										<span>
 											<strong>{rule.keyword}</strong> → {rule.category}
@@ -876,7 +876,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											type="button"
 											aria-label={`Remove rule ${rule.keyword}`}
 											onClick={() => void deletePlanning("rule", rule.id)}
-											className="cursor-pointer text-[var(--text-muted)] hover:text-[var(--danger)]"
+											className="ss-focus cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:text-[var(--danger)]"
 										>
 											×
 										</button>
@@ -959,9 +959,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										<div>
 											<p className="font-primary font-semibold text-[var(--text)]">
 												{acc.name}{" "}
-												<span className="text-[10px] uppercase text-[var(--text-muted)]">
-													({acc.kind})
-												</span>
+												<span className="text-[11px] text-[var(--text-muted)]">({acc.kind})</span>
 											</p>
 											<p className="tabular-nums text-[var(--text-muted)]">
 												{formatPaise(acc.balanceMinor, currency)}

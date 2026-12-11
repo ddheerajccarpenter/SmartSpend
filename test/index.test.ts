@@ -22,6 +22,7 @@ import {
 	DesktopPublicView,
 } from "../components/desktop/DesktopPublicView.tsx";
 import { CommitmentRow, TransactionRow } from "../components/financial/FinancialDisplay.tsx";
+import { LiquidNavigationDock } from "../components/navigation/Navigation.tsx";
 import {
 	MobileActivityView,
 	MobileBudgetView,
@@ -42,6 +43,7 @@ import {
 	skeletonVariantForPath,
 } from "../components/ui/States.tsx";
 import { SupabaseConfigProvider } from "../lib/supabase/config-context.tsx";
+import { TabWorkspaceContext } from "../lib/navigation/tab-context.tsx";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "../lib/theme.tsx";
 import { APP_NAV_DESTINATIONS, DESIGN_TOKENS } from "../lib/tokens.ts";
 import { proxy } from "../proxy.ts";
@@ -269,4 +271,45 @@ it("keeps .env.example sanitized with empty placeholders only", () => {
 		expect(eqIdx).toBeGreaterThan(0);
 		expect(trimmed.slice(eqIdx + 1)).toBe("");
 	}
+});
+
+it("renders smooth sliding navbar pill state across tabs and hides on settings", () => {
+	const homeDock = renderToStaticMarkup(createElement(LiquidNavigationDock, { variant: "mobile" }));
+	expect(homeDock).toContain("data-ss-nav-pill");
+	expect(homeDock).toContain("translate3d(0%, 0, 0)");
+	expect(homeDock).toContain('draggable="false"');
+	expect(homeDock).toContain('href="/home"');
+
+	const budgetDock = renderToStaticMarkup(
+		createElement(
+			TabWorkspaceContext.Provider,
+			{
+				value: {
+					pathname: "/budget",
+					activeTab: "/budget",
+					navigateTab: vi.fn(),
+					onTabLinkClick: vi.fn(),
+				},
+			},
+			createElement(LiquidNavigationDock, { variant: "desktop" }),
+		),
+	);
+	expect(budgetDock).toContain("translate3d(200%, 0, 0)");
+	expect(budgetDock).toContain("opacity:1");
+
+	const settingsDock = renderToStaticMarkup(
+		createElement(
+			TabWorkspaceContext.Provider,
+			{
+				value: {
+					pathname: "/settings",
+					activeTab: "/settings",
+					navigateTab: vi.fn(),
+					onTabLinkClick: vi.fn(),
+				},
+			},
+			createElement(LiquidNavigationDock, { variant: "mobile" }),
+		),
+	);
+	expect(settingsDock).toContain("opacity:0");
 });

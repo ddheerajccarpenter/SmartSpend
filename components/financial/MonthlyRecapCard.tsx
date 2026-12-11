@@ -294,7 +294,7 @@ export function MonthlyRecapCard() {
 
 			<div className="mt-4 grid grid-cols-3 gap-2">
 				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
 						Transactions
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
@@ -302,7 +302,7 @@ export function MonthlyRecapCard() {
 					</p>
 				</div>
 				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
 						Active days
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
@@ -310,7 +310,7 @@ export function MonthlyRecapCard() {
 					</p>
 				</div>
 				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
-					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+					<p className="font-primary truncate text-[11px] font-medium text-[var(--text-muted)]">
 						Peak day
 					</p>
 					<p className="font-display tabular-nums mt-1 truncate text-lg font-bold text-[var(--text)]">
@@ -321,7 +321,7 @@ export function MonthlyRecapCard() {
 
 			<div className="ss-surface-secondary mt-3 rounded-2xl p-3.5">
 				<div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-					<span className="font-primary font-semibold uppercase">Day-to-day rhythm</span>
+					<span className="font-primary font-semibold">Day-to-day rhythm</span>
 					<span className="tabular-nums">Days 1–{dailyStats.daysInMonth}</span>
 				</div>
 				<div

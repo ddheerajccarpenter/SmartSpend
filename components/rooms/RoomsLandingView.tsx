@@ -52,7 +52,7 @@ function fmtRoomMoney(minor: number, currency: DisplayCurrency): string {
 	return `${sign}${sym}${(Math.abs(minor) / 100).toFixed(2)}`;
 }
 
-function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
+export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 	const router = useRouter();
 	const viewportActive = useIsViewportActive();
 	const { summary, preferences } = useFinance();
@@ -341,7 +341,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 
 									<div className="ss-surface-secondary grid grid-cols-3 gap-2 rounded-2xl p-3 text-xs">
 										<div>
-											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+											<span className="block text-[11px] font-medium text-[var(--text-muted)]">
 												Owed to you
 											</span>
 											<strong className="tabular-nums text-[var(--positive)]">
@@ -349,7 +349,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 											</strong>
 										</div>
 										<div>
-											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+											<span className="block text-[11px] font-medium text-[var(--text-muted)]">
 												You owe
 											</span>
 											<strong className="tabular-nums text-[var(--danger)]">
@@ -357,7 +357,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 											</strong>
 										</div>
 										<div>
-											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+											<span className="block text-[11px] font-medium text-[var(--text-muted)]">
 												Pending
 											</span>
 											<strong className="tabular-nums text-[var(--text)]">
@@ -376,7 +376,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 							<div className="flex items-center gap-2">
 								<FontAwesomeIcon icon={faBell} className="text-xs text-[var(--text-muted)]" />
-								<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
+								<h2 className="font-primary text-sm font-semibold text-[var(--text)]">
 									Room notifications ({unreadCount} unread)
 								</h2>
 							</div>
@@ -392,7 +392,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								<li key={n.id}>
 									<Link
 										href={`/rooms/${n.roomId}`}
-										className={`ss-pressable ss-focus block rounded-2xl border px-3.5 py-2.5 text-xs backdrop-blur-sm ${
+										className={`ss-pressable ss-focus block rounded-2xl border px-3.5 py-2.5 text-xs ${
 											n.readAt
 												? "border-[var(--border)] bg-[var(--surface)]/75 text-[var(--text-muted)]"
 												: "border-[var(--accent)] bg-[var(--surface-2)]/85 text-[var(--text)]"

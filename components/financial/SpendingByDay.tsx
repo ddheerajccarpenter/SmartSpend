@@ -178,7 +178,7 @@ export function SpendingByDay() {
 											>
 												<span className="tabular-nums font-medium text-[var(--text)]">
 													{day === todayDate ? "Today" : day.slice(5)}{" "}
-													<span className="text-[10px] text-[var(--text-muted)]">
+													<span className="text-[11px] text-[var(--text-muted)]">
 														({entry.items.length})
 													</span>
 												</span>
@@ -250,7 +250,7 @@ export function SpendingByDay() {
 											className="ss-pressable ss-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1"
 											title={`${bar.iso}: ${formatPaise(bar.total, currency)}`}
 										>
-											<span className="tabular-nums truncate text-[10px] font-medium text-[var(--text-muted)]">
+											<span className="tabular-nums truncate text-[11px] font-medium text-[var(--text-muted)]">
 												{bar.total > 0 ? formatPaise(bar.total, currency) : "—"}
 											</span>
 											<div className="flex h-24 w-full items-end justify-center rounded-xl bg-[var(--surface-2)]/80 p-1">
@@ -262,9 +262,9 @@ export function SpendingByDay() {
 												/>
 											</div>
 											<span
-												className={`font-primary text-[10px] uppercase ${
+												className={`font-primary text-[11px] ${
 													isToday
-														? "font-bold text-[var(--text)] underline"
+														? "font-semibold text-[var(--text)] underline"
 														: "text-[var(--text-muted)]"
 												}`}
 											>

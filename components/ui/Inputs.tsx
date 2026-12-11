@@ -29,10 +29,7 @@ export function TextField({
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<label
-				htmlFor={inputId}
-				className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-			>
+			<label htmlFor={inputId} className="font-primary text-xs font-medium text-[var(--text)]">
 				{label}
 			</label>
 			<GlassInput
@@ -91,10 +88,7 @@ export function AmountField({
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<label
-				htmlFor={inputId}
-				className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-			>
+			<label htmlFor={inputId} className="font-primary text-xs font-medium text-[var(--text)]">
 				{label}
 			</label>
 			<GlassInput
@@ -139,10 +133,7 @@ export function DateInput({ label, id, className = "", ...props }: DateInputProp
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<label
-				htmlFor={inputId}
-				className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-			>
+			<label htmlFor={inputId} className="font-primary text-xs font-medium text-[var(--text)]">
 				{label}
 			</label>
 			<div className="ss-surface-secondary relative flex min-h-12 w-full items-center rounded-full px-4">
@@ -166,9 +157,7 @@ type CategorySelectorProps = {
 export function CategorySelector({ label = "Category", value, onChange }: CategorySelectorProps) {
 	return (
 		<fieldset className="flex flex-col gap-2">
-			<legend className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
-				{label}
-			</legend>
+			<legend className="font-primary text-xs font-medium text-[var(--text)]">{label}</legend>
 			<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				{EXPENSE_CATEGORIES.map((category) => {
 					const active = category.id === value;

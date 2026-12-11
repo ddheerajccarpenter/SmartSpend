@@ -152,8 +152,15 @@ const gaps: Record<GlassButtonGroupSize, number> = { sm: 6, md: 8, lg: 8 };
 const TOUCH_HOLD = 1200;
 
 // The glass sizes its shadow by its height. A stack is several items tall: bring the shadow
-// back to about one item's.
-const STACKED = { shadowOffset: 0.35, shadowSoftness: 0.35 };
+// back to about one item's, with 50% edge glow.
+const BUTTON_GROUP_EDGE_50_OPTICS = {
+	light: 0.5,
+	rim: 0.5,
+	fresnel: 0.5,
+	reflection: 0.5,
+	caustic: 0.5,
+};
+const STACKED = { ...BUTTON_GROUP_EDGE_50_OPTICS, shadowOffset: 0.35, shadowSoftness: 0.35 };
 
 // Tinted glass with no `bg-*` class of your own is white, in light and dark.
 const WHITE = "bg-white text-neutral-900";
@@ -162,7 +169,7 @@ const WHITE = "bg-white text-neutral-900";
 const fallback: Record<GlassMaterial, string> = {
 	// Text follows the glass's own tone once it draws, so it reads on any backdrop.
 	clear:
-		"border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+		"border border-black/[0.06] bg-white/70 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
 	tinted: "",
 };
 
@@ -223,7 +230,11 @@ export function GlassButtonGroup({
 			{popup ? (
 				<GlassPopupAnchor popup={popup} />
 			) : (
-				<GlassLayer material={material} tint={tint} optics={vertical ? STACKED : undefined} />
+				<GlassLayer
+					material={material}
+					tint={tint}
+					optics={vertical ? STACKED : BUTTON_GROUP_EDGE_50_OPTICS}
+				/>
 			)}
 			<GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
 		</Frame>

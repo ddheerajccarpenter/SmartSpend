@@ -5,6 +5,7 @@
 
 import { Switch as SwitchControl } from "@ui-sdk/react/switch";
 import { useId, useRef, type PointerEvent } from "react";
+import { useGlassPerf } from "@/lib/glass-perf";
 
 import { drawTrack, scaleOptics } from "./glass/draw";
 import {
@@ -62,6 +63,7 @@ export function Switch({
 	knobBounce = 0.3,
 }: SwitchProps) {
 	const id = useId();
+	const { lowGpu } = useGlassPerf();
 	const [on, setOn] = useSyncedState(checked, onChange);
 	const unit = heights[size] / TRACK.h;
 	const w = TRACK.w * unit;
@@ -84,62 +86,65 @@ export function Switch({
 	} | null>(null);
 	const pointerToggled = useRef(false);
 
-	const { canvasRef } = useGlassCanvas({
-		width: (TRACK.w + MARGIN.x * 2) * unit,
-		height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
-		unit,
-		cursorLight: true,
-		step(dt, reduced) {
-			const s = sim.current;
-			const target = s.dragPos ?? (on ? 1 : 0);
-			if (reduced) {
-				s.pos = { x: target, v: 0 };
-				s.press = { x: s.pressed ? 1 : 0, v: 0 };
-				return false;
-			}
-			// The knob swells into the clear lens while it crosses the track, then settles.
-			const travelling = s.dragPos === null && Math.abs(s.pos.x - target) > 0.08;
-			const a =
-				s.dragPos !== null
-					? stepSpring(s.pos, target, 40, 1, dt)
-					: stepSpring(s.pos, target, 15, 1 - knobBounce, dt);
-			const b = stepSpring(s.press, s.pressed || travelling ? 1 : 0, PRESS.omega, PRESS.zeta, dt);
-			return a || b;
+	const { canvasRef } = useGlassCanvas(
+		{
+			width: (TRACK.w + MARGIN.x * 2) * unit,
+			height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
+			unit,
+			cursorLight: true,
+			step(dt, reduced) {
+				const s = sim.current;
+				const target = s.dragPos ?? (on ? 1 : 0);
+				if (reduced) {
+					s.pos = { x: target, v: 0 };
+					s.press = { x: s.pressed ? 1 : 0, v: 0 };
+					return false;
+				}
+				// The knob swells into the clear lens while it crosses the track, then settles.
+				const travelling = s.dragPos === null && Math.abs(s.pos.x - target) > 0.08;
+				const a =
+					s.dragPos !== null
+						? stepSpring(s.pos, target, 40, 1, dt)
+						: stepSpring(s.pos, target, 15, 1 - knobBounce, dt);
+				const b = stepSpring(s.press, s.pressed || travelling ? 1 : 0, PRESS.omega, PRESS.zeta, dt);
+				return a || b;
+			},
+			draw(bg, _fg, tokens) {
+				const s = sim.current;
+				drawTrack(bg, {
+					x: MARGIN.x * unit,
+					y: (MARGIN.top + TRACK.h / 2) * unit,
+					length: w,
+					height: h,
+					fillEnd: (MARGIN.x + TRACK.w) * unit,
+					track: tokens.track,
+					accent: color ?? tokens.accent,
+					fillOpacity: saturate(s.pos.x),
+				});
+				const k = (KNOB.h * lensScale) / 120;
+				const o = { ...scaleOptics(sliderOptics, k), refraction, cornerRadius: 999 };
+				const lens = pressedLens(
+					s.press.x,
+					KNOB,
+					{ w: KNOB.w * lensScale, h: KNOB.h * lensScale },
+					1,
+					o,
+				);
+				return {
+					...lens,
+					x: MARGIN.x + PAD + KNOB.w / 2 + s.pos.x * travel,
+					y: MARGIN.top + TRACK.h / 2,
+					stretchX: 1,
+					stretchY: 1,
+					shiftX: 0,
+					// The resting knob stays a white pill in both themes.
+					frostCenter: "#ffffff",
+					frostEdge: "#e9ebef",
+				};
+			},
 		},
-		draw(bg, _fg, tokens) {
-			const s = sim.current;
-			drawTrack(bg, {
-				x: MARGIN.x * unit,
-				y: (MARGIN.top + TRACK.h / 2) * unit,
-				length: w,
-				height: h,
-				fillEnd: (MARGIN.x + TRACK.w) * unit,
-				track: tokens.track,
-				accent: color ?? tokens.accent,
-				fillOpacity: saturate(s.pos.x),
-			});
-			const k = (KNOB.h * lensScale) / 120;
-			const o = { ...scaleOptics(sliderOptics, k), refraction, cornerRadius: 999 };
-			const lens = pressedLens(
-				s.press.x,
-				KNOB,
-				{ w: KNOB.w * lensScale, h: KNOB.h * lensScale },
-				1,
-				o,
-			);
-			return {
-				...lens,
-				x: MARGIN.x + PAD + KNOB.w / 2 + s.pos.x * travel,
-				y: MARGIN.top + TRACK.h / 2,
-				stretchX: 1,
-				stretchY: 1,
-				shiftX: 0,
-				// The resting knob stays a white pill in both themes.
-				frostCenter: "#ffffff",
-				frostEdge: "#e9ebef",
-			};
-		},
-	});
+		!lowGpu,
+	);
 
 	const localX = (e: PointerEvent<HTMLButtonElement>) =>
 		e.clientX - e.currentTarget.getBoundingClientRect().left;
@@ -206,20 +211,38 @@ export function Switch({
 			onPointerMove={onPointerMove}
 			onPointerUp={onPointerUp}
 			onPointerCancel={onPointerUp}
-			className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
-			style={{ width: w, height: h }}
+			className={`relative inline-flex shrink-0 cursor-pointer items-center touch-none rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${
+				lowGpu ? (on ? "bg-[var(--accent)]" : "bg-black/15 dark:bg-white/20") : ""
+			}`}
+			style={{
+				width: w,
+				height: h,
+				backgroundColor: lowGpu && on && color ? color : undefined,
+			}}
 		>
-			<canvas
-				ref={canvasRef}
-				aria-hidden="true"
-				className="pointer-events-none absolute"
-				style={{
-					left: -MARGIN.x * unit,
-					top: -MARGIN.top * unit,
-					width: (TRACK.w + MARGIN.x * 2) * unit,
-					height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
-				}}
-			/>
+			{lowGpu ? (
+				<span
+					aria-hidden="true"
+					className="pointer-events-none block rounded-full bg-white shadow-sm transition-transform duration-150"
+					style={{
+						width: h - 4,
+						height: h - 4,
+						transform: `translateX(${on ? w - h + 2 : 2}px)`,
+					}}
+				/>
+			) : (
+				<canvas
+					ref={canvasRef}
+					aria-hidden="true"
+					className="pointer-events-none absolute"
+					style={{
+						left: -MARGIN.x * unit,
+						top: -MARGIN.top * unit,
+						width: (TRACK.w + MARGIN.x * 2) * unit,
+						height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
+					}}
+				/>
+			)}
 		</SwitchControl>
 	);
 
