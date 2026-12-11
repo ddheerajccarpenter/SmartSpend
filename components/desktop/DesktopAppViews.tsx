@@ -22,7 +22,6 @@ import {
 import { useInsightsAi } from "@/lib/gemini/use-expense-ai";
 import type { CommitmentRow } from "@/lib/supabase/types";
 import {
-	faArrowDownWideShort,
 	faCalendar,
 	faChartSimple,
 	faChevronLeft,
@@ -35,7 +34,7 @@ import {
 	faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { AssistantGreeting } from "@/components/ai/AssistantGreeting";
 import {
 	AssistantInput,
@@ -58,8 +57,16 @@ import { MonthlyRecapCard } from "@/components/financial/MonthlyRecapCard";
 import { ExpenseAdvisorCard } from "@/components/financial/ExpenseAdvisorCard";
 import { SpendingByDay } from "@/components/financial/SpendingByDay";
 import { SpendingCalendarCard } from "@/components/financial/SpendingCalendarCard";
+import {
+	GlassButton,
+	GlassButtonGroup,
+	GlassButtonGroupItem,
+	GlassCard,
+} from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { SettingsWorkspace } from "@/components/settings/SettingsPanels";
-import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, CategorySelector, DateInput, TextField } from "@/components/ui/Inputs";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState, ErrorState, LoadingSkeleton, SectionHeader } from "@/components/ui/States";
@@ -139,9 +146,6 @@ function DesktopActivityContent({
 }) {
 	const { summary } = useFinance();
 	const feed = useActivityFeed();
-	const searchId = useId();
-	const periodId = useId();
-	const sortId = useId();
 	const currency = summary?.profile.currency ?? "INR";
 
 	return (
@@ -171,111 +175,85 @@ function DesktopActivityContent({
 				/>
 
 				<div className="mt-5 flex items-center gap-3">
-					<div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4">
-						<FontAwesomeIcon
-							icon={faMagnifyingGlass}
-							aria-hidden="true"
-							className="text-xs text-[var(--text-muted)]"
-						/>
-						<label htmlFor={searchId} className="sr-only">
-							Search expenses
-						</label>
-						<input
-							id={searchId}
+					<div className="min-w-0 flex-1">
+						<GlassInput
 							type="search"
+							size="md"
+							aria-label="Search expenses"
+							clearLabel="Clear search"
+							start={
+								<FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" className="text-xs" />
+							}
 							value={feed.searchQuery}
-							onChange={(event) => feed.setSearchQuery(event.target.value)}
+							onValueChange={(next) => feed.setSearchQuery(next)}
 							placeholder="Search expenses..."
-							className="min-h-10 w-full bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
+							className="w-full"
 						/>
 					</div>
 
-					<div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4">
-						<FontAwesomeIcon
-							icon={faCalendar}
-							aria-hidden="true"
-							className="text-xs text-[var(--text-muted)]"
-						/>
-						<label htmlFor={periodId} className="sr-only">
-							Date period
-						</label>
-						<select
-							id={periodId}
-							value={feed.period}
-							onChange={(event) => feed.setPeriod(event.target.value as ActivityPeriodFilter)}
-							className="font-primary min-h-10 bg-transparent text-xs font-semibold text-[var(--text)] outline-none"
-						>
-							{PERIOD_LABELS.map((item) => (
-								<option key={item.value} value={item.value}>
-									{item.label}
-								</option>
-							))}
-						</select>
-					</div>
+					<GlassSelect
+						label={<span className="sr-only">Date period</span>}
+						value={feed.period}
+						onValueChange={(val) => {
+							if (val) feed.setPeriod(val as ActivityPeriodFilter);
+						}}
+						options={PERIOD_LABELS}
+						tempo="quick"
+						className="w-44"
+					/>
 
-					<div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4">
-						<FontAwesomeIcon
-							icon={faArrowDownWideShort}
-							aria-hidden="true"
-							className="text-xs text-[var(--text-muted)]"
-						/>
-						<label htmlFor={sortId} className="sr-only">
-							Sort expenses
-						</label>
-						<select
-							id={sortId}
-							value={feed.sortOrder}
-							onChange={(event) => feed.setSortOrder(event.target.value as ActivitySortOrder)}
-							className="font-primary min-h-10 bg-transparent text-xs font-semibold text-[var(--text)] outline-none"
-						>
-							{SORT_LABELS.map((item) => (
-								<option key={item.value} value={item.value}>
-									{item.label}
-								</option>
-							))}
-						</select>
-					</div>
+					<GlassSelect
+						label={<span className="sr-only">Sort expenses</span>}
+						value={feed.sortOrder}
+						onValueChange={(val) => {
+							if (val) feed.setSortOrder(val as ActivitySortOrder);
+						}}
+						options={SORT_LABELS}
+						tempo="quick"
+						className="w-48"
+					/>
 				</div>
 
 				<div className="mt-3 flex flex-wrap gap-2">
 					{feed.hasActiveFilters ? (
-						<button
-							type="button"
-							onClick={feed.clearFilters}
-							className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border-dashed)] bg-[var(--surface-2)] px-4 text-xs font-semibold text-[var(--text)]"
-						>
+						<SecondaryButton size="sm" onClick={feed.clearFilters}>
 							Reset filters
-						</button>
+						</SecondaryButton>
 					) : null}
-					<button
+					<GlassButton
 						type="button"
+						material={feed.selectedCategory === "all" ? "tinted" : "clear"}
+						tint={0.68}
+						size="sm"
+						tempo="quick"
 						aria-pressed={feed.selectedCategory === "all"}
 						onClick={() => feed.setSelectedCategory("all")}
-						className={`ss-pressable ss-focus font-primary min-h-9 rounded-full border px-4 text-xs font-semibold ${
-							feed.selectedCategory === "all"
-								? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-								: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
+						className={`font-primary !h-9 px-4 text-xs ${
+							feed.selectedCategory === "all" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
 						}`}
 					>
 						All
-					</button>
+					</GlassButton>
 					{EXPENSE_CATEGORIES.map((category) => {
 						const active = feed.selectedCategory === category.id;
 						return (
-							<button
+							<GlassButton
 								key={category.id}
 								type="button"
+								material={active ? "tinted" : "clear"}
+								tint={0.68}
+								size="sm"
+								tempo="quick"
 								aria-pressed={active}
 								onClick={() => feed.setSelectedCategory(category.id)}
-								className={`ss-pressable ss-focus font-primary inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold ${
-									active
-										? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-										: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
+								icon={<FontAwesomeIcon icon={category.icon} className="text-[11px]" />}
+								iconPosition="start"
+								className={`font-primary !h-9 px-4 text-xs ${
+									active ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
 								}`}
 							>
-								<FontAwesomeIcon icon={category.icon} className="text-[11px]" />
-								<span>{category.label}</span>
-							</button>
+								{category.label}
+							</GlassButton>
 						);
 					})}
 				</div>
@@ -383,7 +361,6 @@ function DesktopBudgetContent() {
 	const [linkExpenseId, setLinkExpenseId] = useState("");
 	const [rowBusy, setRowBusy] = useState(false);
 	const [rowError, setRowError] = useState<string | null>(null);
-	const linkSelectId = useId();
 
 	const budgetMinor = summary?.budget ? Number(summary.budget.amount_minor) : null;
 	const safeInfo = describeDesktopSafeToSpend(
@@ -512,23 +489,30 @@ function DesktopBudgetContent() {
 						}
 						action={
 							<div className="flex items-center gap-2">
-								{summary?.currentMonth && periodMonth !== summary.currentMonth ? (
-									<SecondaryButton size="sm" onClick={() => setPeriodMonth(summary.currentMonth)}>
-										Current month
-									</SecondaryButton>
-								) : null}
-								<IconButton
-									icon={faChevronLeft}
-									label="Previous month"
+								<GlassButtonGroup
+									aria-label="Month navigation"
+									material="clear"
 									size="sm"
-									onClick={() => setPeriodMonth(shiftPeriodMonth(periodMonth, -1))}
-								/>
-								<IconButton
-									icon={faChevronRight}
-									label="Next month"
-									size="sm"
-									onClick={() => setPeriodMonth(shiftPeriodMonth(periodMonth, 1))}
-								/>
+									tempo="quick"
+								>
+									<GlassButtonGroupItem
+										aria-label="Previous month"
+										onClick={() => setPeriodMonth(shiftPeriodMonth(periodMonth, -1))}
+									>
+										<FontAwesomeIcon icon={faChevronLeft} />
+									</GlassButtonGroupItem>
+									{summary?.currentMonth && periodMonth !== summary.currentMonth ? (
+										<GlassButtonGroupItem onClick={() => setPeriodMonth(summary.currentMonth)}>
+											Current month
+										</GlassButtonGroupItem>
+									) : null}
+									<GlassButtonGroupItem
+										aria-label="Next month"
+										onClick={() => setPeriodMonth(shiftPeriodMonth(periodMonth, 1))}
+									>
+										<FontAwesomeIcon icon={faChevronRight} />
+									</GlassButtonGroupItem>
+								</GlassButtonGroup>
 								<PrimaryButton size="sm" onClick={openBudgetEditor}>
 									{budgetMinor !== null ? "Edit budget" : "Set budget"}
 								</PrimaryButton>
@@ -561,7 +545,11 @@ function DesktopBudgetContent() {
 						/>
 						<BudgetThresholdBanner />
 						{budgetMinor !== null ? (
-							<div className="ss-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
+							<GlassCard
+								tint={0.78}
+								blur={3.5}
+								className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs"
+							>
 								<span className="text-[var(--text-muted)]">
 									Spent:{" "}
 									<strong className="tabular-nums text-[var(--text)]">
@@ -580,7 +568,7 @@ function DesktopBudgetContent() {
 										{formatPaise(summary?.paidCommitmentTotalMinor ?? 0, currency)}
 									</strong>
 								</span>
-							</div>
+							</GlassCard>
 						) : null}
 					</div>
 
@@ -600,7 +588,7 @@ function DesktopBudgetContent() {
 							/>
 						</div>
 
-						<section className="ss-surface rounded-3xl p-5">
+						<GlassCard className="rounded-[28px] p-5">
 							<SectionHeader
 								title="Reserved commitments"
 								subtitle={`Unpaid: ${formatPaise(summary?.unpaidCommitmentTotalMinor ?? 0, currency)} · Paid: ${formatPaise(summary?.paidCommitmentTotalMinor ?? 0, currency)}`}
@@ -665,7 +653,7 @@ function DesktopBudgetContent() {
 									/>
 								)}
 							</div>
-						</section>
+						</GlassCard>
 						<BudgetPlanningWorkspace />
 					</div>
 				</div>
@@ -775,27 +763,24 @@ function DesktopBudgetContent() {
 							</strong>
 						</p>
 						{eligibleExpensesForPay.length > 0 ? (
-							<div className="flex flex-col gap-1.5">
-								<label
-									htmlFor={linkSelectId}
-									className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-								>
-									Payment source
-								</label>
-								<select
-									id={linkSelectId}
-									value={linkExpenseId}
-									onChange={(event) => setLinkExpenseId(event.target.value)}
-									className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-								>
-									<option value="">Create new payment expense</option>
-									{eligibleExpensesForPay.map((exp) => (
-										<option key={exp.id} value={exp.id}>
-											Link existing: {exp.description || exp.category} ({exp.expense_date})
-										</option>
-									))}
-								</select>
-							</div>
+							<GlassSelect
+								label={
+									<span className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
+										Payment source
+									</span>
+								}
+								value={linkExpenseId}
+								onValueChange={(val) => setLinkExpenseId(val ?? "")}
+								options={[
+									{ value: "", label: "Create new payment expense" },
+									...eligibleExpensesForPay.map((exp) => ({
+										value: exp.id,
+										label: `Link existing: ${exp.description || exp.category} (${exp.expense_date})`,
+									})),
+								]}
+								tempo="quick"
+								className="w-full"
+							/>
 						) : null}
 						{rowError ? <ErrorState title="Payment failed" description={rowError} /> : null}
 						<div className="ss-divider-top flex justify-end gap-2 pt-4">
@@ -959,19 +944,15 @@ function DesktopInsightsContent() {
 						statusTone={ai.observations ? "positive" : "neutral"}
 						onRefresh={() => void ai.loadObservations()}
 					/>
-					<section className="ss-surface rounded-3xl p-5">
+					<GlassCard className="rounded-[28px] p-5">
 						<div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 							<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 								Ask SmartSpend
 							</h2>
 							{ai.messages.length > 0 ? (
-								<button
-									type="button"
-									onClick={() => void ai.clearChatHistory()}
-									className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
-								>
+								<SecondaryButton size="sm" onClick={() => void ai.clearChatHistory()}>
 									Clear
-								</button>
+								</SecondaryButton>
 							) : null}
 						</div>
 						<div className="mb-4 flex flex-wrap gap-2">
@@ -1024,7 +1005,7 @@ function DesktopInsightsContent() {
 								/>
 							)}
 						</div>
-					</section>
+					</GlassCard>
 				</div>
 			</div>
 		</div>

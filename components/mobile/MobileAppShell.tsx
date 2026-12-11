@@ -12,6 +12,7 @@ import type { ExpenseRow } from "@/lib/supabase/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { QuickExpenseSheet } from "@/components/expense/QuickExpenseSheet";
+import { GlassButton, GlassLayer } from "@/components/liquid-glass";
 import { MobileBottomNavigation } from "@/components/navigation/Navigation";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton, skeletonVariantForPath } from "@/components/ui/States";
@@ -60,8 +61,12 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 	);
 
 	return (
-		<div className="min-h-dvh w-full min-w-0 bg-[var(--bg)] text-[var(--text)]">
-			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
+		<div className="min-h-dvh w-full min-w-0 text-[var(--text)]">
+			<header
+				data-glass-host=""
+				className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
+			>
+				<GlassLayer material="clear" tint={0.76} blur={8} live swell={false} />
 				<div className="flex h-14 items-center justify-between gap-2 px-4">
 					<Link href="/home" aria-label="SmartSpend Home" className="ss-focus rounded-full">
 						<BrandMark compact showWordmark={false} />
@@ -78,17 +83,23 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 							/>
 						)}
 						{pathname === "/home" && <ThemeToggle variant="compact" />}
-						<Link
-							href={onSettings ? "/home" : "/settings"}
-							aria-label={onSettings ? "Back to Home" : "Account"}
-							className={`ss-pressable ss-focus inline-flex h-10 w-10 items-center justify-center rounded-full border text-sm ${
-								onSettings
-									? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-									: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+						<GlassButton
+							asChild
+							material={onSettings ? "tinted" : "clear"}
+							tint={0.68}
+							size="sm"
+							tempo="quick"
+							className={`!h-10 !w-10 !px-0 ${
+								onSettings ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
 							}`}
 						>
-							<FontAwesomeIcon icon={faUser} />
-						</Link>
+							<Link
+								href={onSettings ? "/home" : "/settings"}
+								aria-label={onSettings ? "Back to Home" : "Account"}
+							>
+								<FontAwesomeIcon icon={faUser} />
+							</Link>
+						</GlassButton>
 					</div>
 				</div>
 			</header>
@@ -97,12 +108,14 @@ function MobileAppShellInner({ children }: MobileAppShellProps) {
 				{unauthorized ? (
 					<div className="py-12 text-center">
 						<p className="text-xs text-[var(--text-muted)]">Redirecting to sign in...</p>
-						<Link
-							href="/auth"
-							className="ss-focus font-primary mt-3 inline-flex min-h-10 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-fg)]"
+						<GlassButton
+							asChild
+							material="tinted"
+							size="sm"
+							className="font-primary mt-3 bg-[var(--accent)] text-[var(--accent-fg)]"
 						>
-							Sign In
-						</Link>
+							<Link href="/auth">Sign In</Link>
+						</GlassButton>
 					</div>
 				) : loading && !summary ? (
 					<LoadingSkeleton

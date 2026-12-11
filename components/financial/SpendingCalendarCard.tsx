@@ -3,6 +3,7 @@
 import { faCalendarDays } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useMemo, useState } from "react";
+import { GlassCard } from "@/components/liquid-glass";
 import { useFinance } from "@/lib/finance/client-context";
 import { formatMonthLabel, getMonthDateRange } from "@/lib/finance/dates";
 import { formatPaise } from "@/lib/finance/money";
@@ -60,7 +61,7 @@ export function SpendingCalendarCard() {
 	const recurringMonthly = useMemo(() => estimateRecurringMonthlyMinor(recurring), [recurring]);
 
 	return (
-		<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+		<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 				<div className="flex items-center gap-2">
 					<FontAwesomeIcon icon={faCalendarDays} className="text-xs text-[var(--text-muted)]" />
@@ -98,10 +99,10 @@ export function SpendingCalendarCard() {
 							key={iso}
 							type="button"
 							onClick={() => setSelectedDay(iso)}
-							className={`ss-pressable ss-focus flex flex-col items-center justify-center rounded-xl border py-1.5 text-xs ${
+							className={`ss-pressable ss-focus flex cursor-pointer flex-col items-center justify-center rounded-xl border py-1.5 text-xs backdrop-blur-sm ${
 								selected
 									? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-									: "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+									: "border-[var(--border)] bg-[var(--surface-2)]/70 text-[var(--text)]"
 							}`}
 						>
 							<span className="tabular-nums font-semibold">{dayNum}</span>
@@ -119,7 +120,7 @@ export function SpendingCalendarCard() {
 			</div>
 
 			{selectedDay ? (
-				<div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
+				<GlassCard tint={0.72} blur={3} className="mt-3 rounded-2xl p-3 text-xs">
 					<div className="flex items-center justify-between">
 						<span className="font-primary font-semibold text-[var(--text)]">{selectedDay}</span>
 						<span className="tabular-nums font-semibold text-[var(--text)]">
@@ -145,10 +146,14 @@ export function SpendingCalendarCard() {
 							No expenses recorded on this day.
 						</p>
 					)}
-				</div>
+				</GlassCard>
 			) : null}
 
-			<div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--surface)] p-3 text-xs">
+			<GlassCard
+				tint={0.72}
+				blur={3}
+				className="mt-3 grid grid-cols-2 gap-2 rounded-2xl p-3 text-xs"
+			>
 				<div>
 					<p className="font-primary text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Confirmed unpaid bills
@@ -165,7 +170,7 @@ export function SpendingCalendarCard() {
 						{formatPaise(recurringMonthly, currency)}
 					</p>
 				</div>
-			</div>
-		</section>
+			</GlassCard>
+		</GlassCard>
 	);
 }

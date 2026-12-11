@@ -13,8 +13,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
 import { Modal } from "@/components/ui/Modal";
@@ -57,26 +60,22 @@ function ToggleRow({
 	disabled?: boolean;
 	onChange: (next: boolean) => void;
 }) {
-	const id = useId();
 	return (
-		<div className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-			<label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
+		<GlassCard
+			tint={0.74}
+			blur={3}
+			className="flex items-start justify-between gap-3 rounded-2xl px-3.5 py-2.5"
+		>
+			<div className="min-w-0 flex-1">
 				<span className="font-primary block text-xs font-semibold text-[var(--text)]">{label}</span>
 				{description ? (
 					<span className="mt-0.5 block text-[11px] leading-snug text-[var(--text-muted)]">
 						{description}
 					</span>
 				) : null}
-			</label>
-			<input
-				id={id}
-				type="checkbox"
-				checked={checked}
-				disabled={disabled}
-				onChange={(e) => onChange(e.target.checked)}
-				className="ss-focus mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--accent)]"
-			/>
-		</div>
+			</div>
+			<Switch size="sm" label="" checked={checked} disabled={disabled} onChange={onChange} />
+		</GlassCard>
 	);
 }
 
@@ -124,15 +123,6 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 	const [dataMsg, setDataMsg] = useState<string | null>(null);
 	const [dataErr, setDataErr] = useState<string | null>(null);
 	const [dataBusy, setDataBusy] = useState(false);
-
-	const langId = useId();
-	const aiLangId = useId();
-	const currencyId = useId();
-	const tzId = useId();
-	const dateFmtId = useId();
-	const numFmtId = useId();
-	const weekStartId = useId();
-	const motionId = useId();
 
 	useEffect(() => {
 		if (!summary?.profile?.id) return;
@@ -349,7 +339,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 	}, [deleteBusy]);
 
 	const profileCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 				<div className="flex items-center gap-2.5">
 					<FontAwesomeIcon icon={faUser} className="text-xs text-[var(--text-muted)]" />
@@ -385,30 +375,29 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					maxLength={100}
 				/>
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<div className="flex flex-col gap-1.5">
-						<label
-							htmlFor={langId}
-							className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-						>
-							Preferred language
-						</label>
-						<select
-							id={langId}
-							value={preferences.preferredLanguage}
-							disabled={prefBusy}
-							onChange={(e) =>
-								void savePrefPatch({ preferredLanguage: e.target.value as LanguageOption })
-							}
-							className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-						>
-							{LANGUAGE_OPTIONS.map((opt) => (
-								<option key={opt} value={opt}>
-									{opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish"}
-								</option>
-							))}
-						</select>
-					</div>
-					<div className="flex flex-col justify-end rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs">
+					<GlassSelect
+						label={
+							<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+								Preferred language
+							</span>
+						}
+						value={preferences.preferredLanguage}
+						disabled={prefBusy}
+						onValueChange={(val) => {
+							if (val) void savePrefPatch({ preferredLanguage: val as LanguageOption });
+						}}
+						options={LANGUAGE_OPTIONS.map((opt) => ({
+							value: opt,
+							label: opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish",
+						}))}
+						tempo="quick"
+						className="w-full"
+					/>
+					<GlassCard
+						tint={0.72}
+						blur={3}
+						className="flex flex-col justify-end rounded-2xl px-3.5 py-2.5 text-xs"
+					>
 						<span className="font-primary text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 							Member since
 						</span>
@@ -417,7 +406,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 								? accountMeta.createdAt.slice(0, 10)
 								: (summary?.profile.created_at?.slice(0, 10) ?? "Active")}
 						</span>
-					</div>
+					</GlassCard>
 				</div>
 				{profileErr ? <ErrorState title="Update failed" description={profileErr} /> : null}
 				{profileMsg ? <p className="text-xs text-[var(--positive)]">{profileMsg}</p> : null}
@@ -439,11 +428,11 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					</SecondaryButton>
 				</div>
 			</form>
-		</section>
+		</GlassCard>
 	);
 
 	const appearanceCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="mb-3 flex items-center justify-between gap-2">
 				<div>
 					<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
@@ -454,40 +443,36 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 				<StatusPill tone="positive">Active</StatusPill>
 			</div>
 			<ThemeToggle variant="segmented" />
-			<div className="mt-3 flex flex-col gap-1.5">
-				<label
-					htmlFor={motionId}
-					className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-				>
-					Animation motion
-				</label>
-				<select
-					id={motionId}
+			<div className="mt-3">
+				<GlassSelect
+					label={
+						<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+							Animation motion
+						</span>
+					}
 					value={preferences.reducedMotionOverride}
 					disabled={prefBusy}
-					onChange={(e) =>
-						void savePrefPatch({
-							reducedMotionOverride: e.target.value as ReducedMotionOption,
-						})
-					}
-					className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-				>
-					{REDUCED_MOTION_OPTIONS.map((opt) => (
-						<option key={opt} value={opt}>
-							{opt === "system"
+					onValueChange={(val) => {
+						if (val) void savePrefPatch({ reducedMotionOverride: val as ReducedMotionOption });
+					}}
+					options={REDUCED_MOTION_OPTIONS.map((opt) => ({
+						value: opt,
+						label:
+							opt === "system"
 								? "Follow system reduced motion"
 								: opt === "reduce"
 									? "Always reduce motion"
-									: "Full micro-interactions"}
-						</option>
-					))}
-				</select>
+									: "Full micro-interactions",
+					}))}
+					tempo="quick"
+					className="w-full"
+				/>
 			</div>
-		</section>
+		</GlassCard>
 	);
 
 	const regionalCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 				<div className="flex items-center gap-2">
 					<FontAwesomeIcon icon={faSliders} className="text-xs text-[var(--text-muted)]" />
@@ -498,122 +483,94 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 				<StatusPill>{preferences.displayCurrency}</StatusPill>
 			</div>
 			<div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-				<div className="flex flex-col gap-1.5">
-					<label
-						htmlFor={currencyId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						Display currency
-					</label>
-					<select
-						id={currencyId}
-						value={preferences.displayCurrency}
-						disabled={prefBusy}
-						onChange={(e) =>
-							void savePrefPatch({ displayCurrency: e.target.value as DisplayCurrency })
+				<GlassSelect
+					label={
+						<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+							Display currency
+						</span>
+					}
+					value={preferences.displayCurrency}
+					disabled={prefBusy}
+					onValueChange={(val) => {
+						if (val) void savePrefPatch({ displayCurrency: val as DisplayCurrency });
+					}}
+					options={DISPLAY_CURRENCIES.map((c) => ({ value: c, label: c }))}
+					tempo="quick"
+					className="w-full"
+				/>
+				<GlassSelect
+					label={
+						<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+							Timezone
+						</span>
+					}
+					value={
+						CURATED_TIMEZONES.includes(timezone as (typeof CURATED_TIMEZONES)[number])
+							? timezone
+							: DEFAULT_TIMEZONE
+					}
+					disabled={prefBusy}
+					onValueChange={(nextTz) => {
+						if (!nextTz) return;
+						setTimezone(nextTz);
+						void savePrefPatch({ timezone: nextTz });
+					}}
+					options={CURATED_TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
+					tempo="quick"
+					className="w-full"
+				/>
+				<GlassSelect
+					label={
+						<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+							Date format
+						</span>
+					}
+					value={preferences.dateFormat}
+					disabled={prefBusy}
+					onValueChange={(val) => {
+						if (val) void savePrefPatch({ dateFormat: val as DateFormatOption });
+					}}
+					options={DATE_FORMATS.map((fmt) => ({ value: fmt, label: fmt }))}
+					tempo="quick"
+					className="w-full"
+				/>
+				<GlassSelect
+					label={
+						<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+							Number format
+						</span>
+					}
+					value={preferences.numberFormat}
+					disabled={prefBusy}
+					onValueChange={(val) => {
+						if (val) void savePrefPatch({ numberFormat: val as NumberFormatOption });
+					}}
+					options={NUMBER_FORMATS.map((fmt) => ({
+						value: fmt,
+						label: fmt === "indian" ? "1,00,000 (Indian)" : "100,000 (International)",
+					}))}
+					tempo="quick"
+					className="w-full"
+				/>
+				<div className="sm:col-span-2">
+					<GlassSelect
+						label={
+							<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+								First day of week
+							</span>
 						}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{DISPLAY_CURRENCIES.map((c) => (
-							<option key={c} value={c}>
-								{c}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="flex flex-col gap-1.5">
-					<label
-						htmlFor={tzId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						Timezone
-					</label>
-					<select
-						id={tzId}
-						value={
-							CURATED_TIMEZONES.includes(timezone as (typeof CURATED_TIMEZONES)[number])
-								? timezone
-								: DEFAULT_TIMEZONE
-						}
-						disabled={prefBusy}
-						onChange={(e) => {
-							const nextTz = e.target.value;
-							setTimezone(nextTz);
-							void savePrefPatch({ timezone: nextTz });
-						}}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{CURATED_TIMEZONES.map((tz) => (
-							<option key={tz} value={tz}>
-								{tz}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="flex flex-col gap-1.5">
-					<label
-						htmlFor={dateFmtId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						Date format
-					</label>
-					<select
-						id={dateFmtId}
-						value={preferences.dateFormat}
-						disabled={prefBusy}
-						onChange={(e) => void savePrefPatch({ dateFormat: e.target.value as DateFormatOption })}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{DATE_FORMATS.map((fmt) => (
-							<option key={fmt} value={fmt}>
-								{fmt}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="flex flex-col gap-1.5">
-					<label
-						htmlFor={numFmtId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						Number format
-					</label>
-					<select
-						id={numFmtId}
-						value={preferences.numberFormat}
-						disabled={prefBusy}
-						onChange={(e) =>
-							void savePrefPatch({ numberFormat: e.target.value as NumberFormatOption })
-						}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{NUMBER_FORMATS.map((fmt) => (
-							<option key={fmt} value={fmt}>
-								{fmt === "indian" ? "1,00,000 (Indian)" : "100,000 (International)"}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="flex flex-col gap-1.5 sm:col-span-2">
-					<label
-						htmlFor={weekStartId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						First day of week
-					</label>
-					<select
-						id={weekStartId}
 						value={preferences.weekStart}
 						disabled={prefBusy}
-						onChange={(e) => void savePrefPatch({ weekStart: e.target.value as WeekStartOption })}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{WEEK_STARTS.map((day) => (
-							<option key={day} value={day}>
-								{day === "monday" ? "Monday (Standard)" : "Sunday"}
-							</option>
-						))}
-					</select>
+						onValueChange={(val) => {
+							if (val) void savePrefPatch({ weekStart: val as WeekStartOption });
+						}}
+						options={WEEK_STARTS.map((day) => ({
+							value: day,
+							label: day === "monday" ? "Monday (Standard)" : "Sunday",
+						}))}
+						tempo="quick"
+						className="w-full"
+					/>
 				</div>
 			</div>
 			<p className="mt-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
@@ -626,11 +583,11 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 				</div>
 			) : null}
 			{prefMsg ? <p className="mt-2 text-xs text-[var(--positive)]">{prefMsg}</p> : null}
-		</section>
+		</GlassCard>
 	);
 
 	const aiAndAlertsCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 				<div className="flex items-center gap-2">
 					<FontAwesomeIcon
@@ -692,30 +649,31 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					disabled={prefBusy}
 					onChange={(v) => void savePrefPatch({ billRemindersEnabled: v, weeklySummaryEnabled: v })}
 				/>
-				<div className="flex flex-col gap-1.5 pt-1">
-					<label
-						htmlFor={aiLangId}
-						className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
-					>
-						AI response language
-					</label>
-					<select
-						id={aiLangId}
+				<div className="pt-1">
+					<GlassSelect
+						label={
+							<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
+								AI response language
+							</span>
+						}
 						value={preferences.aiResponseLanguage}
 						disabled={prefBusy}
-						onChange={(e) =>
-							void savePrefPatch({ aiResponseLanguage: e.target.value as LanguageOption })
-						}
-						className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-					>
-						{LANGUAGE_OPTIONS.map((opt) => (
-							<option key={opt} value={opt}>
-								{opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish"}
-							</option>
-						))}
-					</select>
+						onValueChange={(val) => {
+							if (val) void savePrefPatch({ aiResponseLanguage: val as LanguageOption });
+						}}
+						options={LANGUAGE_OPTIONS.map((opt) => ({
+							value: opt,
+							label: opt === "en" ? "English" : opt === "hi" ? "Hindi" : "Hinglish",
+						}))}
+						tempo="quick"
+						className="w-full"
+					/>
 				</div>
-				<div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs">
+				<GlassCard
+					tint={0.72}
+					blur={3}
+					className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
+				>
 					<div className="flex items-center gap-2">
 						<FontAwesomeIcon icon={faBell} className="text-[var(--text-muted)]" />
 						<span className="text-[var(--text-muted)]">Browser notifications: {notifPerm}</span>
@@ -732,13 +690,13 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 							Enable
 						</SecondaryButton>
 					) : null}
-				</div>
+				</GlassCard>
 			</div>
-		</section>
+		</GlassCard>
 	);
 
 	const securityCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
 				<FontAwesomeIcon icon={faKey} className="text-xs text-[var(--text-muted)]" />
 				<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
@@ -817,11 +775,11 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 					</SecondaryButton>
 				</div>
 			</div>
-		</section>
+		</GlassCard>
 	);
 
 	const privacyCard = (
-		<section className="ss-surface rounded-3xl p-4 sm:p-6">
+		<GlassCard className="rounded-[28px] p-4 sm:p-6">
 			<div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
 				<FontAwesomeIcon icon={faShieldHalved} className="text-xs text-[var(--text-muted)]" />
 				<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
@@ -863,21 +821,26 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 			</div>
 
 			<div className="mt-4 border-t border-[var(--border)] pt-4">
-				<button
+				<GlassButton
 					type="button"
+					material="clear"
+					tint={0.62}
+					size="sm"
+					tempo="quick"
+					icon={<FontAwesomeIcon icon={faTrash} className="text-xs" />}
+					iconPosition="start"
 					onClick={() => {
 						setDeleteConfirm("");
 						setDeletePassword("");
 						setDeleteErr(null);
 						setDeleteOpen(true);
 					}}
-					className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--danger)] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+					className="font-primary !text-[var(--danger)]"
 				>
-					<FontAwesomeIcon icon={faTrash} className="text-xs" />
-					<span>Delete account</span>
-				</button>
+					Delete account
+				</GlassButton>
 			</div>
-		</section>
+		</GlassCard>
 	);
 
 	return (
@@ -985,13 +948,16 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 						<SecondaryButton size="sm" onClick={closeDeleteModal} disabled={deleteBusy}>
 							Cancel
 						</SecondaryButton>
-						<PrimaryButton
+						<GlassButton
 							type="submit"
+							material="tinted"
 							size="sm"
+							tempo="quick"
 							disabled={deleteBusy || deleteConfirm.trim() !== "DELETE"}
+							className="font-primary bg-[#ff383c] text-white"
 						>
 							{deleteBusy ? "Deleting..." : "Confirm delete"}
-						</PrimaryButton>
+						</GlassButton>
 					</div>
 				</form>
 			</Modal>

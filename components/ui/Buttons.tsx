@@ -1,8 +1,11 @@
+"use client";
+
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { GlassButton, type GlassButtonProps } from "@/components/liquid-glass";
 
-type PrimaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type PrimaryButtonProps = Omit<GlassButtonProps, "children" | "material" | "size"> & {
 	children: ReactNode;
 	fullWidth?: boolean;
 	size?: "sm" | "md" | "lg";
@@ -16,25 +19,21 @@ export function PrimaryButton({
 	type = "button",
 	...props
 }: PrimaryButtonProps) {
-	const sizeClass =
-		size === "sm"
-			? "min-h-10 px-4 text-xs"
-			: size === "lg"
-				? "min-h-12 px-6 text-sm"
-				: "min-h-11 px-5 text-xs sm:text-sm";
-
 	return (
-		<button
+		<GlassButton
 			type={type}
-			className={`ss-pressable ss-state-layer ss-focus font-primary inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
+			material="tinted"
+			size={size}
+			tempo="quick"
+			className={`font-primary bg-[var(--accent)] text-[var(--accent-fg)] ${fullWidth ? "w-full" : ""} ${className}`}
 			{...props}
 		>
 			{children}
-		</button>
+		</GlassButton>
 	);
 }
 
-type SecondaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type SecondaryButtonProps = Omit<GlassButtonProps, "children" | "material" | "size"> & {
 	children: ReactNode;
 	fullWidth?: boolean;
 	size?: "sm" | "md";
@@ -48,20 +47,22 @@ export function SecondaryButton({
 	type = "button",
 	...props
 }: SecondaryButtonProps) {
-	const sizeClass = size === "sm" ? "min-h-10 px-4 text-xs" : "min-h-11 px-5 text-xs sm:text-sm";
-
 	return (
-		<button
+		<GlassButton
 			type={type}
-			className={`ss-pressable ss-state-layer ss-focus font-primary inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`}
+			material="clear"
+			size={size}
+			tint={0.68}
+			tempo="quick"
+			className={`font-primary ${fullWidth ? "w-full" : ""} ${className}`}
 			{...props}
 		>
 			{children}
-		</button>
+		</GlassButton>
 	);
 }
 
-type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type IconButtonProps = Omit<GlassButtonProps, "children" | "material" | "size" | "icon"> & {
 	icon: IconDefinition;
 	label: string;
 	variant?: "surface" | "ghost" | "accent";
@@ -79,27 +80,28 @@ export function IconButton({
 }: IconButtonProps) {
 	const sizeClass =
 		size === "sm"
-			? "h-10 w-10 text-sm"
+			? "!h-10 !w-10 !px-0 text-sm"
 			: size === "lg"
-				? "h-12 w-12 text-base"
-				: "h-11 w-11 text-sm";
+				? "!h-12 !w-12 !px-0 text-base"
+				: "!h-11 !w-11 !px-0 text-sm";
 
-	const variantClass =
-		variant === "accent"
-			? "border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-			: variant === "ghost"
-				? "border border-transparent bg-transparent text-[var(--text)] hover:bg-[var(--surface-2)]"
-				: "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]";
+	const isAccent = variant === "accent";
 
 	return (
-		<button
+		<GlassButton
 			type={type}
+			material={isAccent ? "tinted" : "clear"}
+			tint={variant === "ghost" ? 0.35 : 0.65}
+			size={size}
+			tempo="quick"
 			aria-label={label}
 			title={label}
-			className={`ss-pressable ss-state-layer ss-focus inline-flex shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${variantClass} ${className}`}
+			className={`shrink-0 ${
+				isAccent ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
+			} ${sizeClass} ${className}`}
 			{...props}
 		>
 			<FontAwesomeIcon icon={icon} />
-		</button>
+		</GlassButton>
 	);
 }

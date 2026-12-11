@@ -3,6 +3,7 @@
 import { faDownload, faEye, faImage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useMemo, useState } from "react";
+import { GlassCard } from "@/components/liquid-glass";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { EmptyState } from "@/components/ui/States";
 import { useFinance } from "@/lib/finance/client-context";
@@ -252,7 +253,7 @@ export function MonthlyRecapCard() {
 
 	if (monthExpenses.length === 0) {
 		return (
-			<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+			<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 				<div className="mb-3 border-b border-[var(--border)] pb-3">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
 						Monthly recap
@@ -264,12 +265,12 @@ export function MonthlyRecapCard() {
 					title="No monthly recap yet"
 					description="Record expenses this month to unlock your graphical recap and downloadable summary image."
 				/>
-			</section>
+			</GlassCard>
 		);
 	}
 
 	return (
-		<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+		<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
 				<div className="min-w-0">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
@@ -292,33 +293,33 @@ export function MonthlyRecapCard() {
 			</div>
 
 			<div className="mt-4 grid grid-cols-3 gap-2">
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Transactions
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
 						{monthExpenses.length}
 					</p>
-				</div>
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+				</GlassCard>
+				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Active days
 					</p>
 					<p className="font-display tabular-nums mt-1 text-lg font-bold text-[var(--text)]">
 						{dailyStats.activeDays}/{dailyStats.daysInMonth}
 					</p>
-				</div>
-				<div className="ss-surface-secondary min-w-0 rounded-2xl p-3">
+				</GlassCard>
+				<GlassCard tint={0.72} blur={3} className="min-w-0 rounded-2xl p-3">
 					<p className="font-primary truncate text-[10px] font-semibold uppercase text-[var(--text-muted)]">
 						Peak day
 					</p>
 					<p className="font-display tabular-nums mt-1 truncate text-lg font-bold text-[var(--text)]">
 						{dailyStats.peakDay ? formatPaise(dailyStats.peakMinor, currency) : "—"}
 					</p>
-				</div>
+				</GlassCard>
 			</div>
 
-			<div className="ss-surface-secondary mt-3 rounded-2xl p-3.5">
+			<GlassCard tint={0.72} blur={3} className="mt-3 rounded-2xl p-3.5">
 				<div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
 					<span className="font-primary font-semibold uppercase">Day-to-day rhythm</span>
 					<span className="tabular-nums">Days 1–{dailyStats.daysInMonth}</span>
@@ -341,10 +342,10 @@ export function MonthlyRecapCard() {
 						);
 					})}
 				</div>
-			</div>
+			</GlassCard>
 
 			{showPreview && previewUrl ? (
-				<div className="ss-row-enter mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
+				<GlassCard tint={0.78} blur={3.5} className="ss-row-enter mt-4 rounded-2xl p-3">
 					<p className="font-primary mb-2 text-[11px] font-semibold uppercase text-[var(--text-muted)]">
 						Shareable recap image preview (PNG)
 					</p>
@@ -353,8 +354,8 @@ export function MonthlyRecapCard() {
 						alt={`Monthly spending recap for ${monthLabel}`}
 						className="mx-auto w-full max-w-xs rounded-2xl border border-[var(--border)]"
 					/>
-				</div>
+				</GlassCard>
 			) : null}
-		</section>
+		</GlassCard>
 	);
 }

@@ -12,7 +12,7 @@ export const THEME_STORAGE_KEY = "smartspend-theme";
  * Synchronous inline script injected into <head> before paint so the correct
  * theme applies immediately without a light/dark flash on initial load.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var p=localStorage.getItem(k);var m=(p==="light"||p==="dark"||p==="system")?p:"system";var r=m==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;var d=document.documentElement;d.setAttribute("data-theme",r);d.setAttribute("data-theme-preference",m);d.style.colorScheme=r;}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var p=localStorage.getItem(k);var m=(p==="light"||p==="dark"||p==="system")?p:"system";var r=m==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;var d=document.documentElement;d.setAttribute("data-theme",r);d.setAttribute("data-theme-preference",m);d.classList.toggle("dark",r==="dark");d.style.colorScheme=r;}catch(e){}})();`;
 
 type ThemeContextValue = {
 	preference: ThemePreference;
@@ -45,6 +45,7 @@ function applyThemeToDocument(preference: ThemePreference, resolved: ResolvedThe
 	const root = document.documentElement;
 	root.setAttribute("data-theme", resolved);
 	root.setAttribute("data-theme-preference", preference);
+	root.classList.toggle("dark", resolved === "dark");
 	root.style.colorScheme = resolved;
 }
 

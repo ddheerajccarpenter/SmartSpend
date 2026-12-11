@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMemo, useState } from "react";
+import { GlassCard, GlassLayer, GlassTabs } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 import { calculateCategorySummaries } from "@/lib/finance/calculations";
 import { getCategoryIcon } from "@/lib/finance/categories";
@@ -110,7 +111,7 @@ export function SpendingByDay() {
 	);
 
 	return (
-		<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+		<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
 				<div className="min-w-0">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
@@ -128,37 +129,18 @@ export function SpendingByDay() {
 									: "Day-to-day breakdown"}
 					</p>
 				</div>
-				<div
-					role="tablist"
+				<GlassTabs
 					aria-label="Expense view granularity"
-					className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1"
-				>
-					{(
-						[
-							{ id: "daily", label: "Daily" },
-							{ id: "weekly", label: "Weekly" },
-							{ id: "monthly", label: "Monthly" },
-						] as const
-					).map((tab) => {
-						const active = granularity === tab.id;
-						return (
-							<button
-								key={tab.id}
-								type="button"
-								role="tab"
-								aria-selected={active}
-								onClick={() => setGranularity(tab.id)}
-								className={`ss-pressable ss-focus font-primary min-h-8 rounded-full px-3 text-[11px] font-semibold transition-colors ${
-									active
-										? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
-										: "text-[var(--text-muted)] hover:text-[var(--text)]"
-								}`}
-							>
-								{tab.label}
-							</button>
-						);
-					})}
-				</div>
+					value={granularity}
+					onValueChange={setGranularity}
+					size="sm"
+					highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+					options={[
+						{ value: "daily", label: "Daily" },
+						{ value: "weekly", label: "Weekly" },
+						{ value: "monthly", label: "Monthly" },
+					]}
+				/>
 			</div>
 
 			{granularity === "monthly" ? (
@@ -183,16 +165,18 @@ export function SpendingByDay() {
 									const isOpen = expandedDay === day;
 									const pct = Math.max(4, Math.round((100 * entry.total) / maxMonthDay));
 									return (
-										<div
+										<GlassCard
 											key={day}
+											tint={0.72}
+											blur={3}
 											style={{ "--stagger-index": Math.min(index, 8) } as React.CSSProperties}
-											className="ss-stagger-item rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 px-3 py-2.5"
+											className="ss-stagger-item rounded-2xl px-3 py-2.5"
 										>
 											<button
 												type="button"
 												aria-expanded={isOpen}
 												onClick={() => setExpandedDay(isOpen ? null : day)}
-												className="ss-focus grid w-full min-w-0 grid-cols-[5.2rem_minmax(0,1fr)_auto] items-center gap-2 text-left text-xs"
+												className="ss-focus grid w-full min-w-0 cursor-pointer grid-cols-[5.2rem_minmax(0,1fr)_auto] items-center gap-2 text-left text-xs"
 											>
 												<span className="tabular-nums font-medium text-[var(--text)]">
 													{day === todayDate ? "Today" : day.slice(5)}{" "}
@@ -237,7 +221,7 @@ export function SpendingByDay() {
 													))}
 												</div>
 											) : null}
-										</div>
+										</GlassCard>
 									);
 								})}
 							</div>
@@ -265,13 +249,13 @@ export function SpendingByDay() {
 												setSelectedDay(bar.iso);
 												setGranularity("daily");
 											}}
-											className="ss-pressable ss-focus flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-1"
+											className="ss-pressable ss-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1"
 											title={`${bar.iso}: ${formatPaise(bar.total, currency)}`}
 										>
 											<span className="tabular-nums truncate text-[10px] font-medium text-[var(--text-muted)]">
 												{bar.total > 0 ? formatPaise(bar.total, currency) : "—"}
 											</span>
-											<div className="flex h-24 w-full items-end justify-center rounded-xl bg-[var(--surface-2)] p-1">
+											<div className="flex h-24 w-full items-end justify-center rounded-xl bg-[var(--surface-2)]/80 p-1">
 												<div
 													className={`w-full rounded-lg transition-[height] duration-300 ease-[var(--ease-md3)] ${
 														bar.total > 0 ? "bg-[var(--accent)]" : "bg-[var(--border)]"
@@ -312,13 +296,19 @@ export function SpendingByDay() {
 									onClick={() => setSelectedDay(addDaysIso(activeDailyDate, -1))}
 								/>
 							) : null}
-							<input
-								type="date"
-								aria-label="Insights day"
-								value={activeDailyDate}
-								onChange={(e) => setSelectedDay(e.target.value)}
-								className="ss-focus tabular-nums min-h-10 max-w-full rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)]"
-							/>
+							<div
+								data-glass-host=""
+								className="relative flex min-h-10 items-center rounded-full border border-black/10 bg-white/70 px-3 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
+							>
+								<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+								<input
+									type="date"
+									aria-label="Insights day"
+									value={activeDailyDate}
+									onChange={(e) => setSelectedDay(e.target.value)}
+									className="ss-focus tabular-nums max-w-full bg-transparent text-xs font-medium text-[var(--text)] outline-none"
+								/>
+							</div>
 							{activeDailyDate ? (
 								<IconButton
 									icon={faChevronRight}
@@ -379,6 +369,6 @@ export function SpendingByDay() {
 					)}
 				</div>
 			) : null}
-		</section>
+		</GlassCard>
 	);
 }

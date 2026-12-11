@@ -12,8 +12,12 @@ import {
 	faWallet,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, DateInput, TextField } from "@/components/ui/Inputs";
 import { ErrorState, StatusPill } from "@/components/ui/States";
 import { pushToast } from "@/components/ui/Toast";
@@ -51,15 +55,15 @@ export function BudgetThresholdBanner() {
 	const tone = triggered >= 100 ? "danger" : triggered >= 75 ? "warning" : "neutral";
 	const bgClass =
 		tone === "danger"
-			? "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]"
+			? "border-[var(--danger)]/45 bg-[var(--danger-soft)] text-[var(--danger)]"
 			: tone === "warning"
-				? "border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]"
-				: "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]";
+				? "border-[var(--warning)]/45 bg-[var(--warning-soft)] text-[var(--warning)]"
+				: "border-[var(--border)] bg-[var(--surface-2)]/80 text-[var(--text)]";
 
 	return (
 		<div
 			role="status"
-			className={`ss-row-enter flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${bgClass}`}
+			className={`ss-row-enter flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs backdrop-blur-md ${bgClass}`}
 		>
 			<div className="flex items-center gap-2">
 				<FontAwesomeIcon icon={faBell} className="shrink-0" />
@@ -119,11 +123,6 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 	const [txFrom, setTxFrom] = useState("");
 	const [txTo, setTxTo] = useState("");
 	const [txAmount, setTxAmount] = useState("");
-
-	const catSelId = useId();
-	const freqSelId = useId();
-	const ruleSelId = useId();
-	const wKindId = useId();
 
 	const loadPlanning = useCallback(async () => {
 		try {
@@ -247,13 +246,18 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 		}
 	}
 
+	const categorySelectOptions = useMemo(
+		() => EXPENSE_CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+		[],
+	);
+
 	return (
-		<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+		<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 			<button
 				type="button"
 				onClick={() => setExpanded((v) => !v)}
 				aria-expanded={expanded}
-				className="ss-focus flex w-full items-center justify-between gap-2 text-left"
+				className="ss-focus flex w-full cursor-pointer items-center justify-between gap-2 text-left"
 			>
 				<div className="min-w-0">
 					<h2 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
@@ -263,46 +267,52 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 						Period & category limits, recurring bills, goals, rules, and wallets
 					</p>
 				</div>
-				<span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--text-muted)]">
+				<span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 text-xs text-[var(--text-muted)]">
 					<FontAwesomeIcon icon={expanded ? faChevronUp : faChevronDown} />
 				</span>
 			</button>
 
 			{expanded ? (
 				<div className="mt-4 flex flex-col gap-4 border-t border-[var(--border)] pt-4">
-					<div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Planning sections">
-						{(
-							[
-								{ id: "periods", label: "Limits", icon: faWallet },
-								{ id: "recurring", label: "Recurring", icon: faRepeat },
-								{ id: "goals", label: "Goals", icon: faPiggyBank },
-								{ id: "rules", label: "Rules", icon: faFilter },
-								{ id: "wallets", label: "Wallets", icon: faWallet },
-							] as const
-						).map((tab) => {
-							const active = activeTab === tab.id;
-							return (
-								<button
-									key={tab.id}
-									type="button"
-									role="tab"
-									aria-selected={active}
-									onClick={() => {
-										setActiveTab(tab.id);
-										setErrMsg(null);
-										setOkMsg(null);
-									}}
-									className={`ss-pressable ss-focus font-primary inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold ${
-										active
-											? "ss-chip-pop border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-											: "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
-									}`}
-								>
-									<FontAwesomeIcon icon={tab.icon} className="text-[11px]" />
-									<span>{tab.label}</span>
-								</button>
-							);
-						})}
+					<div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+						<GlassTabs
+							aria-label="Planning sections"
+							value={activeTab}
+							onValueChange={(next) => {
+								setActiveTab(next);
+								setErrMsg(null);
+								setOkMsg(null);
+							}}
+							size="md"
+							highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+							options={[
+								{
+									value: "periods",
+									label: "Limits",
+									icon: <FontAwesomeIcon icon={faWallet} className="text-[11px]" />,
+								},
+								{
+									value: "recurring",
+									label: "Recurring",
+									icon: <FontAwesomeIcon icon={faRepeat} className="text-[11px]" />,
+								},
+								{
+									value: "goals",
+									label: "Goals",
+									icon: <FontAwesomeIcon icon={faPiggyBank} className="text-[11px]" />,
+								},
+								{
+									value: "rules",
+									label: "Rules",
+									icon: <FontAwesomeIcon icon={faFilter} className="text-[11px]" />,
+								},
+								{
+									value: "wallets",
+									label: "Wallets",
+									icon: <FontAwesomeIcon icon={faWallet} className="text-[11px]" />,
+								},
+							]}
+						/>
 					</div>
 
 					{errMsg ? <ErrorState title="Planning action failed" description={errMsg} /> : null}
@@ -310,7 +320,11 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 
 					{activeTab === "periods" ? (
 						<div className="flex flex-col gap-4">
-							<div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs">
+							<GlassCard
+								tint={0.72}
+								blur={3}
+								className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-xs"
+							>
 								<div>
 									<p className="font-primary font-semibold text-[var(--text)]">
 										Active view: {preferences.budgetPeriodMode}
@@ -320,123 +334,122 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										{preferences.budgetRolloverEnabled ? "Enabled" : "Reset each cycle"}
 									</p>
 								</div>
-								<div className="flex flex-wrap gap-1.5">
-									{(["monthly", "weekly", "custom"] as BudgetPeriodMode[]).map((mode) => (
-										<button
-											key={mode}
-											type="button"
-											onClick={() => void updatePreferences({ budgetPeriodMode: mode })}
-											className={`ss-focus font-primary rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${
-												preferences.budgetPeriodMode === mode
-													? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-													: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-											}`}
-										>
-											{mode}
-										</button>
-									))}
-									<button
-										type="button"
-										onClick={() =>
-											void updatePreferences({
-												budgetRolloverEnabled: !preferences.budgetRolloverEnabled,
-											})
+								<div className="flex flex-wrap items-center gap-3">
+									<GlassTabs
+										aria-label="Budget period mode"
+										value={preferences.budgetPeriodMode}
+										onValueChange={(mode) =>
+											void updatePreferences({ budgetPeriodMode: mode as BudgetPeriodMode })
 										}
-										className="ss-focus font-primary rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text)]"
-									>
-										{preferences.budgetRolloverEnabled ? "Disable rollover" : "Enable rollover"}
-									</button>
+										size="sm"
+										highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+										options={[
+											{ value: "monthly", label: "Monthly" },
+											{ value: "weekly", label: "Weekly" },
+											{ value: "custom", label: "Custom" },
+										]}
+									/>
+									<Switch
+										size="sm"
+										label="Rollover"
+										checked={preferences.budgetRolloverEnabled}
+										onChange={(next) => void updatePreferences({ budgetRolloverEnabled: next })}
+									/>
 								</div>
-							</div>
+							</GlassCard>
 
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-								<form
-									onSubmit={(e) => {
-										e.preventDefault();
-										const minor = parseRupeesToPaise(weeklyDraft, { allowZero: true });
-										if (minor === null) {
-											setErrMsg("Enter a valid weekly cap.");
-											return;
-										}
-										void updatePreferences({ weeklyBudgetMinor: minor }).then(() =>
-											setOkMsg("Weekly cap saved."),
-										);
-									}}
-									className="ss-surface-secondary flex flex-col gap-2.5 rounded-2xl p-3.5"
-								>
-									<div className="flex items-center justify-between text-xs">
-										<span className="font-primary font-semibold uppercase text-[var(--text)]">
-											Weekly budget
-										</span>
-										<span className="tabular-nums text-[var(--text-muted)]">
-											Spent {formatPaise(summary?.weeklyExpenseTotalMinor ?? 0, currency)}
-										</span>
-									</div>
-									<AmountField
-										label="Weekly target"
-										value={weeklyDraft}
-										onChange={(e) => setWeeklyDraft(e.target.value)}
-										placeholder="2500"
-									/>
-									<PrimaryButton type="submit" size="sm">
-										Save weekly cap
-									</PrimaryButton>
-								</form>
+								<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+									<form
+										onSubmit={(e) => {
+											e.preventDefault();
+											const minor = parseRupeesToPaise(weeklyDraft, { allowZero: true });
+											if (minor === null) {
+												setErrMsg("Enter a valid weekly cap.");
+												return;
+											}
+											void updatePreferences({ weeklyBudgetMinor: minor }).then(() =>
+												setOkMsg("Weekly cap saved."),
+											);
+										}}
+										className="flex flex-col gap-2.5"
+									>
+										<div className="flex items-center justify-between text-xs">
+											<span className="font-primary font-semibold uppercase text-[var(--text)]">
+												Weekly budget
+											</span>
+											<span className="tabular-nums text-[var(--text-muted)]">
+												Spent {formatPaise(summary?.weeklyExpenseTotalMinor ?? 0, currency)}
+											</span>
+										</div>
+										<AmountField
+											label="Weekly target"
+											value={weeklyDraft}
+											onChange={(e) => setWeeklyDraft(e.target.value)}
+											placeholder="2500"
+										/>
+										<PrimaryButton type="submit" size="sm">
+											Save weekly cap
+										</PrimaryButton>
+									</form>
+								</GlassCard>
 
-								<form
-									onSubmit={(e) => {
-										e.preventDefault();
-										const minor = parseRupeesToPaise(customMinorDraft, { allowZero: true });
-										if (
-											minor === null ||
-											!isValidIsoDate(customStart) ||
-											!isValidIsoDate(customEnd) ||
-											customEnd < customStart
-										) {
-											setErrMsg("Check custom budget amount and dates.");
-											return;
-										}
-										void updatePreferences({
-											customBudgetMinor: minor,
-											customBudgetStart: customStart,
-											customBudgetEnd: customEnd,
-										}).then(() => setOkMsg("Custom period budget saved."));
-									}}
-									className="ss-surface-secondary flex flex-col gap-2.5 rounded-2xl p-3.5"
-								>
-									<div className="flex items-center justify-between text-xs">
-										<span className="font-primary font-semibold uppercase text-[var(--text)]">
-											Custom period
-										</span>
-										<span className="tabular-nums text-[var(--text-muted)]">
-											Spent {formatPaise(customRangeSpendMinor, currency)}
-										</span>
-									</div>
-									<div className="grid grid-cols-2 gap-2">
-										<DateInput
-											label="Start"
-											value={customStart}
-											onChange={(e) => setCustomStart(e.target.value)}
+								<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+									<form
+										onSubmit={(e) => {
+											e.preventDefault();
+											const minor = parseRupeesToPaise(customMinorDraft, { allowZero: true });
+											if (
+												minor === null ||
+												!isValidIsoDate(customStart) ||
+												!isValidIsoDate(customEnd) ||
+												customEnd < customStart
+											) {
+												setErrMsg("Check custom budget amount and dates.");
+												return;
+											}
+											void updatePreferences({
+												customBudgetMinor: minor,
+												customBudgetStart: customStart,
+												customBudgetEnd: customEnd,
+											}).then(() => setOkMsg("Custom period budget saved."));
+										}}
+										className="flex flex-col gap-2.5"
+									>
+										<div className="flex items-center justify-between text-xs">
+											<span className="font-primary font-semibold uppercase text-[var(--text)]">
+												Custom period
+											</span>
+											<span className="tabular-nums text-[var(--text-muted)]">
+												Spent {formatPaise(customRangeSpendMinor, currency)}
+											</span>
+										</div>
+										<div className="grid grid-cols-2 gap-2">
+											<DateInput
+												label="Start"
+												value={customStart}
+												onChange={(e) => setCustomStart(e.target.value)}
+											/>
+											<DateInput
+												label="End"
+												value={customEnd}
+												onChange={(e) => setCustomEnd(e.target.value)}
+											/>
+										</div>
+										<AmountField
+											label="Custom cap"
+											value={customMinorDraft}
+											onChange={(e) => setCustomMinorDraft(e.target.value)}
+											placeholder="5000"
 										/>
-										<DateInput
-											label="End"
-											value={customEnd}
-											onChange={(e) => setCustomEnd(e.target.value)}
-										/>
-									</div>
-									<AmountField
-										label="Custom cap"
-										value={customMinorDraft}
-										onChange={(e) => setCustomMinorDraft(e.target.value)}
-										placeholder="5000"
-									/>
-									<PrimaryButton type="submit" size="sm">
-										Save custom period
-									</PrimaryButton>
-								</form>
+										<PrimaryButton type="submit" size="sm">
+											Save custom period
+										</PrimaryButton>
+									</form>
+								</GlassCard>
 							</div>
 
-							<div className="ss-surface-secondary rounded-2xl p-3.5">
+							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
 								<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
 									Category budgets (monthly)
 								</p>
@@ -457,27 +470,23 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 									}}
 									className="mt-2.5 flex flex-wrap items-end gap-2"
 								>
-									<div className="min-w-32 flex-1">
-										<label
-											htmlFor={catSelId}
-											className="font-primary text-[11px] font-semibold uppercase text-[var(--text)]"
-										>
-											Category
-										</label>
-										<select
-											id={catSelId}
+									<div className="min-w-36 flex-1">
+										<GlassSelect
+											label={
+												<span className="font-primary text-[11px] font-semibold uppercase text-[var(--text)]">
+													Category
+												</span>
+											}
 											value={catTargetCat}
-											onChange={(e) => setCatTargetCat(e.target.value as ExpenseCategory)}
-											className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-										>
-											{EXPENSE_CATEGORIES.map((c) => (
-												<option key={c.id} value={c.id}>
-													{c.label}
-												</option>
-											))}
-										</select>
+											onValueChange={(val) => {
+												if (val) setCatTargetCat(val as ExpenseCategory);
+											}}
+											options={categorySelectOptions}
+											tempo="quick"
+											className="w-full"
+										/>
 									</div>
-									<div className="min-w-32 flex-1">
+									<div className="min-w-36 flex-1">
 										<AmountField
 											label="Cap (0 removes)"
 											value={catTargetDraft}
@@ -499,7 +508,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											return (
 												<div
 													key={cat}
-													className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs"
+													className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-2.5 text-xs"
 												>
 													<div className="flex items-center justify-between gap-2">
 														<span className="font-primary flex items-center gap-1.5 font-semibold text-[var(--text)]">
@@ -529,13 +538,17 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										})}
 									</div>
 								) : null}
-							</div>
+							</GlassCard>
 						</div>
 					) : null}
 
 					{activeTab === "recurring" ? (
 						<div className="flex flex-col gap-3">
-							<div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs">
+							<GlassCard
+								tint={0.72}
+								blur={3}
+								className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
+							>
 								<span className="text-[var(--text-muted)]">
 									Est. monthly recurring:{" "}
 									<strong className="tabular-nums text-[var(--text)]">
@@ -548,104 +561,102 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										{formatPaise(monthlySubEstMinor * 12, currency)}
 									</strong>
 								</span>
-							</div>
+							</GlassCard>
 
-							<form
-								onSubmit={(e) => {
-									e.preventDefault();
-									const minor = parseRupeesToPaise(rAmount);
-									if (!rName.trim() || minor === null || !isValidIsoDate(rStart)) {
-										setErrMsg("Enter schedule name, positive amount, and start date.");
-										return;
-									}
-									void postPlanning(
-										{
-											kind: "recurring",
-											name: rName.trim(),
-											amountMinor: minor,
-											category: rCat,
-											frequency: rFreq,
-											startDate: rStart,
-											isSubscription: true,
-											autoRecord: false,
-											reminderEnabled: true,
-										},
-										"Recurring schedule added.",
-									).then(() => {
-										setRName("");
-										setRAmount("");
-									});
-								}}
-								className="ss-surface-secondary grid grid-cols-1 gap-2.5 rounded-2xl p-3.5 sm:grid-cols-2"
-							>
-								<TextField
-									label="Bill or subscription"
-									value={rName}
-									onChange={(e) => setRName(e.target.value)}
-									placeholder="WiFi recharge, Spotify, Mess"
-								/>
-								<AmountField
-									label="Amount"
-									value={rAmount}
-									onChange={(e) => setRAmount(e.target.value)}
-									placeholder="499"
-								/>
-								<div>
-									<label
-										htmlFor={freqSelId}
-										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-									>
-										Frequency
-									</label>
-									<select
-										id={freqSelId}
+							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<form
+									onSubmit={(e) => {
+										e.preventDefault();
+										const minor = parseRupeesToPaise(rAmount);
+										if (!rName.trim() || minor === null || !isValidIsoDate(rStart)) {
+											setErrMsg("Enter schedule name, positive amount, and start date.");
+											return;
+										}
+										void postPlanning(
+											{
+												kind: "recurring",
+												name: rName.trim(),
+												amountMinor: minor,
+												category: rCat,
+												frequency: rFreq,
+												startDate: rStart,
+												isSubscription: true,
+												autoRecord: false,
+												reminderEnabled: true,
+											},
+											"Recurring schedule added.",
+										).then(() => {
+											setRName("");
+											setRAmount("");
+										});
+									}}
+									className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+								>
+									<TextField
+										label="Bill or subscription"
+										value={rName}
+										onChange={(e) => setRName(e.target.value)}
+										placeholder="WiFi recharge, Spotify, Mess"
+									/>
+									<AmountField
+										label="Amount"
+										value={rAmount}
+										onChange={(e) => setRAmount(e.target.value)}
+										placeholder="499"
+									/>
+									<GlassSelect
+										label={
+											<span className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
+												Frequency
+											</span>
+										}
 										value={rFreq}
-										onChange={(e) => setRFreq(e.target.value as typeof rFreq)}
-										className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-									>
-										<option value="daily">Daily</option>
-										<option value="weekly">Weekly</option>
-										<option value="monthly">Monthly</option>
-										<option value="yearly">Yearly</option>
-									</select>
-								</div>
-								<div>
-									<label
-										htmlFor={`${freqSelId}-cat`}
-										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-									>
-										Category
-									</label>
-									<select
-										id={`${freqSelId}-cat`}
+										onValueChange={(val) => {
+											if (val) setRFreq(val as typeof rFreq);
+										}}
+										options={[
+											{ value: "daily", label: "Daily" },
+											{ value: "weekly", label: "Weekly" },
+											{ value: "monthly", label: "Monthly" },
+											{ value: "yearly", label: "Yearly" },
+										]}
+										tempo="quick"
+										className="w-full"
+									/>
+									<GlassSelect
+										label={
+											<span className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
+												Category
+											</span>
+										}
 										value={rCat}
-										onChange={(e) => setRCat(e.target.value as ExpenseCategory)}
-										className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-									>
-										{EXPENSE_CATEGORIES.map((c) => (
-											<option key={c.id} value={c.id}>
-												{c.label}
-											</option>
-										))}
-									</select>
-								</div>
-								<DateInput
-									label="Next due date"
-									value={rStart}
-									onChange={(e) => setRStart(e.target.value)}
-								/>
-								<div className="sm:col-span-2">
-									<PrimaryButton type="submit" size="sm" disabled={busy}>
-										<FontAwesomeIcon icon={faPlus} className="text-xs" />
-										<span>Add schedule</span>
-									</PrimaryButton>
-								</div>
-							</form>
+										onValueChange={(val) => {
+											if (val) setRCat(val as ExpenseCategory);
+										}}
+										options={categorySelectOptions}
+										tempo="quick"
+										className="w-full"
+									/>
+									<DateInput
+										label="Next due date"
+										value={rStart}
+										onChange={(e) => setRStart(e.target.value)}
+									/>
+									<div className="flex items-end sm:col-span-2">
+										<PrimaryButton type="submit" size="sm" disabled={busy}>
+											<FontAwesomeIcon icon={faPlus} className="text-xs" />
+											<span>Add schedule</span>
+										</PrimaryButton>
+									</div>
+								</form>
+							</GlassCard>
 
 							{recurring.map((item) => (
-								<div
+								<GlassCard
 									key={item.id}
-									className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs"
+									tint={0.8}
+									blur={3}
+									className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
 								>
 									<div className="min-w-0">
 										<div className="flex items-center gap-2">
@@ -698,69 +709,69 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 										>
 											{item.status === "active" ? "Pause" : "Resume"}
 										</SecondaryButton>
-										<button
-											type="button"
-											aria-label={`Delete ${item.name}`}
+										<IconButton
+											icon={faTrash}
+											label={`Delete ${item.name}`}
+											size="sm"
 											onClick={() => void deletePlanning("recurring", item.id)}
-											className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--danger)]"
-										>
-											<FontAwesomeIcon icon={faTrash} className="text-[11px]" />
-										</button>
+										/>
 									</div>
-								</div>
+								</GlassCard>
 							))}
 						</div>
 					) : null}
 
 					{activeTab === "goals" ? (
 						<div className="flex flex-col gap-3">
-							<form
-								onSubmit={(e) => {
-									e.preventDefault();
-									const targetMinor = parseRupeesToPaise(gTarget);
-									if (!gName.trim() || targetMinor === null) {
-										setErrMsg("Enter a goal name and positive target amount.");
-										return;
-									}
-									void postPlanning(
-										{
-											kind: "goal",
-											name: gName.trim(),
-											targetMinor,
-											targetDate: gDate && isValidIsoDate(gDate) ? gDate : null,
-										},
-										"Savings goal created.",
-									).then(() => {
-										setGName("");
-										setGTarget("");
-										setGDate("");
-									});
-								}}
-								className="ss-surface-secondary grid grid-cols-1 gap-2.5 rounded-2xl p-3.5 sm:grid-cols-3"
-							>
-								<TextField
-									label="Goal name"
-									value={gName}
-									onChange={(e) => setGName(e.target.value)}
-									placeholder="Laptop fund"
-								/>
-								<AmountField
-									label="Target"
-									value={gTarget}
-									onChange={(e) => setGTarget(e.target.value)}
-									placeholder="25000"
-								/>
-								<DateInput
-									label="Target date (opt)"
-									value={gDate}
-									onChange={(e) => setGDate(e.target.value)}
-								/>
-								<div className="sm:col-span-3">
-									<PrimaryButton type="submit" size="sm" disabled={busy}>
-										Add savings goal
-									</PrimaryButton>
-								</div>
-							</form>
+							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<form
+									onSubmit={(e) => {
+										e.preventDefault();
+										const targetMinor = parseRupeesToPaise(gTarget);
+										if (!gName.trim() || targetMinor === null) {
+											setErrMsg("Enter a goal name and positive target amount.");
+											return;
+										}
+										void postPlanning(
+											{
+												kind: "goal",
+												name: gName.trim(),
+												targetMinor,
+												targetDate: gDate && isValidIsoDate(gDate) ? gDate : null,
+											},
+											"Savings goal created.",
+										).then(() => {
+											setGName("");
+											setGTarget("");
+											setGDate("");
+										});
+									}}
+									className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+								>
+									<TextField
+										label="Goal name"
+										value={gName}
+										onChange={(e) => setGName(e.target.value)}
+										placeholder="Laptop fund"
+									/>
+									<AmountField
+										label="Target"
+										value={gTarget}
+										onChange={(e) => setGTarget(e.target.value)}
+										placeholder="25000"
+									/>
+									<DateInput
+										label="Target date (opt)"
+										value={gDate}
+										onChange={(e) => setGDate(e.target.value)}
+									/>
+									<div className="sm:col-span-3">
+										<PrimaryButton type="submit" size="sm" disabled={busy}>
+											Add savings goal
+										</PrimaryButton>
+									</div>
+								</form>
+							</GlassCard>
 
 							{goals.map((goal) => {
 								const pct = Math.min(
@@ -768,10 +779,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 									Math.round((goal.contributedMinor * 100) / goal.targetMinor),
 								);
 								return (
-									<div
-										key={goal.id}
-										className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs"
-									>
+									<GlassCard key={goal.id} tint={0.8} blur={3} className="rounded-2xl p-3 text-xs">
 										<div className="flex flex-wrap items-center justify-between gap-2">
 											<div>
 												<p className="font-primary font-semibold text-[var(--text)]">{goal.name}</p>
@@ -793,14 +801,12 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												>
 													+ ₹500
 												</SecondaryButton>
-												<button
-													type="button"
-													aria-label={`Delete ${goal.name}`}
+												<IconButton
+													icon={faTrash}
+													label={`Delete ${goal.name}`}
+													size="sm"
 													onClick={() => void deletePlanning("goal", goal.id)}
-													className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--danger)]"
-												>
-													<FontAwesomeIcon icon={faTrash} className="text-[11px]" />
-												</button>
+												/>
 											</div>
 										</div>
 										<div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
@@ -809,7 +815,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												style={{ width: `${pct}%` }}
 											/>
 										</div>
-									</div>
+									</GlassCard>
 								);
 							})}
 						</div>
@@ -821,57 +827,55 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								Deterministic rules match keywords in natural-language and voice notes before
 								calling Gemini.
 							</p>
-							<form
-								onSubmit={(e) => {
-									e.preventDefault();
-									if (ruleKeyword.trim().length < 2) {
-										setErrMsg("Keyword must be at least 2 characters.");
-										return;
-									}
-									void postPlanning(
-										{ kind: "rule", keyword: ruleKeyword.trim(), category: ruleCat },
-										`Rule saved: "${ruleKeyword.trim()}" → ${ruleCat}`,
-									).then(() => setRuleKeyword(""));
-								}}
-								className="ss-surface-secondary flex flex-wrap items-end gap-2 rounded-2xl p-3.5"
-							>
-								<div className="min-w-36 flex-1">
-									<TextField
-										label="Contains keyword"
-										value={ruleKeyword}
-										onChange={(e) => setRuleKeyword(e.target.value)}
-										placeholder="uber, blinkit, mess"
-									/>
-								</div>
-								<div className="min-w-32 flex-1">
-									<label
-										htmlFor={ruleSelId}
-										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-									>
-										Category
-									</label>
-									<select
-										id={ruleSelId}
-										value={ruleCat}
-										onChange={(e) => setRuleCat(e.target.value as ExpenseCategory)}
-										className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-									>
-										{EXPENSE_CATEGORIES.map((c) => (
-											<option key={c.id} value={c.id}>
-												{c.label}
-											</option>
-										))}
-									</select>
-								</div>
-								<PrimaryButton type="submit" size="sm" disabled={busy}>
-									Add rule
-								</PrimaryButton>
-							</form>
+							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<form
+									onSubmit={(e) => {
+										e.preventDefault();
+										if (ruleKeyword.trim().length < 2) {
+											setErrMsg("Keyword must be at least 2 characters.");
+											return;
+										}
+										void postPlanning(
+											{ kind: "rule", keyword: ruleKeyword.trim(), category: ruleCat },
+											`Rule saved: "${ruleKeyword.trim()}" → ${ruleCat}`,
+										).then(() => setRuleKeyword(""));
+									}}
+									className="flex flex-wrap items-end gap-2"
+								>
+									<div className="min-w-36 flex-1">
+										<TextField
+											label="Contains keyword"
+											value={ruleKeyword}
+											onChange={(e) => setRuleKeyword(e.target.value)}
+											placeholder="uber, blinkit, mess"
+										/>
+									</div>
+									<div className="min-w-36 flex-1">
+										<GlassSelect
+											label={
+												<span className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
+													Category
+												</span>
+											}
+											value={ruleCat}
+											onValueChange={(val) => {
+												if (val) setRuleCat(val as ExpenseCategory);
+											}}
+											options={categorySelectOptions}
+											tempo="quick"
+											className="w-full"
+										/>
+									</div>
+									<PrimaryButton type="submit" size="sm" disabled={busy}>
+										Add rule
+									</PrimaryButton>
+								</form>
+							</GlassCard>
 							<div className="flex flex-wrap gap-1.5">
 								{rules.map((rule) => (
 									<span
 										key={rule.id}
-										className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs"
+										className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 text-xs backdrop-blur-sm"
 									>
 										<span>
 											<strong>{rule.keyword}</strong> → {rule.category}
@@ -880,7 +884,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											type="button"
 											aria-label={`Remove rule ${rule.keyword}`}
 											onClick={() => void deletePlanning("rule", rule.id)}
-											className="text-[var(--text-muted)] hover:text-[var(--danger)]"
+											className="cursor-pointer text-[var(--text-muted)] hover:text-[var(--danger)]"
 										>
 											×
 										</button>
@@ -896,67 +900,71 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								Track Cash, UPI, or Bank balances separately. Internal transfers never inflate
 								expenditures.
 							</p>
-							<form
-								onSubmit={(e) => {
-									e.preventDefault();
-									const minor = parseRupeesToPaise(wBal, { allowZero: true });
-									if (!wName.trim() || minor === null) {
-										setErrMsg("Enter wallet name and valid starting balance.");
-										return;
-									}
-									void postPlanning(
-										{ kind: "wallet", name: wName.trim(), kindType: wKind, balanceMinor: minor },
-										`Added ${wName.trim()} wallet.`,
-									).then(() => {
-										setWName("");
-										setWBal("");
-									});
-								}}
-								className="ss-surface-secondary grid grid-cols-1 gap-2.5 rounded-2xl p-3.5 sm:grid-cols-3"
-							>
-								<TextField
-									label="Wallet name"
-									value={wName}
-									onChange={(e) => setWName(e.target.value)}
-									placeholder="UPI / Cash"
-								/>
-								<div>
-									<label
-										htmlFor={wKindId}
-										className="font-primary text-xs font-semibold uppercase text-[var(--text)]"
-									>
-										Type
-									</label>
-									<select
-										id={wKindId}
+							<GlassCard tint={0.72} blur={3} className="rounded-2xl p-3.5">
+								<form
+									onSubmit={(e) => {
+										e.preventDefault();
+										const minor = parseRupeesToPaise(wBal, { allowZero: true });
+										if (!wName.trim() || minor === null) {
+											setErrMsg("Enter wallet name and valid starting balance.");
+											return;
+										}
+										void postPlanning(
+											{ kind: "wallet", name: wName.trim(), kindType: wKind, balanceMinor: minor },
+											`Added ${wName.trim()} wallet.`,
+										).then(() => {
+											setWName("");
+											setWBal("");
+										});
+									}}
+									className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+								>
+									<TextField
+										label="Wallet name"
+										value={wName}
+										onChange={(e) => setWName(e.target.value)}
+										placeholder="UPI / Cash"
+									/>
+									<GlassSelect
+										label={
+											<span className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
+												Type
+											</span>
+										}
 										value={wKind}
-										onChange={(e) => setWKind(e.target.value as typeof wKind)}
-										className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)]"
-									>
-										<option value="upi">UPI</option>
-										<option value="cash">Cash</option>
-										<option value="bank">Bank</option>
-										<option value="card">Card</option>
-									</select>
-								</div>
-								<AmountField
-									label="Balance"
-									value={wBal}
-									onChange={(e) => setWBal(e.target.value)}
-									placeholder="1500"
-								/>
-								<div className="sm:col-span-3">
-									<PrimaryButton type="submit" size="sm" disabled={busy}>
-										Add wallet
-									</PrimaryButton>
-								</div>
-							</form>
+										onValueChange={(val) => {
+											if (val) setWKind(val as typeof wKind);
+										}}
+										options={[
+											{ value: "upi", label: "UPI" },
+											{ value: "cash", label: "Cash" },
+											{ value: "bank", label: "Bank" },
+											{ value: "card", label: "Card" },
+										]}
+										tempo="quick"
+										className="w-full"
+									/>
+									<AmountField
+										label="Balance"
+										value={wBal}
+										onChange={(e) => setWBal(e.target.value)}
+										placeholder="1500"
+									/>
+									<div className="sm:col-span-3">
+										<PrimaryButton type="submit" size="sm" disabled={busy}>
+											Add wallet
+										</PrimaryButton>
+									</div>
+								</form>
+							</GlassCard>
 
 							<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 								{wallets.accounts.map((acc) => (
-									<div
+									<GlassCard
 										key={acc.id}
-										className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs"
+										tint={0.8}
+										blur={3}
+										className="flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs"
 									>
 										<div>
 											<p className="font-primary font-semibold text-[var(--text)]">
@@ -969,83 +977,81 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 												{formatPaise(acc.balanceMinor, currency)}
 											</p>
 										</div>
-										<button
-											type="button"
-											aria-label={`Delete ${acc.name}`}
+										<IconButton
+											icon={faTrash}
+											label={`Delete ${acc.name}`}
+											size="sm"
 											onClick={() => void deletePlanning("wallet", acc.id)}
-											className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--danger)]"
-										>
-											<FontAwesomeIcon icon={faTrash} className="text-[11px]" />
-										</button>
-									</div>
+										/>
+									</GlassCard>
 								))}
 							</div>
 
 							{wallets.accounts.length >= 2 ? (
-								<form
-									onSubmit={(e) => {
-										e.preventDefault();
-										const minor = parseRupeesToPaise(txAmount);
-										if (!txFrom || !txTo || txFrom === txTo || minor === null) {
-											setErrMsg("Select two different wallets and a positive transfer amount.");
-											return;
-										}
-										void postPlanning(
-											{
-												kind: "transfer",
-												fromAccountId: txFrom,
-												toAccountId: txTo,
-												amountMinor: minor,
-												transferDate: todayDate,
-											},
-											"Internal transfer recorded (excluded from spending).",
-										).then(() => setTxAmount(""));
-									}}
-									className="flex flex-wrap items-end gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs"
-								>
-									<select
-										aria-label="From wallet"
-										value={txFrom}
-										onChange={(e) => setTxFrom(e.target.value)}
-										className="min-h-10 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3"
+								<GlassCard tint={0.76} blur={3} className="rounded-2xl p-3 text-xs">
+									<form
+										onSubmit={(e) => {
+											e.preventDefault();
+											const minor = parseRupeesToPaise(txAmount);
+											if (!txFrom || !txTo || txFrom === txTo || minor === null) {
+												setErrMsg("Select two different wallets and a positive transfer amount.");
+												return;
+											}
+											void postPlanning(
+												{
+													kind: "transfer",
+													fromAccountId: txFrom,
+													toAccountId: txTo,
+													amountMinor: minor,
+													transferDate: todayDate,
+												},
+												"Internal transfer recorded (excluded from spending).",
+											).then(() => setTxAmount(""));
+										}}
+										className="flex flex-wrap items-end gap-2"
 									>
-										<option value="">From...</option>
-										{wallets.accounts.map((a) => (
-											<option key={a.id} value={a.id}>
-												{a.name}
-											</option>
-										))}
-									</select>
-									<select
-										aria-label="To wallet"
-										value={txTo}
-										onChange={(e) => setTxTo(e.target.value)}
-										className="min-h-10 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3"
-									>
-										<option value="">To...</option>
-										{wallets.accounts.map((a) => (
-											<option key={a.id} value={a.id}>
-												{a.name}
-											</option>
-										))}
-									</select>
-									<input
-										type="text"
-										inputMode="decimal"
-										value={txAmount}
-										onChange={(e) => setTxAmount(e.target.value)}
-										placeholder="₹ Amount"
-										className="min-h-10 w-24 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3"
-									/>
-									<SecondaryButton type="submit" size="sm" disabled={busy}>
-										Transfer
-									</SecondaryButton>
-								</form>
+										<div className="min-w-32 flex-1">
+											<GlassSelect
+												label={<span className="sr-only">From wallet</span>}
+												placeholder="From..."
+												value={txFrom || null}
+												onValueChange={(val) => setTxFrom(val ?? "")}
+												options={wallets.accounts.map((a) => ({ value: a.id, label: a.name }))}
+												tempo="quick"
+												className="w-full"
+											/>
+										</div>
+										<div className="min-w-32 flex-1">
+											<GlassSelect
+												label={<span className="sr-only">To wallet</span>}
+												placeholder="To..."
+												value={txTo || null}
+												onValueChange={(val) => setTxTo(val ?? "")}
+												options={wallets.accounts.map((a) => ({ value: a.id, label: a.name }))}
+												tempo="quick"
+												className="w-full"
+											/>
+										</div>
+										<GlassInput
+											size="md"
+											type="text"
+											inputMode="decimal"
+											clearable={false}
+											value={txAmount}
+											onChange={(e) => setTxAmount(e.target.value)}
+											placeholder="₹ Amount"
+											className="w-28"
+										/>
+										<SecondaryButton type="submit" size="sm" disabled={busy}>
+											Transfer
+										</SecondaryButton>
+									</form>
+								</GlassCard>
 							) : null}
 						</div>
 					) : null}
 				</div>
 			) : null}
-		</section>
+		</GlassCard>
 	);
 }

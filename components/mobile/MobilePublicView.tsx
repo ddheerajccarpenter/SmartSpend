@@ -17,6 +17,13 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+	GlassBadge,
+	GlassButton,
+	GlassCard,
+	GlassLayer,
+	GlassTabs,
+} from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 
 export type MobilePublicRoute = "/" | "/about" | "/how-it-works" | "/auth";
@@ -32,7 +39,11 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 		}`;
 
 	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur-sm">
+		<header
+			data-glass-host=""
+			className="sticky top-0 z-30 border-b border-black/8 bg-white/75 backdrop-blur-md dark:border-white/12 dark:bg-neutral-900/70"
+		>
+			<GlassLayer material="clear" tint={0.76} blur={8} live swell={false} />
 			<div className="flex h-14 items-center justify-between gap-2 px-4">
 				<Link href="/" aria-label="SmartSpend Home" className="ss-focus shrink-0 rounded-full">
 					<BrandMark compact showWordmark={false} />
@@ -41,12 +52,15 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 				<div className="flex items-center gap-1.5">
 					<ThemeToggle variant="compact" />
 					{activeRoute !== "/auth" ? (
-						<Link
-							href="/auth"
-							className="ss-pressable ss-focus font-primary inline-flex min-h-10 items-center rounded-full border border-[var(--accent)] bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-fg)]"
+						<GlassButton
+							asChild
+							material="tinted"
+							size="sm"
+							tempo="quick"
+							className="font-primary !h-10 bg-[var(--accent)] px-3.5 text-xs text-[var(--accent-fg)]"
 						>
-							Sign In
-						</Link>
+							<Link href="/auth">Sign In</Link>
+						</GlassButton>
 					) : null}
 					<IconButton
 						icon={menuOpen ? faXmark : faBars}
@@ -59,45 +73,44 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 			</div>
 
 			{menuOpen ? (
-				<nav
-					aria-label="Phone navigation menu"
-					className="ss-dropdown-enter border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
-				>
-					<div className="flex flex-col gap-1">
-						<Link
-							href="/"
-							aria-current={activeRoute === "/" ? "page" : undefined}
-							onClick={() => setMenuOpen(false)}
-							className={drawerLinkClass(activeRoute === "/")}
-						>
-							Home
-						</Link>
-						<Link
-							href="/about"
-							aria-current={activeRoute === "/about" ? "page" : undefined}
-							onClick={() => setMenuOpen(false)}
-							className={drawerLinkClass(activeRoute === "/about")}
-						>
-							About
-						</Link>
-						<Link
-							href="/how-it-works"
-							aria-current={activeRoute === "/how-it-works" ? "page" : undefined}
-							onClick={() => setMenuOpen(false)}
-							className={drawerLinkClass(activeRoute === "/how-it-works")}
-						>
-							How It Works
-						</Link>
-						<Link
-							href="/auth"
-							aria-current={activeRoute === "/auth" ? "page" : undefined}
-							onClick={() => setMenuOpen(false)}
-							className={drawerLinkClass(activeRoute === "/auth")}
-						>
-							Sign In / Up
-						</Link>
-					</div>
-				</nav>
+				<div className="px-4 pb-3 pt-1">
+					<GlassCard tint={0.86} blur={8} className="ss-dropdown-enter rounded-3xl p-2">
+						<nav aria-label="Phone navigation menu" className="flex flex-col gap-1">
+							<Link
+								href="/"
+								aria-current={activeRoute === "/" ? "page" : undefined}
+								onClick={() => setMenuOpen(false)}
+								className={drawerLinkClass(activeRoute === "/")}
+							>
+								Home
+							</Link>
+							<Link
+								href="/about"
+								aria-current={activeRoute === "/about" ? "page" : undefined}
+								onClick={() => setMenuOpen(false)}
+								className={drawerLinkClass(activeRoute === "/about")}
+							>
+								About
+							</Link>
+							<Link
+								href="/how-it-works"
+								aria-current={activeRoute === "/how-it-works" ? "page" : undefined}
+								onClick={() => setMenuOpen(false)}
+								className={drawerLinkClass(activeRoute === "/how-it-works")}
+							>
+								How It Works
+							</Link>
+							<Link
+								href="/auth"
+								aria-current={activeRoute === "/auth" ? "page" : undefined}
+								onClick={() => setMenuOpen(false)}
+								className={drawerLinkClass(activeRoute === "/auth")}
+							>
+								Sign In / Up
+							</Link>
+						</nav>
+					</GlassCard>
+				</div>
 			) : null}
 		</header>
 	);
@@ -111,12 +124,12 @@ function MobilePublicFrame({
 	children: ReactNode;
 }) {
 	return (
-		<div className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--text)]">
+		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<MobilePublicHeader activeRoute={activeRoute} />
 
 			<main className="ss-page-enter w-full min-w-0 flex-1 px-4 pb-10">{children}</main>
 
-			<footer className="border-t border-[var(--border)]">
+			<footer className="border-t border-[var(--border)] bg-white/40 backdrop-blur-sm dark:bg-neutral-950/40">
 				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
 					<div className="flex flex-wrap items-center gap-3">
@@ -152,36 +165,23 @@ export function MobilePublicView() {
 					Track daily expenses in seconds. Keep your monthly budget clear.
 				</p>
 
-				<div className="mt-5 flex items-center justify-center gap-2.5">
-					<button
-						type="button"
-						aria-pressed={infoTab === "why"}
-						onClick={() => setInfoTab("why")}
-						className={`ss-pressable ss-focus font-primary min-h-10 rounded-full border px-5 text-xs font-semibold ${
-							infoTab === "why"
-								? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-								: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-						}`}
-					>
-						Why...
-					</button>
-					<button
-						type="button"
-						aria-pressed={infoTab === "how"}
-						onClick={() => setInfoTab("how")}
-						className={`ss-pressable ss-focus font-primary min-h-10 rounded-full border px-5 text-xs font-semibold ${
-							infoTab === "how"
-								? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-								: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-						}`}
-					>
-						How...
-					</button>
+				<div className="mt-5 flex justify-center">
+					<GlassTabs
+						aria-label="Why or how SmartSpend works"
+						value={infoTab}
+						onValueChange={setInfoTab}
+						size="lg"
+						highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+						options={[
+							{ value: "why", label: "Why..." },
+							{ value: "how", label: "How..." },
+						]}
+					/>
 				</div>
 
-				<div
+				<GlassCard
 					key={infoTab}
-					className="ss-surface ss-row-enter mx-auto mt-4 max-w-sm rounded-2xl p-4 text-left"
+					className="ss-row-enter mx-auto mt-4 max-w-sm rounded-3xl p-4 text-left"
 				>
 					{infoTab === "why" ? (
 						<>
@@ -217,64 +217,70 @@ export function MobilePublicView() {
 							</Link>
 						</>
 					)}
-				</div>
+				</GlassCard>
 			</section>
 
 			<section className="py-4">
-				<div
-					aria-label="Phone app structure preview"
-					className="ss-surface mx-auto max-w-xs rounded-3xl p-4"
-				>
-					<div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-						<BrandMark compact showWordmark={false} />
-						<span className="font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
-							Preview
-						</span>
-					</div>
-
-					<div className="mt-3.5 flex flex-col gap-2.5">
-						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-							<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
-								<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
-								<span className="font-primary uppercase">Expense entry</span>
-							</div>
-							<p className="mt-1 text-[11px] text-[var(--text-muted)]">
-								Text to add daily expenses
-							</p>
+				<div className="relative mx-auto max-w-xs">
+					<GlassCard aria-label="Phone app structure preview" className="rounded-[28px] p-4">
+						<div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+							<BrandMark compact showWordmark={false} />
+							<span className="font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+								Preview
+							</span>
 						</div>
 
-						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-							<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
-								<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
-								<span className="font-primary uppercase">Voice entry</span>
-							</div>
-							<p className="mt-1 text-[11px] text-[var(--text-muted)]">
-								Speak in English or Hinglish
-							</p>
-						</div>
+						<div className="mt-3.5 flex flex-col gap-2.5">
+							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
+									<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
+									<span className="font-primary uppercase">Expense entry</span>
+								</div>
+								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
+									Text to add daily expenses
+								</p>
+							</GlassCard>
 
-						<div className="ss-card-interactive rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-							<div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text)]">
-								<span className="inline-flex items-center gap-1.5">
-									<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
-									<span className="font-primary uppercase">Safe to spend</span>
-								</span>
-								<span className="text-[10px] font-medium text-[var(--text-muted)]">
-									Set your budget
-								</span>
-							</div>
+							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
+									<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
+									<span className="font-primary uppercase">Voice entry</span>
+								</div>
+								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
+									Speak in English or Hinglish
+								</p>
+							</GlassCard>
+
+							<GlassCard tint={0.68} blur={3} className="rounded-2xl p-3">
+								<div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text)]">
+									<span className="inline-flex items-center gap-1.5">
+										<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
+										<span className="font-primary uppercase">Safe to spend</span>
+									</span>
+									<span className="text-[10px] font-medium text-[var(--text-muted)]">
+										Set your budget
+									</span>
+								</div>
+							</GlassCard>
 						</div>
-					</div>
+					</GlassCard>
+					<GlassBadge className="absolute -right-2 -top-2.5 bg-[#0a6cff] text-white">
+						Voice AI
+					</GlassBadge>
 				</div>
 
 				<div className="mt-6 flex justify-center">
-					<Link
-						href="/auth"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-6 text-xs font-semibold text-[var(--accent-fg)]"
+					<GlassButton
+						asChild
+						material="tinted"
+						size="lg"
+						tempo="quick"
+						icon={<FontAwesomeIcon icon={faArrowRight} className="text-xs" />}
+						iconPosition="end"
+						className="font-primary bg-[var(--accent)] px-6 text-xs text-[var(--accent-fg)]"
 					>
-						<span>Get started</span>
-						<FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-					</Link>
+						<Link href="/auth">Get started</Link>
+					</GlassButton>
 				</div>
 			</section>
 		</MobilePublicFrame>
@@ -316,7 +322,7 @@ export function MobileAboutView() {
 
 				<div className="mt-5 flex flex-col gap-3">
 					{MOBILE_ABOUT_PILLARS.map((item) => (
-						<div key={item.title} className="ss-surface rounded-2xl p-4">
+						<GlassCard key={item.title} className="rounded-2xl p-4">
 							<div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
 								<FontAwesomeIcon icon={item.icon} />
 								<h2 className="font-primary uppercase">{item.title}</h2>
@@ -324,24 +330,31 @@ export function MobileAboutView() {
 							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
 								{item.description}
 							</p>
-						</div>
+						</GlassCard>
 					))}
 				</div>
 
 				<div className="mt-6 flex flex-col gap-2.5">
-					<Link
-						href="/auth"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-6 text-xs font-semibold text-[var(--accent-fg)]"
+					<GlassButton
+						asChild
+						material="tinted"
+						size="lg"
+						tempo="quick"
+						icon={<FontAwesomeIcon icon={faArrowRight} className="text-xs" />}
+						className="font-primary w-full bg-[var(--accent)] text-xs text-[var(--accent-fg)]"
 					>
-						<span>Get started</span>
-						<FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-					</Link>
-					<Link
-						href="/how-it-works"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-xs font-semibold text-[var(--text)]"
+						<Link href="/auth">Get started</Link>
+					</GlassButton>
+					<GlassButton
+						asChild
+						material="clear"
+						tint={0.68}
+						size="lg"
+						tempo="quick"
+						className="font-primary w-full text-xs"
 					>
-						See how it works
-					</Link>
+						<Link href="/how-it-works">See how it works</Link>
+					</GlassButton>
 				</div>
 			</section>
 		</MobilePublicFrame>
@@ -382,7 +395,7 @@ export function MobileHowItWorksView() {
 
 				<div className="mt-5 flex flex-col gap-3">
 					{MOBILE_STEPS.map((item) => (
-						<div key={item.step} className="ss-surface rounded-2xl p-4">
+						<GlassCard key={item.step} className="rounded-2xl p-4">
 							<div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
 								<FontAwesomeIcon icon={item.icon} />
 								<span className="font-display text-base font-bold text-[var(--text)]">
@@ -392,24 +405,31 @@ export function MobileHowItWorksView() {
 							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
 								{item.description}
 							</p>
-						</div>
+						</GlassCard>
 					))}
 				</div>
 
 				<div className="mt-6 flex flex-col gap-2.5">
-					<Link
-						href="/auth"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-6 text-xs font-semibold text-[var(--accent-fg)]"
+					<GlassButton
+						asChild
+						material="tinted"
+						size="lg"
+						tempo="quick"
+						icon={<FontAwesomeIcon icon={faArrowRight} className="text-xs" />}
+						className="font-primary w-full bg-[var(--accent)] text-xs text-[var(--accent-fg)]"
 					>
-						<span>Get started</span>
-						<FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-					</Link>
-					<Link
-						href="/about"
-						className="ss-pressable ss-focus font-primary inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-xs font-semibold text-[var(--text)]"
+						<Link href="/auth">Get started</Link>
+					</GlassButton>
+					<GlassButton
+						asChild
+						material="clear"
+						tint={0.68}
+						size="lg"
+						tempo="quick"
+						className="font-primary w-full text-xs"
 					>
-						About SmartSpend
-					</Link>
+						<Link href="/about">About SmartSpend</Link>
+					</GlassButton>
 				</div>
 			</section>
 		</MobilePublicFrame>

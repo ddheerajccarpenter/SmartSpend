@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
+import { GlassCard } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 import { EmptyState, StatusPill } from "@/components/ui/States";
 
@@ -27,7 +28,7 @@ export function FinancialSummaryCard({
 	action,
 }: FinancialSummaryCardProps) {
 	return (
-		<section className="ss-surface rounded-3xl p-5 sm:p-6">
+		<GlassCard className="rounded-[28px] p-5 sm:p-6">
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<p className="font-primary text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -46,7 +47,7 @@ export function FinancialSummaryCard({
 				</div>
 				{action ? <div className="shrink-0">{action}</div> : null}
 			</div>
-		</section>
+		</GlassCard>
 	);
 }
 
@@ -71,7 +72,7 @@ export function BudgetProgress({
 				: { label: "Within budget", color: "#39865c" };
 
 	return (
-		<div className="ss-surface rounded-2xl p-4">
+		<GlassCard className="rounded-2xl p-4">
 			<div className="flex items-center justify-between gap-3">
 				<span className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
 					{label}
@@ -86,7 +87,7 @@ export function BudgetProgress({
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={hasValue ? clamped : undefined}
-				className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
+				className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]/90"
 			>
 				{hasValue ? (
 					<div
@@ -99,7 +100,7 @@ export function BudgetProgress({
 				) : null}
 			</div>
 			{!hasValue ? <p className="mt-2 text-xs text-[var(--text-muted)]">{emptyText}</p> : null}
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -112,7 +113,7 @@ type SummaryMetricProps = {
 
 export function SummaryMetric({ label, value, emptyLabel = "—", icon }: SummaryMetricProps) {
 	return (
-		<div className="ss-surface min-w-0 rounded-2xl p-3.5 sm:p-4">
+		<GlassCard className="min-w-0 rounded-2xl p-3.5 sm:p-4">
 			<div className="flex items-center justify-between gap-2">
 				<span className="font-primary truncate text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
 					{label}
@@ -126,7 +127,7 @@ export function SummaryMetric({ label, value, emptyLabel = "—", icon }: Summar
 			<p className="font-display tabular-nums mt-2 truncate text-lg font-bold text-[var(--text)] sm:text-xl">
 				{value ?? emptyLabel}
 			</p>
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -150,11 +151,15 @@ export function TransactionRow({
 	onDelete,
 }: TransactionRowProps) {
 	return (
-		<div className="ss-surface ss-card-interactive ss-row-enter flex w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+		<GlassCard
+			tint={0.82}
+			blur={3.5}
+			className="ss-row-enter flex w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3"
+		>
 			<div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
 				<span
 					aria-hidden="true"
-					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--text)] sm:h-10 sm:w-10 sm:text-sm"
+					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 text-xs text-[var(--text)] sm:h-10 sm:w-10 sm:text-sm"
 				>
 					<FontAwesomeIcon icon={icon} />
 				</span>
@@ -177,7 +182,7 @@ export function TransactionRow({
 					<IconButton icon={faTrash} label={`Delete ${description}`} size="sm" onClick={onDelete} />
 				) : null}
 			</div>
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -207,11 +212,15 @@ export function CommitmentRow({
 	busy = false,
 }: CommitmentRowProps) {
 	return (
-		<div className="ss-surface ss-card-interactive ss-row-enter flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+		<GlassCard
+			tint={0.82}
+			blur={3.5}
+			className="ss-row-enter flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3"
+		>
 			<div className="flex min-w-0 items-center gap-3">
 				<span
 					aria-hidden="true"
-					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--text)]"
+					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 text-xs text-[var(--text)]"
 				>
 					<FontAwesomeIcon icon={icon} />
 				</span>
@@ -265,7 +274,7 @@ export function CommitmentRow({
 					/>
 				) : null}
 			</div>
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -287,7 +296,7 @@ export function CategoryChartContainer({
 	children,
 }: CategoryChartContainerProps) {
 	return (
-		<section className="ss-surface rounded-3xl p-5">
+		<GlassCard className="rounded-[28px] p-5">
 			<div className="mb-4 border-b border-[var(--border)] pb-3">
 				<h3 className="font-primary text-xs font-bold uppercase tracking-wide text-[var(--text)]">
 					{title}
@@ -299,6 +308,6 @@ export function CategoryChartContainer({
 			) : (
 				<EmptyState icon={faChartSimple} title={emptyTitle} description={emptyDescription} />
 			)}
-		</section>
+		</GlassCard>
 	);
 }

@@ -6,7 +6,8 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useId } from "react";
 import type { FormEvent } from "react";
-import { IconButton } from "@/components/ui/Buttons";
+import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
+import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton, StatusPill } from "@/components/ui/States";
 
 type AssistantInputProps = {
@@ -32,12 +33,14 @@ export function AssistantInput({
 
 	return (
 		<form
+			data-glass-host=""
 			onSubmit={(event) => {
 				event.preventDefault();
 				onSubmit?.(event);
 			}}
-			className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]"
+			className="flex items-center gap-2 rounded-full border border-black/10 bg-white/70 p-1.5 pl-4 shadow-sm backdrop-blur-md focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] dark:border-white/15 dark:bg-neutral-900/70"
 		>
+			<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
 			<span aria-hidden="true" className="text-xs text-[var(--text-muted)]">
 				<FontAwesomeIcon icon={faWandMagicSparkles} />
 			</span>
@@ -54,13 +57,9 @@ export function AssistantInput({
 				className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
 			/>
 			{loading && onCancel ? (
-				<button
-					type="button"
-					onClick={onCancel}
-					className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-semibold text-[var(--text)]"
-				>
+				<SecondaryButton size="sm" onClick={onCancel}>
 					Cancel
-				</button>
+				</SecondaryButton>
 			) : (
 				<IconButton
 					type="submit"
@@ -89,18 +88,20 @@ export function SuggestionChip({
 	disabled = false,
 }: SuggestionChipProps) {
 	return (
-		<button
+		<GlassButton
 			type="button"
+			material={selected ? "tinted" : "clear"}
+			tint={0.68}
+			size="sm"
+			tempo="quick"
 			disabled={disabled}
 			onClick={() => onSelect(label)}
-			className={`ss-pressable ss-focus min-h-10 rounded-full border px-3.5 py-1.5 text-left text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-				selected
-					? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-					: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
+			className={`min-h-10 px-3.5 py-1.5 text-left text-xs font-medium ${
+				selected ? "bg-[var(--accent)] text-[var(--accent-fg)]" : ""
 			}`}
 		>
 			{label}
-		</button>
+		</GlassButton>
 	);
 }
 
@@ -128,7 +129,7 @@ export function InsightCard({
 	onRefresh,
 }: InsightCardProps) {
 	return (
-		<div className="ss-surface rounded-2xl p-4">
+		<GlassCard className="rounded-[28px] p-4 sm:p-5">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<p className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]">
 					{title}
@@ -181,7 +182,7 @@ export function InsightCard({
 					) : null}
 				</>
 			)}
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -193,11 +194,14 @@ type AssistantMessageProps = {
 
 export function AssistantMessage({ role, content, highlights }: AssistantMessageProps) {
 	return (
-		<div
-			className={`ss-row-enter rounded-2xl border p-3.5 text-xs leading-relaxed ${
+		<GlassCard
+			material={role === "user" ? "tinted" : "clear"}
+			tint={0.78}
+			blur={3.5}
+			className={`ss-row-enter rounded-2xl p-3.5 text-xs leading-relaxed ${
 				role === "user"
-					? "ml-auto max-w-[85%] border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-					: "mr-auto max-w-[92%] border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+					? "ml-auto max-w-[85%] bg-[var(--accent)] text-[var(--accent-fg)]"
+					: "mr-auto max-w-[92%] text-[var(--text)]"
 			}`}
 		>
 			<p>{content}</p>
@@ -206,13 +210,13 @@ export function AssistantMessage({ role, content, highlights }: AssistantMessage
 					{highlights.map((item) => (
 						<span
 							key={item}
-							className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+							className="rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
 						>
 							{item}
 						</span>
 					))}
 				</div>
 			) : null}
-		</div>
+		</GlassCard>
 	);
 }

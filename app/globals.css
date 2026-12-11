@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
 	--bg: #fafaf8;
@@ -132,13 +133,54 @@ button {
 }
 
 .ss-surface {
-	background-color: var(--surface);
+	background-color: color-mix(in srgb, var(--surface) 82%, transparent);
 	border: 1px solid var(--border);
+	backdrop-filter: blur(12px) saturate(1.35);
+	-webkit-backdrop-filter: blur(12px) saturate(1.35);
 }
 
 .ss-surface-secondary {
-	background-color: var(--surface-2);
+	background-color: color-mix(in srgb, var(--surface-2) 78%, transparent);
 	border: 1px solid var(--border);
+	backdrop-filter: blur(8px) saturate(1.2);
+	-webkit-backdrop-filter: blur(8px) saturate(1.2);
+}
+
+/* Subtle architectural grid + ambient tone so Liquid Glass refraction shows crisp rim bending */
+.ss-ambient-canvas {
+	position: fixed;
+	inset: 0;
+	z-index: -10;
+	pointer-events: none;
+	overflow: hidden;
+	background-color: var(--bg);
+	background-image:
+		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.08), transparent 42%),
+		radial-gradient(circle at 86% 24%, rgba(23, 23, 23, 0.05), transparent 46%),
+		radial-gradient(circle at 50% 92%, rgba(21, 128, 61, 0.055), transparent 44%),
+		linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
+	background-size:
+		100% 100%,
+		100% 100%,
+		100% 100%,
+		40px 40px,
+		40px 40px;
+}
+
+html[data-theme="dark"] .ss-ambient-canvas {
+	background-image:
+		radial-gradient(circle at 14% 12%, rgba(50, 145, 255, 0.14), transparent 44%),
+		radial-gradient(circle at 86% 24%, rgba(245, 245, 242, 0.055), transparent 46%),
+		radial-gradient(circle at 50% 92%, rgba(74, 222, 128, 0.08), transparent 44%),
+		linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+	background-size:
+		100% 100%,
+		100% 100%,
+		100% 100%,
+		40px 40px,
+		40px 40px;
 }
 
 /* Focus indicators */

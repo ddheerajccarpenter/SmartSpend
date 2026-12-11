@@ -7,6 +7,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import "./globals.css";
 import { ClipboardScope } from "@/components/ClipboardScope";
+import { GlassStyles } from "@/components/liquid-glass";
 import { ToastViewport } from "@/components/ui/Toast";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
 			<body className="antialiased" suppressHydrationWarning>
+				<GlassStyles />
+				<div aria-hidden="true" className="ss-ambient-canvas" />
 				<ClipboardScope />
 				<ThemeProvider>
 					<SupabaseConfigProvider value={supabasePublicEnv}>{children}</SupabaseConfigProvider>

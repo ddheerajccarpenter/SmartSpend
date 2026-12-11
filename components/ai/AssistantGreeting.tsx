@@ -1,8 +1,9 @@
 "use client";
 
 import { faVolumeHigh, faVolumeXmark, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { GlassCard } from "@/components/liquid-glass";
+import { IconButton } from "@/components/ui/Buttons";
 import { useFinance } from "@/lib/finance/client-context";
 import { buildContextualGreeting } from "@/lib/finance/greeting";
 
@@ -72,9 +73,11 @@ export function AssistantGreeting() {
 	if (!summary || !enabled || !greeting) return null;
 
 	return (
-		<aside
+		<GlassCard
+			tint={0.82}
+			blur={3.5}
 			aria-label="Daily SmartSpend summary greeting"
-			className="ss-row-enter ss-surface flex items-start justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs"
+			className="ss-row-enter flex items-start justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs"
 		>
 			<div className="min-w-0 flex-1">
 				<p className="leading-relaxed text-[var(--text)]">{greeting}</p>
@@ -85,8 +88,11 @@ export function AssistantGreeting() {
 				) : null}
 			</div>
 			<div className="flex shrink-0 items-center gap-1">
-				<button
-					type="button"
+				<IconButton
+					icon={speaking ? faVolumeXmark : faVolumeHigh}
+					label={speaking ? "Stop spoken greeting" : "Play spoken greeting"}
+					size="sm"
+					className="!h-8 !w-8 text-[11px]"
 					onClick={() => {
 						if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
 							window.speechSynthesis.cancel();
@@ -98,21 +104,15 @@ export function AssistantGreeting() {
 						}
 						speakGreeting(greeting);
 					}}
-					aria-label={speaking ? "Stop spoken greeting" : "Play spoken greeting"}
-					className="ss-pressable ss-focus inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
-				>
-					<FontAwesomeIcon icon={speaking ? faVolumeXmark : faVolumeHigh} className="text-[11px]" />
-				</button>
-				<button
-					type="button"
+				/>
+				<IconButton
+					icon={faXmark}
+					label="Enable quiet mode and hide greetings"
+					size="sm"
+					className="!h-8 !w-8 text-[11px]"
 					onClick={() => void updatePreferences({ quietMode: true }).catch(() => undefined)}
-					aria-label="Enable quiet mode and hide greetings"
-					title="Hide greetings (re-enable in Settings)"
-					className="ss-pressable ss-focus inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
-				>
-					<FontAwesomeIcon icon={faXmark} className="text-[11px]" />
-				</button>
+				/>
 			</div>
-		</aside>
+		</GlassCard>
 	);
 }

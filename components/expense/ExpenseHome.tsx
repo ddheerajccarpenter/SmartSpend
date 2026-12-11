@@ -13,7 +13,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
-import { IconButton } from "@/components/ui/Buttons";
+import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
+import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
 import { notifyFinanceChanged, useFinance } from "@/lib/finance/client-context";
@@ -458,27 +459,36 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 
 	return (
 		<div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-5">
-			<section className="ss-surface w-full min-w-0 rounded-3xl p-4 sm:p-5">
+			<GlassCard className="w-full min-w-0 rounded-[28px] p-4 sm:p-5">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<h1 className="font-display text-xl">Add an expense</h1>
 					<div className="flex items-center gap-1.5">
 						{typeof remainingMinor === "number" ? (
-							<Link
-								href="/budget"
-								className="ss-pressable ss-focus font-primary inline-flex min-h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-semibold text-[var(--text)]"
+							<GlassButton
+								asChild
+								material="clear"
+								tint={0.68}
+								size="sm"
+								tempo="quick"
+								className="font-primary !h-9 px-3 text-[11px]"
 							>
-								Left: {formatPaise(remainingMinor)}
-							</Link>
+								<Link href="/budget">Left: {formatPaise(remainingMinor)}</Link>
+							</GlassButton>
 						) : null}
 						{onManual ? (
-							<button
+							<GlassButton
 								type="button"
+								material="clear"
+								tint={0.68}
+								size="sm"
+								tempo="quick"
+								icon={<FontAwesomeIcon icon={faPlus} className="text-[10px]" />}
+								iconPosition="start"
 								onClick={() => onManual(day || summary?.todayDate || "")}
-								className="ss-pressable ss-state-layer ss-focus font-primary inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-[11px] font-semibold text-[var(--text)]"
+								className="font-primary !h-9 px-3 text-[11px]"
 							>
-								<FontAwesomeIcon icon={faPlus} className="text-[10px]" />
-								<span>Manual</span>
-							</button>
+								Manual
+							</GlassButton>
 						) : null}
 					</div>
 				</div>
@@ -489,28 +499,34 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 						void save(text, pending.current?.text === text ? pending.current.source : "ai_text");
 					}}
 				>
-					<textarea
-						cols={1}
-						rows={expanded ? 4 : 1}
-						onKeyDown={(e) => {
-							if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-								e.preventDefault();
-								e.currentTarget.form?.requestSubmit();
-							}
-						}}
-						aria-label="Expense note"
-						className={`ss-focus min-w-0 w-full flex-1 resize-none border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-base leading-snug text-[var(--text)] placeholder:text-[var(--text-muted)] transition-[border-radius,border-color] duration-200 sm:px-4 sm:py-4 sm:text-lg ${
+					<div
+						data-glass-host=""
+						className={`relative flex min-w-0 flex-1 items-center border border-black/10 bg-white/70 shadow-sm backdrop-blur-md transition-[border-radius] duration-200 dark:border-white/15 dark:bg-neutral-900/70 ${
 							expanded ? "rounded-2xl" : "rounded-full"
 						}`}
-						placeholder="₹84 bus and ₹45 cab"
-						value={text}
-						disabled={busy}
-						maxLength={500}
-						onChange={(e) => {
-							setText(e.target.value);
-							if (needsClarification) setNeedsClarification(false);
-						}}
-					/>
+					>
+						<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+						<textarea
+							cols={1}
+							rows={expanded ? 4 : 1}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+									e.preventDefault();
+									e.currentTarget.form?.requestSubmit();
+								}
+							}}
+							aria-label="Expense note"
+							className="ss-focus min-w-0 w-full flex-1 resize-none bg-transparent px-4 py-3 text-base leading-snug text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] sm:px-5 sm:py-3.5 sm:text-lg"
+							placeholder="₹84 bus and ₹45 cab"
+							value={text}
+							disabled={busy}
+							maxLength={500}
+							onChange={(e) => {
+								setText(e.target.value);
+								if (needsClarification) setNeedsClarification(false);
+							}}
+						/>
+					</div>
 					<IconButton
 						icon={expanded ? faCompress : faExpand}
 						label={expanded ? "Collapse expense editor" : "Expand expense editor"}
@@ -531,23 +547,30 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 				{!text && !busy && !listening ? (
 					<div className="mb-3 flex flex-wrap items-center gap-1.5">
 						{QUICK_EXAMPLES.map((sample) => (
-							<button
+							<GlassButton
 								key={sample}
 								type="button"
+								material="clear"
+								tint={0.62}
+								size="sm"
+								tempo="quick"
 								onClick={() => setText(sample)}
-								className="ss-pressable ss-focus rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+								className="!h-8 px-3 text-[11px] font-medium"
 							>
 								{sample}
-							</button>
+							</GlassButton>
 						))}
 					</div>
 				) : null}
 
-				<button
+				<GlassButton
 					type="button"
+					material="tinted"
+					size="xl"
+					tempo="quick"
 					disabled={busy && !listening}
 					onClick={() => void record()}
-					className={`ss-focus ss-pressable ss-state-layer flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
+					className={`w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl ${
 						listening ? "ss-voice-listening" : ""
 					}`}
 				>
@@ -567,13 +590,15 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							<span className="ss-eq-bar" />
 						</span>
 					) : null}
-				</button>
+				</GlassButton>
 
 				{stage !== "idle" ? (
-					<aside
+					<GlassCard
+						tint={0.78}
+						blur={4}
 						role="status"
 						aria-live="polite"
-						className="ss-row-enter ss-surface-secondary mt-3 rounded-2xl p-3.5"
+						className="ss-row-enter mt-3 rounded-2xl p-3.5"
 					>
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<div className="flex flex-wrap items-center gap-1.5">
@@ -587,7 +612,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 												isCurrent
 													? "ss-chip-pop bg-[var(--accent)] text-[var(--accent-fg)]"
 													: isDone
-														? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+														? "border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text)]"
 														: "text-[var(--text-muted)]"
 											}`}
 										>
@@ -597,9 +622,8 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								})}
 							</div>
 							{listening ? (
-								<button
-									className="ss-pressable ss-focus font-primary min-h-9 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)]"
-									type="button"
+								<SecondaryButton
+									size="sm"
 									onClick={() => {
 										cancelCapture.current?.();
 										setStage("idle");
@@ -608,14 +632,14 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 									}}
 								>
 									Cancel
-								</button>
+								</SecondaryButton>
 							) : null}
 						</div>
 						<p className="mt-2 text-xs text-[var(--text)]">
 							{describeStage(stage, elapsedSeconds)}
 						</p>
 						<div className="ss-progress-indeterminate mt-2 h-1 w-full rounded-full bg-[var(--border)]" />
-					</aside>
+					</GlassCard>
 				) : null}
 
 				<p className="mt-2 text-xs text-[var(--text-muted)]">
@@ -642,17 +666,16 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							</button>
 						) : null}
 						{needsClarification && onClarify && text.trim() ? (
-							<button
-								type="button"
-								className="ss-pressable ss-focus font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-semibold text-[var(--text)]"
+							<SecondaryButton
+								size="sm"
 								onClick={() => onClarify(text.trim(), day || summary?.todayDate || "")}
 							>
 								Edit details
-							</button>
+							</SecondaryButton>
 						) : null}
 					</div>
 				) : null}
-			</section>
+			</GlassCard>
 			<section className="w-full min-w-0">
 				<div className="flex flex-wrap items-center justify-between gap-2.5">
 					<h2 className="font-display text-xl">
@@ -669,21 +692,23 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							/>
 						) : null}
 						{selected && summary?.todayDate && selected !== summary.todayDate ? (
-							<button
-								type="button"
-								onClick={() => setSelected("")}
-								className="ss-pressable ss-focus font-primary min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)]"
-							>
+							<SecondaryButton size="sm" onClick={() => setSelected("")}>
 								Today
-							</button>
+							</SecondaryButton>
 						) : null}
-						<input
-							type="date"
-							aria-label="Expense day"
-							value={day}
-							onChange={(e) => setSelected(e.target.value)}
-							className="ss-focus tabular-nums min-h-10 max-w-full rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
-						/>
+						<div
+							data-glass-host=""
+							className="relative flex min-h-10 items-center rounded-full border border-black/10 bg-white/70 px-3 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
+						>
+							<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+							<input
+								type="date"
+								aria-label="Expense day"
+								value={day}
+								onChange={(e) => setSelected(e.target.value)}
+								className="ss-focus tabular-nums max-w-full bg-transparent py-1.5 text-xs font-medium text-[var(--text)] outline-none"
+							/>
+						</div>
 						{day ? (
 							<IconButton
 								icon={faChevronRight}

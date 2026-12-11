@@ -2,8 +2,12 @@
 
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import type { ReactNode } from "react";
-import { useEffect, useId, useRef } from "react";
-import { createPortal } from "react-dom";
+import {
+	GlassDialog,
+	GlassDialogContent,
+	GlassDialogDescription,
+	GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import { IconButton } from "./Buttons";
 
 type DialogShellProps = {
@@ -16,103 +20,38 @@ type DialogShellProps = {
 };
 
 function DialogShell({ open, onClose, title, description, children, variant }: DialogShellProps) {
-	const titleId = useId();
-	const panelRef = useRef<HTMLDivElement>(null);
-	const previousFocusRef = useRef<HTMLElement | null>(null);
-	const onCloseRef = useRef(onClose);
-
-	useEffect(() => {
-		onCloseRef.current = onClose;
-	}, [onClose]);
-
-	// Depend strictly on [open] so parent state changes during typing never re-run
-	// focus management and steal cursor position from child inputs.
-	useEffect(() => {
-		if (!open) return;
-
-		previousFocusRef.current =
-			document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-
-		const focusTarget = panelRef.current?.querySelector<HTMLElement>(
-			'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-		);
-		focusTarget?.focus();
-
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				event.preventDefault();
-				onCloseRef.current();
-			}
-		};
-
-		document.addEventListener("keydown", handleKeyDown);
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			document.removeEventListener("keydown", handleKeyDown);
-			previousFocusRef.current?.focus();
-		};
-	}, [open]);
-
-	if (!open) return null;
-
-	const containerAlign =
-		variant === "sheet"
-			? "items-end justify-center sm:items-center sm:p-4"
-			: "items-center justify-center p-4";
-
-	const panelShape =
-		variant === "sheet"
-			? "ss-sheet-enter w-full max-w-lg rounded-t-3xl border-t sm:rounded-3xl sm:border"
-			: "ss-dialog-enter w-full max-w-md rounded-3xl border";
-
-	const dialogNode = (
-		<div
-			className={`fixed inset-0 z-50 flex ${containerAlign}`}
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby={titleId}
+	return (
+		<GlassDialog
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) onClose();
+			}}
 		>
-			<div
-				aria-hidden="true"
-				onClick={onClose}
-				className="ss-backdrop-enter fixed inset-0 bg-black/60"
-			/>
-			<div
-				ref={panelRef}
-				className={`relative z-10 max-h-[88dvh] overflow-y-auto border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--text)] shadow-lg sm:p-6 ${panelShape} ${
-					variant === "sheet" ? "ss-safe-bottom sm:pb-6" : ""
-				}`}
+			<GlassDialogContent
+				dim={0.34}
+				className={
+					variant === "sheet"
+						? "w-[min(32rem,calc(100%-1.5rem))] rounded-[34px] px-5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6"
+						: "w-[min(30rem,calc(100%-2rem))] rounded-[34px] px-6 pt-6 pb-5"
+				}
 			>
-				{variant === "sheet" ? (
-					<div
-						aria-hidden="true"
-						className="mx-auto mb-4 h-1 w-10 rounded-full bg-[var(--border-dashed)] sm:hidden"
-					/>
-				) : null}
-				<div className="ss-divider-bottom mb-4 flex items-start justify-between gap-3 pb-3">
-					<div>
-						<h2
-							id={titleId}
-							className="font-primary text-sm font-bold uppercase tracking-wide text-[var(--text)]"
-						>
+				<div className="ss-divider-bottom flex items-start justify-between gap-3 pb-3">
+					<div className="min-w-0">
+						<GlassDialogTitle className="font-primary text-sm font-bold uppercase tracking-wide">
 							{title}
-						</h2>
+						</GlassDialogTitle>
 						{description ? (
-							<p className="mt-1 text-xs text-[var(--text-muted)]">{description}</p>
+							<GlassDialogDescription className="mt-1.5 text-xs">
+								{description}
+							</GlassDialogDescription>
 						) : null}
 					</div>
 					<IconButton icon={faXmark} label="Close dialog" size="sm" onClick={onClose} />
 				</div>
-				{children}
-			</div>
-		</div>
+				<div className="min-h-0 flex-1 overflow-y-auto pr-0.5">{children}</div>
+			</GlassDialogContent>
+		</GlassDialog>
 	);
-
-	if (typeof document === "undefined") return dialogNode;
-	return createPortal(dialogNode, document.body);
 }
 
 type ModalProps = Omit<DialogShellProps, "variant">;

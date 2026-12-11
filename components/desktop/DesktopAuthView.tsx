@@ -11,6 +11,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { DesktopPublicHeader } from "@/components/desktop/DesktopPublicView";
+import { GlassCard } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { TextField } from "@/components/ui/Inputs";
 import { ErrorState } from "@/components/ui/States";
@@ -51,11 +53,11 @@ export function DesktopAuthView() {
 	};
 
 	return (
-		<div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+		<div className="min-h-dvh text-[var(--text)]">
 			<DesktopPublicHeader activeRoute="/auth" />
 
 			<main className="ss-page-enter mx-auto flex max-w-md flex-col px-6 py-12 sm:py-16">
-				<section className="ss-surface rounded-3xl p-7 sm:p-8">
+				<GlassCard className="rounded-[34px] p-7 sm:p-8">
 					<div className="border-b border-[var(--border)] pb-4">
 						<h1 className="font-display text-2xl font-bold text-[var(--text)]">
 							Sign in to SmartSpend
@@ -88,7 +90,7 @@ export function DesktopAuthView() {
 							<PrimaryButton
 								fullWidth
 								disabled={busy || !configured}
-								onClick={() => void signInWithGoogle()}
+								onClick={() => signInWithGoogle()}
 							>
 								<span>{busy ? "Redirecting..." : "Continue with Google"}</span>
 							</PrimaryButton>
@@ -185,29 +187,31 @@ export function DesktopAuthView() {
 								>
 									Password
 								</label>
-								<div className="flex min-h-11 items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]">
-									<FontAwesomeIcon
-										icon={faLock}
-										aria-hidden="true"
-										className="mr-2.5 text-xs text-[var(--text-muted)]"
-									/>
-									<input
-										id={passwordId}
-										type={showPassword ? "text" : "password"}
-										autoComplete={emailIntent === "signin" ? "current-password" : "new-password"}
-										placeholder="Enter password"
-										value={password}
-										onChange={(event) => setPassword(event.target.value)}
-										className="w-full bg-transparent py-2 text-sm text-[var(--text)] outline-none"
-									/>
-									<IconButton
-										icon={showPassword ? faEyeSlash : faEye}
-										label={showPassword ? "Hide password" : "Show password"}
-										variant="ghost"
-										size="sm"
-										onClick={() => setShowPassword((prev) => !prev)}
-									/>
-								</div>
+								<GlassInput
+									id={passwordId}
+									size="lg"
+									clearable={false}
+									type={showPassword ? "text" : "password"}
+									autoComplete={emailIntent === "signin" ? "current-password" : "new-password"}
+									placeholder="Enter password"
+									value={password}
+									onChange={(event) => setPassword(event.target.value)}
+									start={<FontAwesomeIcon icon={faLock} aria-hidden="true" className="text-xs" />}
+									end={
+										<button
+											type="button"
+											aria-label={showPassword ? "Hide password" : "Show password"}
+											onClick={() => setShowPassword((prev) => !prev)}
+											className="ss-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
+										>
+											<FontAwesomeIcon
+												icon={showPassword ? faEyeSlash : faEye}
+												className="text-xs"
+											/>
+										</button>
+									}
+									className="w-full"
+								/>
 							</div>
 							<PrimaryButton type="submit" fullWidth disabled={busy || !configured}>
 								{busy ? "Please wait..." : emailIntent === "signin" ? "Sign in" : "Create account"}
@@ -231,7 +235,7 @@ export function DesktopAuthView() {
 							Back to Home
 						</Link>
 					</div>
-				</section>
+				</GlassCard>
 			</main>
 		</div>
 	);

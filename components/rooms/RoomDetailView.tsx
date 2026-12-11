@@ -18,9 +18,14 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { MobileAppShell } from "@/components/mobile/MobileAppShell";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, DateInput, TextField } from "@/components/ui/Inputs";
@@ -107,12 +112,6 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 	const [aiPrompt, setAiPrompt] = useState("");
 	const [aiReply, setAiReply] = useState<RoomAiResponse | null>(null);
 	const [aiBusy, setAiBusy] = useState(false);
-
-	const expCatId = useId();
-	const expMethodId = useId();
-	const expPayerFieldId = useId();
-	const settleCreditorId = useId();
-	const settleTypeId = useId();
 
 	const loadRoom = useCallback(async () => {
 		try {
@@ -463,39 +462,22 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 					/>
 				</div>
 
-				<div
-					className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-					role="tablist"
-					aria-label="Room sections"
-				>
-					{(
-						[
-							{ id: "overview", label: "Overview" },
-							{ id: "expenses", label: `Expenses (${room.expenses.length})` },
-							{ id: "balances", label: "Balances" },
-							{ id: "settle", label: `Settle Differently (${room.settlements.length})` },
-							{ id: "members", label: `Members (${activeMembers.length})` },
-							{ id: "settings", label: "Settings" },
-						] as const
-					).map((t) => {
-						const active = activeTab === t.id;
-						return (
-							<button
-								key={t.id}
-								type="button"
-								role="tab"
-								aria-selected={active}
-								onClick={() => setActiveTab(t.id)}
-								className={`ss-pressable ss-focus font-primary shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-									active
-										? "ss-chip-pop border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-										: "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
-								}`}
-							>
-								{t.label}
-							</button>
-						);
-					})}
+				<div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+					<GlassTabs
+						aria-label="Room sections"
+						value={activeTab}
+						onValueChange={setActiveTab}
+						size="md"
+						highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
+						options={[
+							{ value: "overview", label: "Overview" },
+							{ value: "expenses", label: `Expenses (${room.expenses.length})` },
+							{ value: "balances", label: "Balances" },
+							{ value: "settle", label: `Settle Differently (${room.settlements.length})` },
+							{ value: "members", label: `Members (${activeMembers.length})` },
+							{ value: "settings", label: "Settings" },
+						]}
+					/>
 				</div>
 
 				{actionErr ? <ErrorState title="Action blocked" description={actionErr} /> : null}
@@ -505,27 +487,27 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
 						<div className="flex flex-col gap-4 lg:col-span-7">
 							<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-								<div className="ss-surface rounded-2xl p-3.5">
+								<GlassCard className="rounded-2xl p-3.5">
 									<span className="text-[11px] uppercase text-[var(--text-muted)]">Room spend</span>
 									<p className="tabular-nums font-display mt-1 text-lg font-bold">
 										{fmtMoney(ledger.totalRoomSpendMinor, cur)}
 									</p>
-								</div>
-								<div className="ss-surface rounded-2xl p-3.5">
+								</GlassCard>
+								<GlassCard className="rounded-2xl p-3.5">
 									<span className="text-[11px] uppercase text-[var(--text-muted)]">
 										Your cash paid
 									</span>
 									<p className="tabular-nums font-display mt-1 text-lg font-bold">
 										{fmtMoney(myLedger?.totalPaidMinor ?? 0, cur)}
 									</p>
-								</div>
-								<div className="ss-surface rounded-2xl p-3.5">
+								</GlassCard>
+								<GlassCard className="rounded-2xl p-3.5">
 									<span className="text-[11px] uppercase text-[var(--text-muted)]">Your share</span>
 									<p className="tabular-nums font-display mt-1 text-lg font-bold">
 										{fmtMoney(myLedger?.personalShareMinor ?? 0, cur)}
 									</p>
-								</div>
-								<div className="ss-surface rounded-2xl p-3.5">
+								</GlassCard>
+								<GlassCard className="rounded-2xl p-3.5">
 									<span className="text-[11px] uppercase text-[var(--text-muted)]">
 										Net balance
 									</span>
@@ -541,10 +523,10 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 										{(myLedger?.netBalanceMinor ?? 0) > 0 ? "+" : ""}
 										{fmtMoney(myLedger?.netBalanceMinor ?? 0, cur)}
 									</p>
-								</div>
+								</GlassCard>
 							</div>
 
-							<section className="ss-surface rounded-3xl p-4 sm:p-5">
+							<GlassCard className="rounded-[28px] p-4 sm:p-5">
 								<div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
 									<FontAwesomeIcon
 										icon={faWandMagicSparkles}
@@ -561,19 +543,19 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									}}
 									className="mt-3 flex gap-2"
 								>
-									<input
-										type="text"
+									<GlassInput
+										size="md"
 										value={aiPrompt}
-										onChange={(e) => setAiPrompt(e.target.value)}
+										onValueChange={setAiPrompt}
 										placeholder='e.g. "Split ₹600 groceries" or "Who owes whom?"'
-										className="ss-focus min-h-11 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-xs"
+										className="min-w-0 flex-1"
 									/>
 									<PrimaryButton type="submit" size="sm" disabled={aiBusy || !aiPrompt.trim()}>
 										{aiBusy ? "..." : "Ask"}
 									</PrimaryButton>
 								</form>
 								{aiReply ? (
-									<div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
+									<GlassCard tint={0.72} blur={3} className="mt-3 rounded-2xl p-3 text-xs">
 										<p className="text-[var(--text)]">{aiReply.answer}</p>
 										{aiReply.expenseDraft ? (
 											<div className="mt-2">
@@ -595,13 +577,13 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												</SecondaryButton>
 											</div>
 										) : null}
-									</div>
+									</GlassCard>
 								) : null}
-							</section>
+							</GlassCard>
 						</div>
 
 						<div className="flex flex-col gap-4 lg:col-span-5">
-							<section className="ss-surface rounded-3xl p-4 sm:p-5">
+							<GlassCard className="rounded-[28px] p-4 sm:p-5">
 								<h3 className="font-primary border-b border-[var(--border)] pb-2.5 text-xs font-bold uppercase">
 									Who owes whom
 								</h3>
@@ -614,7 +596,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 										{ledger.pairwiseDebts.map((d) => (
 											<li
 												key={`${d.debtorUserId}-${d.creditorUserId}`}
-												className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs"
+												className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3 py-2 text-xs"
 											>
 												<span>
 													<strong>{d.debtorUserId === myUserId ? "You" : d.debtorLabel}</strong>{" "}
@@ -641,9 +623,9 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 										))}
 									</ul>
 								)}
-							</section>
+							</GlassCard>
 
-							<section className="ss-surface rounded-3xl p-4 sm:p-5">
+							<GlassCard className="rounded-[28px] p-4 sm:p-5">
 								<h3 className="font-primary border-b border-[var(--border)] pb-2.5 text-xs font-bold uppercase">
 									Recent Room activity
 								</h3>
@@ -655,7 +637,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 										</li>
 									))}
 								</ul>
-							</section>
+							</GlassCard>
 						</div>
 					</div>
 				) : null}
@@ -678,7 +660,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								const myShare = exp.shares.find((s) => s.participantUserId === myUserId);
 								const canRespond = myShare && myShare.status === "pending";
 								return (
-									<div key={exp.id} className="ss-surface rounded-3xl p-4">
+									<GlassCard key={exp.id} className="rounded-[28px] p-4">
 										<div className="flex flex-wrap items-start justify-between gap-2">
 											<div>
 												<div className="flex flex-wrap items-center gap-2">
@@ -716,7 +698,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 											{exp.shares.map((s) => (
 												<span
 													key={s.participantUserId}
-													className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px]"
+													className="rounded-full border border-[var(--border)] bg-[var(--surface-2)]/75 px-2.5 py-1 text-[11px]"
 												>
 													{s.participantUserId === myUserId
 														? "You"
@@ -779,21 +761,21 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												}}
 												className="mt-2 flex gap-1.5"
 											>
-												<input
-													type="text"
+												<GlassInput
+													size="sm"
 													value={commentDrafts[exp.id] ?? ""}
-													onChange={(e) =>
-														setCommentDrafts((prev) => ({ ...prev, [exp.id]: e.target.value }))
+													onValueChange={(val) =>
+														setCommentDrafts((prev) => ({ ...prev, [exp.id]: val }))
 													}
 													placeholder="Add comment..."
-													className="min-h-9 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
+													className="min-w-0 flex-1"
 												/>
 												<SecondaryButton type="submit" size="sm">
 													Post
 												</SecondaryButton>
 											</form>
 										</div>
-									</div>
+									</GlassCard>
 								);
 							})
 						)}
@@ -802,7 +784,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 
 				{activeTab === "balances" ? (
 					<div className="flex flex-col gap-4">
-						<section className="ss-surface rounded-3xl p-4 sm:p-5">
+						<GlassCard className="rounded-[28px] p-4 sm:p-5">
 							<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 								<div className="flex items-center gap-2">
 									<FontAwesomeIcon
@@ -819,9 +801,11 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 							</div>
 							<div className="mt-3 flex flex-col gap-2.5">
 								{ledger.balances.map((b) => (
-									<div
+									<GlassCard
 										key={b.userId}
-										className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-xs"
+										tint={0.72}
+										blur={3}
+										className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs"
 									>
 										<div>
 											<p className="font-primary font-semibold text-[var(--text)]">
@@ -847,16 +831,16 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 											{b.netBalanceMinor > 0 ? "+" : ""}
 											{fmtMoney(b.netBalanceMinor, cur)}
 										</strong>
-									</div>
+									</GlassCard>
 								))}
 							</div>
-						</section>
+						</GlassCard>
 					</div>
 				) : null}
 
 				{activeTab === "settle" ? (
 					<div className="flex flex-col gap-4">
-						<div className="ss-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
+						<GlassCard className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] p-4">
 							<div>
 								<h3 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 									Settle Differently
@@ -883,7 +867,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								<FontAwesomeIcon icon={faGift} className="text-xs" />
 								<span>New proposal</span>
 							</PrimaryButton>
-						</div>
+						</GlassCard>
 
 						{room.settlements.length === 0 ? (
 							<EmptyState
@@ -898,7 +882,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								const debtorName = memberNameMap.get(offer.debtorUserId) ?? "Debtor";
 								const creditorName = memberNameMap.get(offer.creditorUserId) ?? "Creditor";
 								return (
-									<div key={offer.id} className="ss-surface rounded-3xl p-4">
+									<GlassCard key={offer.id} className="rounded-[28px] p-4">
 										<div className="flex flex-wrap items-start justify-between gap-2">
 											<div>
 												<div className="flex flex-wrap items-center gap-2">
@@ -961,14 +945,14 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												offer.status === "fulfillment_pending" ||
 												offer.status === "disputed") ? (
 												<div className="flex w-full flex-wrap items-center gap-2">
-													<input
-														type="text"
+													<GlassInput
+														size="md"
 														value={fulfillDrafts[offer.id] ?? ""}
-														onChange={(e) =>
-															setFulfillDrafts((p) => ({ ...p, [offer.id]: e.target.value }))
+														onValueChange={(val) =>
+															setFulfillDrafts((p) => ({ ...p, [offer.id]: val }))
 														}
 														placeholder="Delivery / receipt note..."
-														className="min-h-10 min-w-44 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
+														className="min-w-44 flex-1"
 													/>
 													<PrimaryButton
 														size="sm"
@@ -986,21 +970,23 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 
 											{isCreditor && offer.status === "submitted" ? (
 												<div className="flex w-full flex-wrap items-center gap-2">
-													<input
-														type="text"
+													<GlassInput
+														size="md"
 														inputMode="decimal"
+														clearable={false}
 														value={
 															confirmCreditDrafts[offer.id] ??
 															String(offer.proposedValueMinor / 100)
 														}
-														onChange={(e) =>
+														onValueChange={(val) =>
 															setConfirmCreditDrafts((p) => ({
 																...p,
-																[offer.id]: e.target.value,
+																[offer.id]: val,
 															}))
 														}
 														placeholder="Agreed credited value"
-														className="tabular-nums min-h-10 w-32 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
+														className="w-36"
+														inputClassName="tabular-nums"
 													/>
 													<PrimaryButton
 														size="sm"
@@ -1041,7 +1027,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												</SecondaryButton>
 											) : null}
 										</div>
-									</div>
+									</GlassCard>
 								);
 							})
 						)}
@@ -1051,7 +1037,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 				{activeTab === "members" ? (
 					<div className="flex flex-col gap-4">
 						{myRole === "owner" || myRole === "admin" ? (
-							<section className="ss-surface rounded-3xl p-4 sm:p-5">
+							<GlassCard className="rounded-[28px] p-4 sm:p-5">
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<div>
 										<h3 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
@@ -1092,7 +1078,11 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									</PrimaryButton>
 								</div>
 								{createdInviteCode ? (
-									<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
+									<GlassCard
+										tint={0.72}
+										blur={3}
+										className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3 text-xs"
+									>
 										<div className="min-w-0 flex-1">
 											<p className="font-primary font-semibold">Invite code: {createdInviteCode}</p>
 											<p className="truncate text-[11px] text-[var(--text-muted)]">
@@ -1109,20 +1099,22 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 											<FontAwesomeIcon icon={faCopy} className="text-xs" />
 											<span>Copy</span>
 										</SecondaryButton>
-									</div>
+									</GlassCard>
 								) : null}
-							</section>
+							</GlassCard>
 						) : null}
 
-						<section className="ss-surface rounded-3xl p-4 sm:p-5">
+						<GlassCard className="rounded-[28px] p-4 sm:p-5">
 							<h3 className="font-primary border-b border-[var(--border)] pb-2.5 text-xs font-bold uppercase">
 								Room members
 							</h3>
 							<div className="mt-3 flex flex-col gap-2">
 								{activeMembers.map((m) => (
-									<div
+									<GlassCard
 										key={m.userId}
-										className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs"
+										tint={0.72}
+										blur={3}
+										className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs"
 									>
 										<div className="flex items-center gap-2">
 											<FontAwesomeIcon icon={faUsers} className="text-[var(--text-muted)]" />
@@ -1166,7 +1158,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												</SecondaryButton>
 											) : null}
 										</div>
-									</div>
+									</GlassCard>
 								))}
 							</div>
 
@@ -1194,29 +1186,30 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									<span>Leave Room</span>
 								</SecondaryButton>
 							</div>
-						</section>
+						</GlassCard>
 					</div>
 				) : null}
 
 				{activeTab === "settings" ? (
 					<div className="flex flex-col gap-4">
-						<section className="ss-surface rounded-3xl p-4 sm:p-5">
+						<GlassCard className="rounded-[28px] p-4 sm:p-5">
 							<div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
 								<FontAwesomeIcon icon={faSliders} className="text-xs text-[var(--text-muted)]" />
 								<h3 className="font-primary text-xs font-bold uppercase">
 									Room preferences & list
 								</h3>
 							</div>
-							<label className="mt-3 flex cursor-pointer items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs">
+							<div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2.5 text-xs">
 								<span>Auto-accept shared expense splits created by other members in this Room</span>
-								<input
-									type="checkbox"
+								<Switch
+									size="sm"
+									label=""
 									checked={myMember.autoAcceptExpenses}
-									onChange={(e) => {
+									onChange={(checked) => {
 										void fetch(`/api/rooms/${encodeURIComponent(roomId)}`, {
 											method: "PATCH",
 											headers: { "Content-Type": "application/json" },
-											body: JSON.stringify({ autoAcceptForSelf: e.target.checked }),
+											body: JSON.stringify({ autoAcceptForSelf: checked }),
 										})
 											.then((r) => r.json())
 											.then((raw) => {
@@ -1224,9 +1217,8 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 												if (next.room) setView(next);
 											});
 									}}
-									className="h-4 w-4 accent-[var(--accent)]"
 								/>
-							</label>
+							</div>
 
 							<div className="mt-4">
 								<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
@@ -1253,12 +1245,12 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									}}
 									className="mt-2 flex gap-2"
 								>
-									<input
-										type="text"
+									<GlassInput
+										size="md"
 										value={shopName}
-										onChange={(e) => setShopName(e.target.value)}
+										onValueChange={setShopName}
 										placeholder="Add shared flat item..."
-										className="min-h-10 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs"
+										className="min-w-0 flex-1"
 									/>
 									<SecondaryButton type="submit" size="sm">
 										Add
@@ -1268,7 +1260,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									{room.shoppingList.map((item) => (
 										<li
 											key={item.id}
-											className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs"
+											className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3 py-2 text-xs"
 										>
 											<button
 												type="button"
@@ -1292,7 +1284,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									))}
 								</ul>
 							</div>
-						</section>
+						</GlassCard>
 					</div>
 				) : null}
 			</div>
@@ -1324,23 +1316,16 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 						placeholder="1200"
 					/>
 					<div className="flex flex-col gap-2">
-						<div>
-							<label htmlFor={expCatId} className="font-primary text-xs font-semibold uppercase">
-								Category
-							</label>
-							<select
-								id={expCatId}
-								value={expCategory}
-								onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-								className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{EXPENSE_CATEGORIES.map((c) => (
-									<option key={c.id} value={c.id}>
-										{c.label}
-									</option>
-								))}
-							</select>
-						</div>
+						<GlassSelect
+							label={<span className="font-primary text-xs font-semibold uppercase">Category</span>}
+							value={expCategory}
+							onValueChange={(val) => {
+								if (val) setExpCategory(val as ExpenseCategory);
+							}}
+							options={EXPENSE_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))}
+							tempo="quick"
+							className="w-full"
+						/>
 						{showExpDateEditor ? (
 							<div className="flex flex-col gap-1">
 								<DateInput
@@ -1362,7 +1347,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								</div>
 							</div>
 						) : (
-							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Date:{" "}
 									<strong className="font-semibold text-[var(--text)]">
@@ -1380,68 +1365,54 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 						)}
 					</div>
 					<div className="grid grid-cols-2 gap-2">
-						<div>
-							<label
-								htmlFor={expPayerFieldId}
-								className="font-primary text-xs font-semibold uppercase"
-							>
-								Paid by
-							</label>
-							<select
-								id={expPayerFieldId}
-								value={expPayerId}
-								onChange={(e) => setExpPayerId(e.target.value)}
-								className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{activeMembers.map((m) => (
-									<option key={m.userId} value={m.userId}>
-										{m.userId === myUserId ? `${m.displayLabel} (You)` : m.displayLabel}
-									</option>
-								))}
-							</select>
-						</div>
-						<div>
-							<label htmlFor={expMethodId} className="font-primary text-xs font-semibold uppercase">
-								Split method
-							</label>
-							<select
-								id={expMethodId}
-								value={expSplitMethod}
-								onChange={(e) => setExpSplitMethod(e.target.value as RoomSplitMethod)}
-								className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{ROOM_SPLIT_METHODS.map((m) => (
-									<option key={m} value={m}>
-										{m}
-									</option>
-								))}
-							</select>
-						</div>
+						<GlassSelect
+							label={<span className="font-primary text-xs font-semibold uppercase">Paid by</span>}
+							value={expPayerId}
+							onValueChange={(val) => {
+								if (val) setExpPayerId(val);
+							}}
+							options={activeMembers.map((m) => ({
+								value: m.userId,
+								label: m.userId === myUserId ? `${m.displayLabel} (You)` : m.displayLabel,
+							}))}
+							tempo="quick"
+							className="w-full"
+						/>
+						<GlassSelect
+							label={
+								<span className="font-primary text-xs font-semibold uppercase">Split method</span>
+							}
+							value={expSplitMethod}
+							onValueChange={(val) => {
+								if (val) setExpSplitMethod(val as RoomSplitMethod);
+							}}
+							options={ROOM_SPLIT_METHODS.map((m) => ({ value: m, label: m }))}
+							tempo="quick"
+							className="w-full"
+						/>
 					</div>
 					<div className="flex flex-col gap-1.5">
 						<span className="font-primary text-xs font-semibold uppercase">Participants</span>
 						{activeMembers.map((m) => (
 							<div
 								key={m.userId}
-								className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs"
+								className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3 py-2 text-xs"
 							>
-								<label className="flex items-center gap-2">
-									<input
-										type="checkbox"
-										checked={Boolean(selectedParticipants[m.userId])}
-										onChange={(e) =>
-											setSelectedParticipants((p) => ({ ...p, [m.userId]: e.target.checked }))
-										}
-										className="h-4 w-4 accent-[var(--accent)]"
-									/>
-									<span>{m.userId === myUserId ? `${m.displayLabel} (You)` : m.displayLabel}</span>
-								</label>
+								<Checkbox
+									size="sm"
+									label={m.userId === myUserId ? `${m.displayLabel} (You)` : m.displayLabel}
+									checked={Boolean(selectedParticipants[m.userId])}
+									onChange={(checked) =>
+										setSelectedParticipants((p) => ({ ...p, [m.userId]: checked }))
+									}
+								/>
 								{expSplitMethod !== "equal" && selectedParticipants[m.userId] ? (
-									<input
-										type="text"
+									<GlassInput
+										size="sm"
 										inputMode="decimal"
+										clearable={false}
 										value={splitValues[m.userId] ?? ""}
-										onChange={(e) => setSplitValues((p) => ({ ...p, [m.userId]: e.target.value }))}
+										onValueChange={(val) => setSplitValues((p) => ({ ...p, [m.userId]: val }))}
 										placeholder={
 											expSplitMethod === "exact"
 												? "Amount"
@@ -1449,7 +1420,8 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 													? "%"
 													: "Ratio"
 										}
-										className="tabular-nums w-20 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs"
+										className="w-24"
+										inputClassName="tabular-nums"
 									/>
 								) : null}
 							</div>
@@ -1480,46 +1452,34 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 					}}
 					className="flex flex-col gap-3"
 				>
-					<div>
-						<label
-							htmlFor={settleCreditorId}
-							className="font-primary text-xs font-semibold uppercase"
-						>
-							Creditor
-						</label>
-						<select
-							id={settleCreditorId}
-							value={creditorId}
-							onChange={(e) => setCreditorId(e.target.value)}
-							className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-						>
-							<option value="">Select member...</option>
-							{activeMembers
-								.filter((m) => m.userId !== myUserId)
-								.map((m) => (
-									<option key={m.userId} value={m.userId}>
-										{m.displayLabel}
-									</option>
-								))}
-						</select>
-					</div>
-					<div>
-						<label htmlFor={settleTypeId} className="font-primary text-xs font-semibold uppercase">
-							Settlement method
-						</label>
-						<select
-							id={settleTypeId}
-							value={settleType}
-							onChange={(e) => setSettleType(e.target.value as SettlementType)}
-							className="ss-focus mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-						>
-							{SETTLEMENT_TYPES.map((t) => (
-								<option key={t} value={t}>
-									{settlementTypeLabel(t)}
-								</option>
-							))}
-						</select>
-					</div>
+					<GlassSelect
+						label={<span className="font-primary text-xs font-semibold uppercase">Creditor</span>}
+						placeholder="Select member..."
+						value={creditorId || null}
+						onValueChange={(val) => setCreditorId(val ?? "")}
+						options={activeMembers
+							.filter((m) => m.userId !== myUserId)
+							.map((m) => ({ value: m.userId, label: m.displayLabel }))}
+						tempo="quick"
+						className="w-full"
+					/>
+					<GlassSelect
+						label={
+							<span className="font-primary text-xs font-semibold uppercase">
+								Settlement method
+							</span>
+						}
+						value={settleType}
+						onValueChange={(val) => {
+							if (val) setSettleType(val as SettlementType);
+						}}
+						options={SETTLEMENT_TYPES.map((t) => ({
+							value: t,
+							label: settlementTypeLabel(t),
+						}))}
+						tempo="quick"
+						className="w-full"
+					/>
 					<TextField
 						label="Item / settlement description"
 						value={itemDesc}

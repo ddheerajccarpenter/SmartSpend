@@ -11,9 +11,12 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useIsViewportActive } from "@/components/DeviceViewportSwitch";
 import { DesktopAppShell } from "@/components/desktop/DesktopAppShell";
+import { GlassCard } from "@/components/liquid-glass";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { MobileAppShell } from "@/components/mobile/MobileAppShell";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { AmountField, TextField } from "@/components/ui/Inputs";
@@ -85,11 +88,6 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 	} | null>(null);
 	const [joinBusy, setJoinBusy] = useState(false);
 	const [joinErr, setJoinErr] = useState<string | null>(null);
-
-	const typeId = useId();
-	const curId = useId();
-	const splitId = useId();
-	const approvalId = useId();
 
 	const loadRooms = useCallback(async () => {
 		setError(null);
@@ -320,59 +318,65 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 							<Link
 								key={room.id}
 								href={`/rooms/${room.id}`}
-								className="ss-pressable ss-focus ss-surface flex flex-col justify-between gap-3 rounded-3xl p-4 sm:p-5"
+								className="group ss-focus block rounded-[28px]"
 							>
-								<div className="flex items-start justify-between gap-3">
-									<div className="min-w-0">
-										<div className="flex flex-wrap items-center gap-2">
-											<h2 className="font-display truncate text-lg font-bold text-[var(--text)]">
-												{room.name}
-											</h2>
-											<StatusPill>{room.roomType}</StatusPill>
-											{room.archivedAt ? <StatusPill tone="warning">Archived</StatusPill> : null}
+								<GlassCard className="flex h-full flex-col justify-between gap-3 rounded-[28px] p-4 transition-transform duration-150 group-hover:-translate-y-0.5 sm:p-5">
+									<div className="flex items-start justify-between gap-3">
+										<div className="min-w-0">
+											<div className="flex flex-wrap items-center gap-2">
+												<h2 className="font-display truncate text-lg font-bold text-[var(--text)]">
+													{room.name}
+												</h2>
+												<StatusPill>{room.roomType}</StatusPill>
+												{room.archivedAt ? <StatusPill tone="warning">Archived</StatusPill> : null}
+											</div>
+											<p className="mt-1 text-xs text-[var(--text-muted)]">
+												{room.memberCount} member(s) · {room.currencyCode} · Role: {room.myRole}
+											</p>
 										</div>
-										<p className="mt-1 text-xs text-[var(--text-muted)]">
-											{room.memberCount} member(s) · {room.currencyCode} · Role: {room.myRole}
-										</p>
+										<span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 text-xs text-[var(--text)]">
+											<FontAwesomeIcon icon={faArrowRight} />
+										</span>
 									</div>
-									<span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--text)]">
-										<FontAwesomeIcon icon={faArrowRight} />
-									</span>
-								</div>
 
-								<div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
-									<div>
-										<span className="block text-[10px] uppercase text-[var(--text-muted)]">
-											Owed to you
-										</span>
-										<strong className="tabular-nums text-[var(--positive)]">
-											{fmtRoomMoney(room.owedToMeMinor, room.currencyCode)}
-										</strong>
-									</div>
-									<div>
-										<span className="block text-[10px] uppercase text-[var(--text-muted)]">
-											You owe
-										</span>
-										<strong className="tabular-nums text-[var(--danger)]">
-											{fmtRoomMoney(room.iOweMinor, room.currencyCode)}
-										</strong>
-									</div>
-									<div>
-										<span className="block text-[10px] uppercase text-[var(--text-muted)]">
-											Pending
-										</span>
-										<strong className="tabular-nums text-[var(--text)]">
-											{room.pendingRequestsCount}
-										</strong>
-									</div>
-								</div>
+									<GlassCard
+										tint={0.7}
+										blur={3}
+										className="grid grid-cols-3 gap-2 rounded-2xl p-3 text-xs"
+									>
+										<div>
+											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+												Owed to you
+											</span>
+											<strong className="tabular-nums text-[var(--positive)]">
+												{fmtRoomMoney(room.owedToMeMinor, room.currencyCode)}
+											</strong>
+										</div>
+										<div>
+											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+												You owe
+											</span>
+											<strong className="tabular-nums text-[var(--danger)]">
+												{fmtRoomMoney(room.iOweMinor, room.currencyCode)}
+											</strong>
+										</div>
+										<div>
+											<span className="block text-[10px] uppercase text-[var(--text-muted)]">
+												Pending
+											</span>
+											<strong className="tabular-nums text-[var(--text)]">
+												{room.pendingRequestsCount}
+											</strong>
+										</div>
+									</GlassCard>
+								</GlassCard>
 							</Link>
 						))}
 					</div>
 				)}
 
 				{notifications.length > 0 ? (
-					<section className="ss-surface rounded-3xl p-4 sm:p-5">
+					<GlassCard className="rounded-[28px] p-4 sm:p-5">
 						<div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
 							<div className="flex items-center gap-2">
 								<FontAwesomeIcon icon={faBell} className="text-xs text-[var(--text-muted)]" />
@@ -392,10 +396,10 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								<li key={n.id}>
 									<Link
 										href={`/rooms/${n.roomId}`}
-										className={`ss-pressable ss-focus block rounded-2xl border px-3.5 py-2.5 text-xs ${
+										className={`ss-pressable ss-focus block rounded-2xl border px-3.5 py-2.5 text-xs backdrop-blur-sm ${
 											n.readAt
-												? "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
-												: "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)]"
+												? "border-[var(--border)] bg-[var(--surface)]/75 text-[var(--text-muted)]"
+												: "border-[var(--accent)] bg-[var(--surface-2)]/85 text-[var(--text)]"
 										}`}
 									>
 										<div className="flex items-start justify-between gap-2">
@@ -414,7 +418,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								</li>
 							))}
 						</ul>
-					</section>
+					</GlassCard>
 				) : null}
 			</div>
 
@@ -448,29 +452,24 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						maxLength={300}
 					/>
 					<div className="flex flex-col gap-2.5">
-						<div className="flex flex-col gap-1">
-							<label htmlFor={typeId} className="font-primary text-xs font-semibold uppercase">
-								Room type
-							</label>
-							<select
-								id={typeId}
-								value={roomType}
-								onChange={(e) => setRoomType(e.target.value as RoomType)}
-								className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{ROOM_TYPES.map((t) => (
-									<option key={t} value={t}>
-										{t}
-									</option>
-								))}
-							</select>
-						</div>
+						<GlassSelect
+							label={
+								<span className="font-primary text-xs font-semibold uppercase">Room type</span>
+							}
+							value={roomType}
+							onValueChange={(val) => {
+								if (val) setRoomType(val as RoomType);
+							}}
+							options={ROOM_TYPES.map((t) => ({ value: t, label: t }))}
+							tempo="quick"
+							className="w-full"
+						/>
 						{showCurrencyPicker ? (
 							<div className="flex flex-col gap-1">
 								<div className="flex items-center justify-between">
-									<label htmlFor={curId} className="font-primary text-xs font-semibold uppercase">
+									<span className="font-primary text-xs font-semibold uppercase">
 										Room currency
-									</label>
+									</span>
 									<button
 										type="button"
 										onClick={() => {
@@ -482,21 +481,19 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 										Use default ({defaultCurrency})
 									</button>
 								</div>
-								<select
-									id={curId}
+								<GlassSelect
+									label={<span className="sr-only">Room currency</span>}
 									value={currencyCode}
-									onChange={(e) => setCurrencyCode(e.target.value as DisplayCurrency)}
-									className="ss-focus min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-								>
-									{DISPLAY_CURRENCIES.map((c) => (
-										<option key={c} value={c}>
-											{c}
-										</option>
-									))}
-								</select>
+									onValueChange={(val) => {
+										if (val) setCurrencyCode(val as DisplayCurrency);
+									}}
+									options={DISPLAY_CURRENCIES.map((c) => ({ value: c, label: c }))}
+									tempo="quick"
+									className="w-full"
+								/>
 							</div>
 						) : (
-							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Currency:{" "}
 									<strong className="font-semibold text-[var(--text)]">{currencyCode}</strong>{" "}
@@ -520,37 +517,23 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 							onChange={(e) => setBudgetDraft(e.target.value)}
 							placeholder="12000"
 						/>
-						<div className="flex flex-col gap-1">
-							<label htmlFor={splitId} className="font-primary text-xs font-semibold uppercase">
-								Default split
-							</label>
-							<select
-								id={splitId}
-								value={splitMethod}
-								onChange={(e) => setSplitMethod(e.target.value as RoomSplitMethod)}
-								className="ss-focus min-h-12 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
-							>
-								{ROOM_SPLIT_METHODS.map((m) => (
-									<option key={m} value={m}>
-										{m}
-									</option>
-								))}
-							</select>
-						</div>
-					</div>
-					<label
-						htmlFor={approvalId}
-						className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs"
-					>
-						<span>Require participant confirmation before splits affect confirmed balances</span>
-						<input
-							id={approvalId}
-							type="checkbox"
-							checked={requireApproval}
-							onChange={(e) => setRequireApproval(e.target.checked)}
-							className="h-4 w-4 accent-[var(--accent)]"
+						<GlassSelect
+							label={
+								<span className="font-primary text-xs font-semibold uppercase">Default split</span>
+							}
+							value={splitMethod}
+							onValueChange={(val) => {
+								if (val) setSplitMethod(val as RoomSplitMethod);
+							}}
+							options={ROOM_SPLIT_METHODS.map((m) => ({ value: m, label: m }))}
+							tempo="quick"
+							className="w-full"
 						/>
-					</label>
+					</div>
+					<div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2.5 text-xs">
+						<span>Require participant confirmation before splits affect confirmed balances</span>
+						<Switch size="sm" label="" checked={requireApproval} onChange={setRequireApproval} />
+					</div>
 					{createErr ? <ErrorState title="Could not create Room" description={createErr} /> : null}
 					<div className="flex justify-end gap-2 pt-2">
 						<SecondaryButton size="sm" onClick={closeCreate} disabled={createBusy}>
@@ -587,7 +570,7 @@ function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						}}
 					/>
 					{joinPreview ? (
-						<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
+						<div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3 text-xs">
 							<p className="font-primary font-bold text-[var(--text)]">{joinPreview.roomName}</p>
 							<p className="mt-1 text-[var(--text-muted)]">
 								{joinPreview.roomType} · {joinPreview.memberCount} member(s) ·{" "}

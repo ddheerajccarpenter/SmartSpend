@@ -2,10 +2,12 @@
 
 import { EXPENSE_CATEGORIES } from "@/lib/tokens";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { InputHTMLAttributes } from "react";
+import type { ChangeEvent, InputHTMLAttributes } from "react";
 import { useId } from "react";
+import { GlassButton, GlassLayer } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
 	label: string;
 	helperText?: string;
 	errorText?: string;
@@ -17,6 +19,9 @@ export function TextField({
 	errorText,
 	id,
 	className = "",
+	value,
+	defaultValue,
+	onChange,
 	...props
 }: TextFieldProps) {
 	const generatedId = useId();
@@ -30,12 +35,24 @@ export function TextField({
 			>
 				{label}
 			</label>
-			<input
+			<GlassInput
 				id={inputId}
+				size="lg"
+				clearable
+				clearLabel={`Clear ${label}`}
 				aria-invalid={Boolean(errorText) || undefined}
-				className={`ss-focus min-h-11 w-full rounded-2xl border bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-60 ${
-					errorText ? "border-[var(--danger)]" : "border-[var(--border)]"
-				} ${className}`}
+				value={value === undefined ? undefined : String(value)}
+				defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
+				onChange={onChange}
+				onValueChange={(next, details) => {
+					if (details.reason === "clear-press" && onChange) {
+						onChange({
+							target: { value: next },
+							currentTarget: { value: next },
+						} as ChangeEvent<HTMLInputElement>);
+					}
+				}}
+				className={`w-full ${errorText ? "ring-1 ring-[var(--danger)]" : ""} ${className}`}
 				{...props}
 			/>
 			{errorText ? (
@@ -49,7 +66,10 @@ export function TextField({
 	);
 }
 
-type AmountFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "inputMode"> & {
+type AmountFieldProps = Omit<
+	InputHTMLAttributes<HTMLInputElement>,
+	"type" | "inputMode" | "size"
+> & {
 	label: string;
 	currencySymbol?: string;
 	helperText?: string;
@@ -61,6 +81,9 @@ export function AmountField({
 	helperText,
 	id,
 	className = "",
+	value,
+	defaultValue,
+	onChange,
 	...props
 }: AmountFieldProps) {
 	const generatedId = useId();
@@ -74,21 +97,33 @@ export function AmountField({
 			>
 				{label}
 			</label>
-			<div className="flex min-h-12 items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]">
-				<span
-					aria-hidden="true"
-					className="font-display mr-2 text-lg font-bold text-[var(--text-muted)]"
-				>
-					{currencySymbol}
-				</span>
-				<input
-					id={inputId}
-					type="text"
-					inputMode="decimal"
-					className={`tabular-nums font-display w-full bg-transparent py-2 text-xl font-bold text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] ${className}`}
-					{...props}
-				/>
-			</div>
+			<GlassInput
+				id={inputId}
+				type="text"
+				inputMode="decimal"
+				size="lg"
+				clearable
+				clearLabel={`Clear ${label}`}
+				start={
+					<span aria-hidden="true" className="font-display text-lg font-bold">
+						{currencySymbol}
+					</span>
+				}
+				value={value === undefined ? undefined : String(value)}
+				defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
+				onChange={onChange}
+				onValueChange={(next, details) => {
+					if (details.reason === "clear-press" && onChange) {
+						onChange({
+							target: { value: next },
+							currentTarget: { value: next },
+						} as ChangeEvent<HTMLInputElement>);
+					}
+				}}
+				className="w-full"
+				inputClassName={`tabular-nums font-display text-xl font-bold ${className}`}
+				{...props}
+			/>
 			{helperText ? <p className="text-xs text-[var(--text-muted)]">{helperText}</p> : null}
 		</div>
 	);
@@ -110,12 +145,18 @@ export function DateInput({ label, id, className = "", ...props }: DateInputProp
 			>
 				{label}
 			</label>
-			<input
-				id={inputId}
-				type="date"
-				className={`ss-focus tabular-nums min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] ${className}`}
-				{...props}
-			/>
+			<div
+				data-glass-host=""
+				className="relative flex min-h-12 w-full items-center rounded-full border border-black/10 bg-white/70 px-4 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70"
+			>
+				<GlassLayer material="clear" tint={0.74} blur={3.5} swell={false} />
+				<input
+					id={inputId}
+					type="date"
+					className={`ss-focus tabular-nums w-full bg-transparent py-2 text-sm font-medium text-[var(--text)] outline-none ${className}`}
+					{...props}
+				/>
+			</div>
 		</div>
 	);
 }
@@ -136,15 +177,17 @@ export function CategorySelector({ label = "Category", value, onChange }: Catego
 				{EXPENSE_CATEGORIES.map((category) => {
 					const active = category.id === value;
 					return (
-						<button
+						<GlassButton
 							key={category.id}
 							type="button"
+							material={active ? "tinted" : "clear"}
+							tint={0.72}
+							size="md"
+							tempo="quick"
 							aria-pressed={active}
 							onClick={() => onChange(category.id)}
-							className={`ss-pressable ss-focus flex min-h-11 items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium ${
-								active
-									? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-									: "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
+							className={`w-full px-3 text-xs ${
+								active ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--text)]"
 							}`}
 						>
 							<FontAwesomeIcon
@@ -152,7 +195,7 @@ export function CategorySelector({ label = "Category", value, onChange }: Catego
 								className={`text-xs transition-transform duration-150 ${active ? "scale-110" : ""}`}
 							/>
 							<span className="font-primary">{category.label}</span>
-						</button>
+						</GlassButton>
 					);
 				})}
 			</div>
