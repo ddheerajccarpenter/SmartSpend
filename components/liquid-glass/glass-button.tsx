@@ -34,12 +34,15 @@ import { GlassLayer, GlassSwap, type GlassMaterial, type GlassOptics } from "./g
 
 export type GlassButtonSize = "sm" | "md" | "lg" | "xl";
 
-const BUTTON_EDGE_50_OPTICS: GlassOptics = {
+const BUTTON_OPTICS: GlassOptics = {
 	light: 0.5,
 	rim: 0.5,
 	fresnel: 0.5,
 	reflection: 0.5,
-	caustic: 0.5,
+	caustic: 0.25,
+	shadow: 0.35,
+	inner: 0.35,
+	bevel: 0.65,
 };
 
 export type GlassButtonProps = {
@@ -54,9 +57,9 @@ export type GlassButtonProps = {
 	tint?: number;
 	/** Optional edge/surface optics override (defaults to 50% button edge glow). */
 	optics?: GlassOptics;
-	/** Disable WebGL glass canvas for lightweight fallback rendering. */
+	/** Keep the CSS glass fallback without starting a rendered layer. */
 	glassDisabled?: boolean;
-	/** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
+	/** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `false`. */
 	pull?: boolean;
 	/** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
 	asChild?: boolean;
@@ -76,7 +79,7 @@ const sizes: Record<GlassButtonSize, string> = {
 const fallback: Record<GlassMaterial, string> = {
 	// Text follows the glass's own tone once it draws, so it reads on any backdrop.
 	clear:
-		"border border-black/[0.06] bg-white/70 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+		"ss-clear-button border text-[var(--text)] data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
 	tinted: "",
 };
 
@@ -89,7 +92,7 @@ export function GlassButton({
 	tint,
 	optics,
 	glassDisabled = false,
-	pull = true,
+	pull = false,
 	asChild = false,
 	tempo,
 	className = "",
@@ -98,23 +101,22 @@ export function GlassButton({
 }: GlassButtonProps) {
 	const { lowGpu } = useGlassPerf();
 	const effectiveGlassDisabled = glassDisabled || lowGpu;
-	const resolvedOptics = optics ? { ...BUTTON_EDGE_50_OPTICS, ...optics } : BUTTON_EDGE_50_OPTICS;
+	const resolvedOptics = optics ? { ...BUTTON_OPTICS, ...optics } : BUTTON_OPTICS;
 	// A pill unless you bring your own corners: any `rounded-*` class replaces `rounded-full`
 	// (the stylesheet's order, not the class order, would otherwise decide which one wins).
 	const own = asChild
 		? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ""} ${className}`
 		: className;
 	const corners = /(^|\s)!?rounded-/.test(own) ? "" : "rounded-full";
-	const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`;
+	const classes = `ss-glass-button inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`;
 	// The glass layer must be the host's first child.
 	const content = (label: ReactNode) => (
 		<>
 			{!effectiveGlassDisabled && (
 				<GlassLayer material={material} tint={tint} optics={resolvedOptics} pull={pull} />
 			)}
-			{/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
 			{icon && iconPosition === "start" && <GlassSwap>{icon}</GlassSwap>}
-			<GlassSwap>{label}</GlassSwap>
+			{effectiveGlassDisabled ? label : <GlassSwap>{label}</GlassSwap>}
 			{icon && iconPosition === "end" && <GlassSwap>{icon}</GlassSwap>}
 		</>
 	);

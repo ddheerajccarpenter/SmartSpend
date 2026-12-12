@@ -39,7 +39,7 @@ export type GlassCardProps = {
 // rim, 0.95 px wide, and a 0.1 px black outline at 17% on its very edge (DARK, below). The dark
 // tint, the frost and the saturation are those of Glisse's glass (github.com/0kzh/glisse, MIT);
 // the white tint is heavier than its 60%, so what is on a light card reads over any colour. No
-// colour split, no light. The drop shadow is CSS (SHADOW, below), two soft layers under the card,
+// colour split, no light. The drop shadow is set by the shared card CSS,
 // so it reads the same at every card size.
 const CARD_OPTICS: GlassOptics = {
 	bendMode: "radial",
@@ -63,7 +63,7 @@ const CARD_OPTICS: GlassOptics = {
 	cursorLight: false,
 	shadow: 0,
 };
-const SHADOW = "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)";
+
 const TINT = 0.85;
 /** Dark glass: its own tint colour and cover, a white line just inside the rim and a faint black outline on the very edge. */
 const DARK = {
@@ -125,24 +125,20 @@ export function GlassCard({
 	return (
 		<div
 			data-glass-host=""
-			className={`${corners} ${fallback[material]} ${className}`}
+			className={`ss-glass-card ${corners} ${fallback[material]} ${className}`}
 			style={{ ...look, ...style }}
 			{...rest}
 		>
 			{/* The glass layer must be the host's first child. */}
+
 			<GlassLayer
 				material={material}
 				tint={tint ?? TINT}
 				blur={blur}
 				live={live}
 				swell={false}
+				pull={false}
 				optics={glass}
-			/>
-			{/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. */}
-			<span
-				aria-hidden
-				className="pointer-events-none absolute inset-0 rounded-[inherit]"
-				style={{ zIndex: -2, boxShadow: SHADOW }}
 			/>
 			{children}
 		</div>

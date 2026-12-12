@@ -79,7 +79,7 @@ export function useGlassCap({
 		height: (BOX + MARGIN.top + MARGIN.bottom) * unit,
 	};
 
-	const { canvasRef } = useGlassCanvas(
+	const { canvasRef, failed } = useGlassCanvas(
 		{
 			...size,
 			unit,
@@ -141,7 +141,7 @@ export function useGlassCap({
 		enabled,
 	);
 
-	if (!enabled) return null;
+	if (!enabled || failed) return null;
 
 	const canvas: ReactNode = (
 		<canvas
@@ -219,9 +219,9 @@ export function Checkbox({
 				onPointerLeave={() => (pressedRef.current = false)}
 				onPointerCancel={() => (pressedRef.current = false)}
 				className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${
-					lowGpu
+					!canvas
 						? on
-							? "border border-transparent bg-[var(--accent)] text-white"
+							? "border border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
 							: "border border-black/15 bg-black/5 dark:border-white/20 dark:bg-white/10"
 						: ""
 				}`}
@@ -229,16 +229,16 @@ export function Checkbox({
 					width: box,
 					height: box,
 					borderRadius: shape === "circle" ? box / 2 : box * 0.3,
-					backgroundColor: lowGpu && on && color ? color : undefined,
+					backgroundColor: !canvas && on && color ? color : undefined,
 				}}
 			>
-				{lowGpu ? (
+				{!canvas ? (
 					on ? (
 						<svg
 							aria-hidden="true"
 							viewBox="0 0 16 16"
 							fill="none"
-							className="h-3.5 w-3.5 text-white"
+							className={color ? "h-3.5 w-3.5 text-white" : "h-3.5 w-3.5"}
 						>
 							<path
 								d="M3.5 8.2 6.5 11.2 12.5 5"

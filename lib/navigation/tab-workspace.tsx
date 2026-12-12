@@ -37,7 +37,7 @@ export function TabWorkspaceProvider({ children }: Readonly<{ children: ReactNod
 				}
 				setActivePath(href);
 				if (typeof window !== "undefined") {
-					window.scrollTo({ top: 0, behavior: "auto" });
+					window.scrollTo({ top: 0, behavior: "instant" });
 				}
 				return;
 			}

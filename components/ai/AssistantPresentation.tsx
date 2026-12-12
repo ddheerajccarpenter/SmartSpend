@@ -2,7 +2,7 @@ import { faArrowRight, faMessage, faRotateRight } from "@fortawesome/free-solid-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useId } from "react";
 import type { FormEvent } from "react";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
 import { IconButton, SecondaryButton } from "@/components/ui/Buttons";
 import { ErrorState, LoadingSkeleton, StatusPill } from "@/components/ui/States";
 
@@ -33,8 +33,10 @@ export function AssistantInput({
 				event.preventDefault();
 				onSubmit?.(event);
 			}}
+			data-glass-host=""
 			className="ss-surface-secondary flex items-center gap-2 rounded-full p-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]"
 		>
+			<GlassLayer swell={false} tint={0.62} />
 			<span aria-hidden="true" className="text-xs text-[var(--text-muted)]">
 				<FontAwesomeIcon icon={faMessage} />
 			</span>
@@ -132,7 +134,6 @@ export function InsightCard({
 					<StatusPill tone={statusTone}>{statusLabel}</StatusPill>
 					{onRefresh ? (
 						<IconButton
-							lightweight
 							icon={faRotateRight}
 							label="Refresh observations"
 							size="sm"

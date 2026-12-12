@@ -633,6 +633,9 @@ export function GlassLayer({
 		if (!canvas || !host || !ctx || !engine) return;
 
 		const clear = material === "clear";
+		// The renderer skips dialog contents when it captures a backdrop. A second
+		// transparent layer inside one would otherwise show text from the page below.
+		const sampleBackdrop = clear && !host.parentElement?.closest('[role="dialog"],[role="alertdialog"]');
 		let w = 0;
 		let h = 0;
 		let hasDroplet = false;
@@ -868,7 +871,7 @@ export function GlassLayer({
 					nodDue ||
 					bend > 0 ||
 					fading ||
-					(clear && live && view.visible)
+					(sampleBackdrop && live && view.visible)
 				);
 			},
 			lens: (refresh) => {
@@ -1231,7 +1234,7 @@ export function GlassLayer({
 					cursorLight: o?.cursorLight ?? true,
 					pointerLight: true,
 					// What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
-					reflection: !clear
+					reflection: !sampleBackdrop
 						? undefined
 						: {
 								height: sh,
@@ -1259,7 +1262,7 @@ export function GlassLayer({
 									);
 								},
 							},
-					refraction: clear
+					refraction: sampleBackdrop
 						? {
 								paint: (back) => {
 									back.translate(padX, padTop);
@@ -1602,6 +1605,7 @@ export function GlassLayer({
 		// elsewhere on the page is nothing to the glass: it draws nothing. (What the rim mirrors of a
 		// box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
 		const onScroll = (e: Event) => {
+			if (!view.visible) { page.stale = true; return; }
 			const box = e.target instanceof Element ? e.target : null;
 			if (!box) page.scrolled = true;
 			else if (box.contains(host)) page.stale = true;
@@ -1613,7 +1617,7 @@ export function GlassLayer({
 			view.repaint = true;
 			engine.wake();
 		};
-		if (clear) addEventListener("scroll", onScroll, { passive: true, capture: true });
+		if (sampleBackdrop) addEventListener("scroll", onScroll, { passive: true, capture: true });
 		engine.add(view);
 
 		return () => {

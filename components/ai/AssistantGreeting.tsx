@@ -2,6 +2,7 @@
 
 import { faVolumeHigh, faVolumeXmark, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import { GlassCard } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 import { useFinance } from "@/lib/finance/client-context";
@@ -74,10 +75,9 @@ export function AssistantGreeting() {
 
 	return (
 		<GlassCard
-			tint={0.82}
-			blur={3.5}
+			role="region"
 			aria-label="Daily SmartSpend summary greeting"
-			className="ss-row-enter flex items-start justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs"
+			className="ss-row-enter flex items-center justify-between gap-2 rounded-3xl p-3 sm:gap-3 sm:p-4 text-sm [overflow-wrap:anywhere]"
 		>
 			<div className="min-w-0 flex-1">
 				<p className="leading-relaxed text-[var(--text)]">{greeting}</p>
@@ -89,11 +89,10 @@ export function AssistantGreeting() {
 			</div>
 			<div className="flex shrink-0 items-center gap-1">
 				<IconButton
-					lightweight
 					icon={speaking ? faVolumeXmark : faVolumeHigh}
 					label={speaking ? "Stop spoken greeting" : "Play spoken greeting"}
 					size="sm"
-					className="!h-8 !w-8 text-[11px]"
+					variant="ghost"
 					onClick={() => {
 						if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
 							window.speechSynthesis.cancel();
@@ -103,15 +102,15 @@ export function AssistantGreeting() {
 						if (!preferences.spokenGreetingEnabled) {
 							void updatePreferences({ spokenGreetingEnabled: true }).catch(() => undefined);
 						}
+						spokenOnceRef.current = `${summary.profile.id}:${summary.todayDate}`;
 						speakGreeting(greeting);
 					}}
 				/>
 				<IconButton
-					lightweight
 					icon={faXmark}
 					label="Enable quiet mode and hide greetings"
 					size="sm"
-					className="!h-8 !w-8 text-[11px]"
+					variant="ghost"
 					onClick={() => void updatePreferences({ quietMode: true }).catch(() => undefined)}
 				/>
 			</div>

@@ -161,22 +161,20 @@ export function MobileActivityContent({
 					title="Activity"
 					subtitle={
 						feed.expenses.length > 0
-							? `${feed.totalCount} record(s) · ${formatPaise(feed.totalMinor, currency)}`
+							? `${feed.totalCount} record${feed.totalCount === 1 ? "" : "s"} · ${formatPaise(feed.totalMinor, currency)}`
 							: undefined
 					}
 					action={
-						<div className="flex items-center gap-1.5">
-							{feed.expenses.length > 0 ? (
-								<SecondaryButton size="sm" onClick={feed.exportCsv}>
-									<FontAwesomeIcon icon={faDownload} className="text-xs" />
-									<span>CSV</span>
-								</SecondaryButton>
-							) : null}
-							<PrimaryButton size="sm" onClick={() => openQuickExpense("", null)}>
-								<FontAwesomeIcon icon={faPlus} className="text-xs" />
-								<span>Add</span>
-							</PrimaryButton>
-						</div>
+						feed.expenses.length > 0 ? (
+							<SecondaryButton
+								size="sm"
+								onClick={feed.exportCsv}
+								aria-label="Export expenses as CSV"
+							>
+								<FontAwesomeIcon icon={faDownload} className="text-xs" />
+								<span>CSV</span>
+							</SecondaryButton>
+						) : null
 					}
 				/>
 
@@ -219,7 +217,7 @@ export function MobileActivityContent({
 					</div>
 				</div>
 
-				<div className="mt-3 flex flex-wrap gap-1.5">
+				<div className="ss-chip-strip mt-3 flex gap-2">
 					{feed.hasActiveFilters ? (
 						<SecondaryButton size="sm" onClick={feed.clearFilters}>
 							Reset filters
@@ -492,7 +490,7 @@ export function MobileBudgetContent() {
 						title="Budget"
 						subtitle={
 							daily?.status === "current"
-								? `${formatMonthLabel(periodMonth)} · ${daily.remainingDays} day(s) left`
+								? `${formatMonthLabel(periodMonth)} · ${daily.remainingDays} day${daily.remainingDays === 1 ? "" : "s"} left`
 								: formatMonthLabel(periodMonth)
 						}
 						action={
@@ -678,7 +676,7 @@ export function MobileBudgetContent() {
 						onChange={(event) => setBudgetDraft(event.target.value)}
 					/>
 					{budgetError ? <ErrorState title="Invalid budget" description={budgetError} /> : null}
-					<div className="ss-divider-top flex items-center justify-end gap-2 pt-3">
+					<div className="ss-divider-top flex flex-wrap items-center justify-end gap-2 pt-3">
 						<SecondaryButton
 							size="sm"
 							onClick={() => setBudgetSheetOpen(false)}
@@ -732,7 +730,7 @@ export function MobileBudgetContent() {
 						onChange={(event) => setCDueDate(event.target.value)}
 					/>
 					{cError ? <ErrorState title="Unable to save" description={cError} /> : null}
-					<div className="ss-divider-top flex items-center justify-end gap-2 pt-3">
+					<div className="ss-divider-top flex flex-wrap items-center justify-end gap-2 pt-3">
 						<SecondaryButton
 							size="sm"
 							onClick={() => setCommitmentSheetOpen(false)}
@@ -784,7 +782,7 @@ export function MobileBudgetContent() {
 							/>
 						) : null}
 						{rowError ? <ErrorState title="Payment failed" description={rowError} /> : null}
-						<div className="ss-divider-top flex justify-end gap-2 pt-3">
+						<div className="ss-divider-top flex flex-wrap justify-end gap-2 pt-3">
 							<SecondaryButton size="sm" onClick={() => setPayTarget(null)} disabled={rowBusy}>
 								Cancel
 							</SecondaryButton>
@@ -955,7 +953,7 @@ export function MobileInsightsContent() {
 						</SecondaryButton>
 					) : null}
 				</div>
-				<div className="mb-3 flex flex-wrap gap-1.5">
+				<div className="ss-chip-strip mb-3 flex gap-2">
 					{PHONE_SUGGESTIONS.map((chip) => (
 						<SuggestionChip
 							key={chip}

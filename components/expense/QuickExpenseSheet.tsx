@@ -195,39 +195,41 @@ export function QuickExpenseSheet({
 							onChange={(event) => setDate(event.target.value)}
 						/>
 						<div className="flex justify-end">
-							<button
+							<SecondaryButton
+								size="sm"
 								type="button"
 								onClick={() => {
 									setDate(defaultDate);
 									setShowDateEditor(false);
 								}}
-								className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+								className="!px-3 !text-xs min-h-11 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
 							>
 								Reset to today ({defaultDate})
-							</button>
+							</SecondaryButton>
 						</div>
 					</div>
 				) : (
-					<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
+					<div className="flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-xs">
 						<span className="text-[var(--text-muted)]">
 							Date:{" "}
 							<strong className="font-semibold text-[var(--text)]">
 								{date === defaultDate ? "Today" : date}
 							</strong>
 						</span>
-						<button
+						<SecondaryButton
+							size="sm"
 							type="button"
 							onClick={() => setShowDateEditor(true)}
-							className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+							className="!px-3 !text-xs min-h-11 font-semibold text-[var(--text)] underline-offset-2 hover:underline"
 						>
 							Change date
-						</button>
+						</SecondaryButton>
 					</div>
 				)}
 
 				{formError ? <ErrorState title="Unable to save" description={formError} /> : null}
 
-				<div className="ss-divider-top flex items-center justify-end gap-2 pt-4">
+				<div className="ss-divider-top flex flex-wrap items-center justify-end gap-2 pt-4">
 					<SecondaryButton size="sm" onClick={onClose} disabled={submitting}>
 						Cancel
 					</SecondaryButton>

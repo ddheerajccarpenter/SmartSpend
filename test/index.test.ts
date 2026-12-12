@@ -183,8 +183,10 @@ it("renders separate Phone and Desktop UI trees cleanly across all 7 routes with
 	);
 	expect(switchedPublic).toContain('data-ui-variant="phone"');
 	expect(switchedPublic).toContain('data-ui-variant="desktop"');
-	expect(switchedPublic).toContain("Why...");
-	expect(switchedPublic).toContain("Say in local language");
+	expect(switchedPublic.match(/aria-label="Monthly budget preview"/g)).toHaveLength(2);
+	expect(switchedPublic).toContain("Unpaid bills");
+	expect(switchedPublic).toContain("Safe to spend");
+	expect(switchedPublic).toContain("English or Hinglish");
 	expect(switchedPublic).toContain('href="/about"');
 	expect(switchedPublic).toContain('href="/how-it-works"');
 	expect(switchedPublic).not.toContain('href="#');
@@ -213,16 +215,16 @@ it("renders separate Phone and Desktop UI trees cleanly across all 7 routes with
 	expect(switchedHow).not.toContain("Built for student budgets");
 
 	const mobileAuthHtml = wrap(createElement(MobileAuthView));
-	expect(mobileAuthHtml).toContain("Sign In / Up");
+	expect(mobileAuthHtml).toContain("Sign in to SmartSpend");
 	expect(mobileAuthHtml).toContain("Continue with Google");
-	expect(mobileAuthHtml).toContain("Continue with Email");
+	expect(mobileAuthHtml).toContain("Continue with email");
 	expect(mobileAuthHtml).not.toContain("Phone No.");
 	expect(mobileAuthHtml).not.toContain("Supabase");
 
 	const desktopAuthHtml = wrap(createElement(DesktopAuthView));
 	expect(desktopAuthHtml).toContain("Sign in to SmartSpend");
 	expect(desktopAuthHtml).toContain("Continue with Google");
-	expect(desktopAuthHtml).toContain("Continue with Email");
+	expect(desktopAuthHtml).toContain("Continue with email");
 	expect(desktopAuthHtml).not.toContain("Continue with Phone");
 	expect(desktopAuthHtml).not.toContain("Supabase");
 	expect(desktopAuthHtml).not.toContain("Row Level Security");
@@ -276,6 +278,9 @@ it("keeps .env.example sanitized with empty placeholders only", () => {
 it("renders smooth sliding navbar pill state across tabs and hides on settings", () => {
 	const homeDock = renderToStaticMarkup(createElement(LiquidNavigationDock, { variant: "mobile" }));
 	expect(homeDock).toContain("data-ss-nav-pill");
+	expect(homeDock).toContain('data-glass-host=""');
+	expect(homeDock.match(/aria-current="page"/g)).toHaveLength(1);
+	expect(homeDock).not.toContain("<canvas");
 	expect(homeDock).toContain("translate3d(0%, 0, 0)");
 	expect(homeDock).toContain('draggable="false"');
 	expect(homeDock).toContain('href="/home"');

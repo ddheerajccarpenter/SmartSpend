@@ -62,7 +62,7 @@ export function DesktopAuthView() {
 						<h1 className="font-display text-2xl font-bold text-[var(--text)]">
 							Sign in to SmartSpend
 						</h1>
-						<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+						<p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
 							Sign in or create an account to manage your monthly budget and daily expenses.
 						</p>
 					</div>
@@ -104,7 +104,7 @@ export function DesktopAuthView() {
 								}}
 							>
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
-								<span>Continue with Email</span>
+								<span>Continue with email</span>
 							</SecondaryButton>
 						</div>
 					) : null}
@@ -130,7 +130,7 @@ export function DesktopAuthView() {
 									}}
 								/>
 								<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-									Continue with Email
+									Continue with email
 								</span>
 							</div>
 							<TextField
@@ -157,7 +157,7 @@ export function DesktopAuthView() {
 							}}
 							className="ss-row-enter mt-6 flex flex-col gap-4"
 						>
-							<div className="flex items-center justify-between gap-2">
+							<div className="flex flex-wrap items-center justify-between gap-2">
 								<div className="flex min-w-0 items-center gap-2">
 									<IconButton
 										icon={faArrowLeft}
@@ -168,22 +168,25 @@ export function DesktopAuthView() {
 											setMode("email");
 										}}
 									/>
-									<span className="truncate text-xs font-medium text-[var(--text)]">{email}</span>
+									<span className="[overflow-wrap:anywhere] text-xs font-medium text-[var(--text)]">
+										{email}
+									</span>
 								</div>
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									onClick={() =>
 										setEmailIntent((prev) => (prev === "signin" ? "signup" : "signin"))
 									}
-									className="ss-focus font-primary shrink-0 text-xs font-semibold text-[var(--text)] underline underline-offset-4"
+									className="!px-3 !text-xs shrink-0 text-xs font-semibold text-[var(--text)] underline underline-offset-4"
 								>
 									{emailIntent === "signin" ? "Create new account" : "Sign in instead"}
-								</button>
+								</SecondaryButton>
 							</div>
 							<div className="flex flex-col gap-1.5">
 								<label
 									htmlFor={passwordId}
-									className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
+									className="font-primary text-sm font-semibold text-[var(--text)]"
 								>
 									Password
 								</label>
@@ -202,7 +205,7 @@ export function DesktopAuthView() {
 											type="button"
 											aria-label={showPassword ? "Hide password" : "Show password"}
 											onClick={() => setShowPassword((prev) => !prev)}
-											className="ss-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
+											className="ss-glass-detail ss-focus inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
 										>
 											<FontAwesomeIcon
 												icon={showPassword ? faEyeSlash : faEye}
@@ -217,14 +220,15 @@ export function DesktopAuthView() {
 								{busy ? "Please wait..." : emailIntent === "signin" ? "Sign in" : "Create account"}
 							</PrimaryButton>
 							{emailIntent === "signin" ? (
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									disabled={busy}
 									onClick={() => void sendPasswordReset(email)}
-									className="ss-focus font-primary text-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]"
+									className="!px-3 !text-xs min-h-11 text-center text-sm text-[var(--text-muted)] hover:text-[var(--text)]"
 								>
 									Forgot password?
-								</button>
+								</SecondaryButton>
 							) : null}
 						</form>
 					) : null}

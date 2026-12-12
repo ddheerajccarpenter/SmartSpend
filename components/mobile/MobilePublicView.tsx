@@ -4,7 +4,6 @@ import {
 	faArrowRight,
 	faBars,
 	faChartSimple,
-	faMicrophone,
 	faPenToSquare,
 	faReceipt,
 	faShieldHalved,
@@ -14,10 +13,11 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BudgetPreview } from "@/components/public/BudgetPreview";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 
 export type MobilePublicRoute = "/" | "/about" | "/how-it-works" | "/auth";
@@ -25,6 +25,15 @@ export type MobilePublicRoute = "/" | "/about" | "/how-it-works" | "/auth";
 export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicRoute }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 
+	const header = useRef<HTMLElement>(null);
+	useEffect(() => {
+		if (!menuOpen) return;
+		const dismiss = (event: PointerEvent) => {
+			if (!header.current?.contains(event.target as Node)) setMenuOpen(false);
+		};
+		document.addEventListener("pointerdown", dismiss);
+		return () => document.removeEventListener("pointerdown", dismiss);
+	}, [menuOpen]);
 	const drawerLinkClass = (isActive: boolean) =>
 		`ss-focus font-primary flex min-h-11 items-center rounded-2xl px-3 text-xs font-semibold ${
 			isActive
@@ -33,7 +42,20 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 		}`;
 
 	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
+		<header
+			ref={header}
+			className="ss-divider-bottom ss-header ss-public-header sticky top-0 z-30"
+			onKeyDown={(event) => {
+				if (menuOpen && event.key === "Escape") {
+					event.currentTarget.querySelector<HTMLButtonElement>("[aria-expanded]")?.focus();
+					setMenuOpen(false);
+				}
+			}}
+			onBlur={(event) => {
+				if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+					setMenuOpen(false);
+			}}
+		>
 			<div className="flex h-14 items-center justify-between gap-2 px-4">
 				<Link href="/" aria-label="SmartSpend Home" className="ss-focus shrink-0 rounded-full">
 					<BrandMark compact showWordmark={false} />
@@ -49,7 +71,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 							tempo="quick"
 							className="font-primary !h-10 bg-[var(--accent)] px-3.5 text-xs text-[var(--accent-fg)]"
 						>
-							<Link href="/auth">Sign In</Link>
+							<Link href="/auth">Sign in</Link>
 						</GlassButton>
 					) : null}
 					<IconButton
@@ -63,8 +85,8 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 			</div>
 
 			{menuOpen ? (
-				<div className="px-4 pb-3 pt-1">
-					<div className="ss-surface ss-dropdown-enter rounded-3xl p-2 shadow-sm">
+				<div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain px-3 pb-4 pt-2">
+					<GlassCard tint={0.95} className="ss-dropdown-enter ml-auto max-w-sm rounded-3xl p-2">
 						<nav aria-label="Phone navigation menu" className="flex flex-col gap-1">
 							<Link
 								href="/"
@@ -88,7 +110,7 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 								onClick={() => setMenuOpen(false)}
 								className={drawerLinkClass(activeRoute === "/how-it-works")}
 							>
-								How It Works
+								How it works
 							</Link>
 							<Link
 								href="/auth"
@@ -96,10 +118,10 @@ export function MobilePublicHeader({ activeRoute }: { activeRoute: MobilePublicR
 								onClick={() => setMenuOpen(false)}
 								className={drawerLinkClass(activeRoute === "/auth")}
 							>
-								Sign In / Up
+								Sign in
 							</Link>
 						</nav>
-					</div>
+					</GlassCard>
 				</div>
 			) : null}
 		</header>
@@ -124,7 +146,7 @@ function MobilePublicFrame({
 			<footer className="border-t border-[var(--border)] bg-[var(--bg)]">
 				<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--text-muted)]">
 					<span className="font-primary font-semibold text-[var(--text)]">SmartSpend</span>
-					<div className="flex flex-wrap items-center gap-3">
+					<div className="flex flex-wrap items-center gap-x-4 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
 						<Link href="/expense-guide" className="ss-focus hover:text-[var(--text)]">
 							Expense guide
 						</Link>
@@ -135,10 +157,10 @@ function MobilePublicFrame({
 							About
 						</Link>
 						<Link href="/how-it-works" className="ss-focus hover:text-[var(--text)]">
-							How It Works
+							How it works
 						</Link>
 						<Link href="/auth" className="ss-focus hover:text-[var(--text)]">
-							Sign In
+							Sign in
 						</Link>
 					</div>
 				</div>
@@ -148,134 +170,36 @@ function MobilePublicFrame({
 }
 
 export function MobilePublicView() {
-	const [infoTab, setInfoTab] = useState<"why" | "how">("why");
-
 	return (
 		<MobilePublicFrame activeRoute="/">
-			<section className="pt-8 pb-6 text-center">
-				<h1 className="font-display text-3xl font-bold leading-tight text-[var(--text)]">
+			<section className="mx-auto max-w-md py-9 text-center">
+				<h1 className="font-primary text-[clamp(2rem,9vw,3rem)] font-bold leading-[1.08] tracking-[-0.045em]">
 					<span className="block">Know what</span>
 					<span className="block">you can spend.</span>
 				</h1>
-				<p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
-					Track daily expenses in seconds. Keep your monthly budget clear.
+				<p className="mx-auto mt-4 max-w-sm text-base leading-relaxed text-[var(--text-muted)]">
+					Set aside rent and bills, then see what’s left for the month. Type or speak expenses in
+					English or Hinglish.
 				</p>
-
-				<div className="mt-5 flex justify-center">
-					<GlassTabs
-						aria-label="Why or how SmartSpend works"
-						value={infoTab}
-						onValueChange={setInfoTab}
-						size="lg"
-						highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
-						options={[
-							{ value: "why", label: "Why..." },
-							{ value: "how", label: "How..." },
-						]}
-					/>
-				</div>
-
-				<GlassCard
-					key={infoTab}
-					className="ss-row-enter mx-auto mt-4 max-w-sm rounded-3xl p-4 text-left"
-				>
-					{infoTab === "why" ? (
-						<>
-							<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
-								Student clarity first
-							</p>
-							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-								Separate rent and fixed bills from what is safe to spend today, without messy
-								spreadsheets.
-							</p>
-							<Link
-								href="/about"
-								className="ss-focus font-primary mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text)]"
-							>
-								<span>Read more</span>
-								<FontAwesomeIcon icon={faArrowRight} className="text-[10px]" />
-							</Link>
-						</>
-					) : (
-						<>
-							<p className="font-primary text-xs font-semibold uppercase text-[var(--text)]">
-								Simple monthly tracking
-							</p>
-							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-								Set a budget, record expenses quickly, and review your monthly spending pace.
-							</p>
-							<Link
-								href="/how-it-works"
-								className="ss-focus font-primary mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text)]"
-							>
-								<span>See all steps</span>
-								<FontAwesomeIcon icon={faArrowRight} className="text-[10px]" />
-							</Link>
-						</>
-					)}
-				</GlassCard>
-			</section>
-
-			<section className="py-4">
-				<div className="relative mx-auto max-w-xs">
-					<GlassCard aria-label="Phone app structure preview" className="rounded-[28px] p-4">
-						<div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-							<BrandMark compact showWordmark={false} />
-							<span className="font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
-								Preview
-							</span>
-						</div>
-
-						<div className="mt-3.5 flex flex-col gap-2.5">
-							<div className="ss-surface-secondary rounded-2xl p-3">
-								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
-									<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
-									<span className="font-primary uppercase">Expense entry</span>
-								</div>
-								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
-									Text to add daily expenses
-								</p>
-							</div>
-
-							<div className="ss-surface-secondary rounded-2xl p-3">
-								<div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text)]">
-									<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
-									<span className="font-primary uppercase">Voice entry</span>
-								</div>
-								<p className="mt-1 text-[11px] text-[var(--text-muted)]">
-									Speak in English or Hinglish
-								</p>
-							</div>
-
-							<div className="ss-surface-secondary rounded-2xl p-3">
-								<div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text)]">
-									<span className="inline-flex items-center gap-1.5">
-										<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
-										<span className="font-primary uppercase">Safe to spend</span>
-									</span>
-									<span className="text-[10px] font-medium text-[var(--text-muted)]">
-										Set your budget
-									</span>
-								</div>
-							</div>
-						</div>
-					</GlassCard>
-				</div>
-
-				<div className="mt-6 flex justify-center">
+				<div className="mt-6 flex flex-wrap items-center justify-center gap-4">
 					<GlassButton
 						asChild
 						material="tinted"
 						size="lg"
-						tempo="quick"
-						icon={<FontAwesomeIcon icon={faArrowRight} className="text-xs" />}
-						iconPosition="end"
-						className="font-primary bg-[var(--accent)] px-6 text-xs text-[var(--accent-fg)]"
+						icon={<FontAwesomeIcon icon={faArrowRight} />}
+						className="bg-[var(--accent)] !px-5 text-[var(--accent-fg)]"
 					>
 						<Link href="/auth">Get started</Link>
 					</GlassButton>
+					<Link
+						href="/how-it-works"
+						className="ss-focus inline-flex min-h-11 items-center rounded-full text-sm font-semibold"
+					>
+						How it works
+					</Link>
 				</div>
 			</section>
+			<BudgetPreview />
 		</MobilePublicFrame>
 	);
 }
@@ -308,7 +232,7 @@ export function MobileAboutView() {
 				<h1 className="font-display mt-2 text-2xl font-bold leading-tight text-[var(--text)]">
 					Clear daily spending without spreadsheet clutter.
 				</h1>
-				<p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+				<p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
 					SmartSpend helps students separate fixed monthly bills from everyday money so you always
 					know what stays safe to spend.
 				</p>
@@ -318,9 +242,9 @@ export function MobileAboutView() {
 						<GlassCard key={item.title} className="rounded-2xl p-4">
 							<div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
 								<FontAwesomeIcon icon={item.icon} />
-								<h2 className="font-primary uppercase">{item.title}</h2>
+								<h2 className="font-primary text-sm">{item.title}</h2>
 							</div>
-							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+							<p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
 								{item.description}
 							</p>
 						</GlassCard>
@@ -382,7 +306,7 @@ export function MobileHowItWorksView() {
 				<h1 className="font-display mt-2 text-2xl font-bold leading-tight text-[var(--text)]">
 					Three steps from budget to clarity.
 				</h1>
-				<p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+				<p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
 					Start with your monthly budget, record expenses as you go, and watch your spending pace.
 				</p>
 
@@ -395,7 +319,7 @@ export function MobileHowItWorksView() {
 									{item.step}
 								</span>
 							</div>
-							<p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+							<p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
 								{item.description}
 							</p>
 						</GlassCard>

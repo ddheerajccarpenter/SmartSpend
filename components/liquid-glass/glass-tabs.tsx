@@ -34,6 +34,8 @@ export type GlassTabsProps<T extends string> = {
 	"aria-label": string;
 	/** Side by side (default) or stacked. */
 	orientation?: "horizontal" | "vertical";
+	/** Allow the parent strip to handle horizontal touch gestures. */
+	scrollable?: boolean;
 	/** Submits the selected value under this name with the form around it. */
 	name?: string;
 	size?: "sm" | "md" | "lg";
@@ -60,6 +62,7 @@ export function GlassTabs<T extends string>({
 	value,
 	onValueChange,
 	orientation = "horizontal",
+	scrollable = false,
 	name,
 	size = "md",
 	highlightClassName = "bg-white dark:bg-neutral-700",
@@ -82,9 +85,9 @@ export function GlassTabs<T extends string>({
 			orientation={orientation}
 			name={name}
 			data-glass-host=""
-			className={`relative isolate inline-flex ${vertical ? "flex-col items-stretch" : "items-center"} gap-1 ${corners} bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
+			className={`ss-glass-tabs relative isolate inline-flex ${vertical ? "flex-col items-stretch" : "items-center"} gap-1 ${corners} bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
 		>
-			<GlassLens value={value} orientation={orientation} />
+			<GlassLens disabled={scrollable} value={value} orientation={orientation} />
 			{options.map((o) => {
 				const selected = o.value === value;
 				return (

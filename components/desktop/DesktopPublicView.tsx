@@ -3,7 +3,6 @@
 import {
 	faArrowRight,
 	faChartSimple,
-	faMicrophone,
 	faPenToSquare,
 	faReceipt,
 	faShieldHalved,
@@ -12,6 +11,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BudgetPreview } from "@/components/public/BudgetPreview";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
@@ -26,11 +26,11 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 	const navItems: Array<{ href: "/" | "/about" | "/how-it-works"; label: string }> = [
 		{ href: "/", label: "Home" },
 		{ href: "/about", label: "About" },
-		{ href: "/how-it-works", label: "How It Works" },
+		{ href: "/how-it-works", label: "How it works" },
 	];
 
 	return (
-		<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
+		<header className="ss-divider-bottom ss-header sticky top-0 z-30">
 			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-8">
 				<Link href="/" className="ss-focus shrink-0 rounded-full">
 					<BrandMark />
@@ -41,21 +41,14 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 						{navItems.map((item) => {
 							const isActive = activeRoute === item.href;
 							return (
-								<GlassButton
+								<Link
 									key={item.href}
-									asChild
-									material="clear"
-									tint={isActive ? 0.78 : 0.45}
-									size="sm"
-									tempo="quick"
-									className={`font-primary !h-9 !px-4 text-xs ${
-										isActive ? "font-semibold" : "opacity-80 hover:opacity-100"
-									}`}
+									href={item.href}
+									aria-current={isActive ? "page" : undefined}
+									className={`ss-focus inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium hover:text-[var(--text)] ${isActive ? "text-[var(--text)] underline underline-offset-8" : "text-[var(--text-muted)]"}`}
 								>
-									<Link href={item.href} aria-current={isActive ? "page" : undefined}>
-										{item.label}
-									</Link>
-								</GlassButton>
+									{item.label}
+								</Link>
 							);
 						})}
 					</nav>
@@ -70,7 +63,7 @@ export function DesktopPublicHeader({ activeRoute }: DesktopPublicHeaderProps) {
 						className="font-primary !h-9 bg-[var(--accent)] px-4 text-xs text-[var(--accent-fg)]"
 					>
 						<Link href="/auth" aria-current={activeRoute === "/auth" ? "page" : undefined}>
-							Sign In / Up
+							Sign in
 						</Link>
 					</GlassButton>
 
@@ -113,10 +106,10 @@ function DesktopPublicFrame({
 							About
 						</Link>
 						<Link href="/how-it-works" className="ss-focus hover:text-[var(--text)]">
-							How It Works
+							How it works
 						</Link>
 						<Link href="/auth" className="ss-focus hover:text-[var(--text)]">
-							Sign In / Up
+							Sign in
 						</Link>
 					</div>
 				</div>
@@ -128,16 +121,17 @@ function DesktopPublicFrame({
 export function DesktopPublicView() {
 	return (
 		<DesktopPublicFrame activeRoute="/">
-			<section className="grid grid-cols-12 items-center gap-10 py-16 lg:py-20">
-				<div className="col-span-6">
-					<h1 className="font-display text-4xl font-bold leading-[1.08] text-[var(--text)] lg:text-5xl">
+			<section className="grid grid-cols-2 items-center gap-8 py-12 lg:gap-16 lg:py-20">
+				<div className="min-w-0">
+					<h1 className="font-primary text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.05em]">
 						<span className="block">Know what</span>
 						<span className="block">you can spend.</span>
 					</h1>
 					<p className="mt-4 max-w-md text-base leading-relaxed text-[var(--text-muted)]">
-						Track expenses. Plan your budget. Spend with clarity.
+						Set aside rent and bills, then see what’s left for the month. Type or speak expenses in
+						English or Hinglish.
 					</p>
-					<div className="mt-7 flex items-center gap-3">
+					<div className="mt-7 flex flex-wrap items-center gap-3">
 						<GlassButton
 							asChild
 							material="tinted"
@@ -161,55 +155,7 @@ export function DesktopPublicView() {
 					</div>
 				</div>
 
-				<div className="col-span-6">
-					<div className="relative">
-						<GlassCard aria-label="Desktop workspace preview" className="rounded-[30px] p-6">
-							<div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
-								<BrandMark compact />
-								<span className="font-primary rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-									Interface preview
-								</span>
-							</div>
-
-							<div className="mt-5 flex flex-col gap-3.5">
-								<div className="ss-surface-secondary rounded-2xl p-4">
-									<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
-										<FontAwesomeIcon icon={faPenToSquare} className="text-[var(--text-muted)]" />
-										<span className="font-primary uppercase tracking-wide">Expense entry</span>
-									</div>
-									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
-										Text to add expense in English or Hinglish
-									</p>
-								</div>
-
-								<div className="ss-surface-secondary rounded-2xl p-4">
-									<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
-										<FontAwesomeIcon icon={faMicrophone} className="text-[var(--text-muted)]" />
-										<span className="font-primary uppercase tracking-wide">Voice entry</span>
-									</div>
-									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
-										Say in local language to capture expenses faster
-									</p>
-								</div>
-
-								<div className="ss-surface-secondary rounded-2xl p-4">
-									<div className="flex items-center justify-between gap-3">
-										<div className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text)]">
-											<FontAwesomeIcon icon={faWallet} className="text-[var(--text-muted)]" />
-											<span className="font-primary uppercase tracking-wide">Safe to spend</span>
-										</div>
-										<span className="font-primary rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-0.5 text-[11px] font-medium text-[var(--text)]">
-											Set your budget
-										</span>
-									</div>
-									<p className="mt-1.5 text-xs text-[var(--text-muted)]">
-										Your remaining allowance updates after monthly commitments are reserved.
-									</p>
-								</div>
-							</div>
-						</GlassCard>
-					</div>
-				</div>
+				<BudgetPreview />
 			</section>
 		</DesktopPublicFrame>
 	);
@@ -260,7 +206,7 @@ export function DesktopAboutView() {
 							<h2 className="font-primary mt-4 text-sm font-semibold text-[var(--text)]">
 								{item.title}
 							</h2>
-							<p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+							<p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
 								{item.description}
 							</p>
 						</GlassCard>
@@ -340,11 +286,11 @@ export function DesktopHowItWorksView() {
 								<h2 className="font-display mt-4 text-xl font-bold text-[var(--text)]">
 									{item.step}
 								</h2>
-								<p className="mt-2 text-xs leading-relaxed text-[var(--text)]">
+								<p className="mt-2 text-sm leading-relaxed text-[var(--text)]">
 									{item.description}
 								</p>
 							</div>
-							<p className="mt-4 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
+							<p className="mt-4 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--text-muted)]">
 								{item.detail}
 							</p>
 						</GlassCard>

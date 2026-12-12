@@ -98,8 +98,10 @@ export function SpendingCalendarCard() {
 						<button
 							key={iso}
 							type="button"
+							aria-pressed={selected}
+							aria-label={`${iso}, ${formatPaise(total, currency)}`}
 							onClick={() => setSelectedDay(iso)}
-							className={`ss-pressable ss-focus flex cursor-pointer flex-col items-center justify-center rounded-xl border py-1.5 text-xs ${
+							className={`ss-glass-detail ss-pressable ss-focus flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-xl border py-1.5 text-xs ${
 								selected
 									? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
 									: "border-[var(--border)] bg-[var(--surface-2)]/70 text-[var(--text)] hover:bg-[var(--surface-2)]"

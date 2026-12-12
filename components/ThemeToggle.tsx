@@ -14,7 +14,7 @@ const THEME_OPTIONS: Array<{
 }> = [
 	{ value: "light", label: "Light", icon: faSun },
 	{ value: "dark", label: "Dark", icon: faMoon },
-	{ value: "system", label: "Follow system", icon: faCircleHalfStroke },
+	{ value: "system", label: "System", icon: faCircleHalfStroke },
 ];
 
 type ThemeToggleProps = {
@@ -46,7 +46,7 @@ export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 					}}
 					size="lg"
 					highlightClassName="bg-white shadow-sm dark:bg-neutral-700"
-					className="w-full sm:w-auto"
+					className="ss-theme-options w-full sm:w-auto"
 					options={THEME_OPTIONS.map((option) => ({
 						value: option.value,
 						label: option.label,
@@ -64,7 +64,13 @@ export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 		<GlassButton
 			type="button"
 			material="clear"
-			tint={0.68}
+			tint={0.74}
+			optics={{
+				bendMode: "bezel",
+				refraction: 1.15,
+				rimShine: 0.4,
+				dark: { tintColor: "#282828", tint: 0.8 },
+			}}
 			size="sm"
 			tempo="quick"
 			onClick={(e) => {
@@ -83,7 +89,7 @@ export function ThemeToggle({ variant = "compact" }: ThemeToggleProps) {
 			title={`Theme: ${current.label}`}
 			icon={<FontAwesomeIcon icon={current.icon} className="text-xs" />}
 			iconPosition="start"
-			className="font-primary !h-10 !px-3 text-xs sm:!px-3.5"
+			className="font-primary !h-11 min-w-11 !px-3 text-xs sm:!px-3.5"
 		>
 			<span className="hidden sm:inline">{current.label}</span>
 		</GlassButton>

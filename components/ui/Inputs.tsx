@@ -4,7 +4,7 @@ import { EXPENSE_CATEGORIES } from "@/lib/tokens";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ChangeEvent, InputHTMLAttributes } from "react";
 import { useId } from "react";
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassButton, GlassLayer } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
@@ -136,7 +136,11 @@ export function DateInput({ label, id, className = "", ...props }: DateInputProp
 			<label htmlFor={inputId} className="font-primary text-xs font-medium text-[var(--text)]">
 				{label}
 			</label>
-			<div className="ss-surface-secondary relative flex min-h-12 w-full items-center rounded-full px-4">
+			<div
+				data-glass-host=""
+				className="ss-surface-secondary relative flex min-h-12 w-full items-center rounded-full px-4"
+			>
+				<GlassLayer swell={false} tint={0.62} />
 				<input
 					id={inputId}
 					type="date"
@@ -156,7 +160,7 @@ type CategorySelectorProps = {
 
 export function CategorySelector({ label = "Category", value, onChange }: CategorySelectorProps) {
 	return (
-		<fieldset className="flex flex-col gap-2">
+		<fieldset className="flex min-w-0 flex-col gap-2">
 			<legend className="font-primary text-xs font-medium text-[var(--text)]">{label}</legend>
 			<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				{EXPENSE_CATEGORIES.map((category) => {
@@ -171,7 +175,7 @@ export function CategorySelector({ label = "Category", value, onChange }: Catego
 							tempo="quick"
 							aria-pressed={active}
 							onClick={() => onChange(category.id)}
-							className={`w-full px-3 text-xs ${
+							className={`w-full min-w-0 !px-1 !gap-1 !text-xs ${
 								active ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--text)]"
 							}`}
 						>
@@ -179,7 +183,9 @@ export function CategorySelector({ label = "Category", value, onChange }: Catego
 								icon={category.icon}
 								className={`text-xs transition-transform duration-150 ${active ? "scale-110" : ""}`}
 							/>
-							<span className="font-primary">{category.label}</span>
+							<span className="font-primary whitespace-normal [overflow-wrap:anywhere]">
+								{category.label}
+							</span>
 						</GlassButton>
 					);
 				})}

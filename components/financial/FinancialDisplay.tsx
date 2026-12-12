@@ -109,21 +109,19 @@ type SummaryMetricProps = {
 
 export function SummaryMetric({ label, value, emptyLabel = "—", icon }: SummaryMetricProps) {
 	return (
-		<div className="ss-surface min-w-0 rounded-2xl p-3.5 sm:p-4">
+		<GlassCard className="min-w-0 rounded-2xl p-3.5 sm:p-4">
 			<div className="flex items-center justify-between gap-2">
-				<span className="font-primary truncate text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-					{label}
-				</span>
+				<span className="text-xs font-medium text-[var(--text-muted)]">{label}</span>
 				{icon ? (
 					<span aria-hidden="true" className="shrink-0 text-xs text-[var(--text-muted)]">
 						<FontAwesomeIcon icon={icon} />
 					</span>
 				) : null}
 			</div>
-			<p className="font-display tabular-nums mt-2 truncate text-lg font-bold text-[var(--text)] sm:text-xl">
+			<p className="font-display tabular-nums mt-2 text-lg font-bold text-[var(--text)] sm:text-xl">
 				{value ?? emptyLabel}
 			</p>
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -147,8 +145,8 @@ export function TransactionRow({
 	onDelete,
 }: TransactionRowProps) {
 	return (
-		<div className="ss-surface ss-card-interactive ss-row-enter flex w-full min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
-			<div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+		<GlassCard className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+			<div className="flex min-w-0 flex-[1_1_8rem] items-center gap-2.5 sm:gap-3">
 				<span
 					aria-hidden="true"
 					className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-2)]/80 text-xs text-[var(--text)] sm:h-10 sm:w-10 sm:text-sm"
@@ -163,30 +161,18 @@ export function TransactionRow({
 					</p>
 				</div>
 			</div>
-			<div className="flex shrink-0 items-center gap-1 sm:gap-2">
-				<span className="font-primary tabular-nums text-xs font-semibold text-[var(--text)] sm:text-sm">
+			<div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
+				<span className="font-primary tabular-nums text-sm [overflow-wrap:anywhere] font-semibold text-[var(--text)] sm:text-sm">
 					{amount}
 				</span>
 				{onEdit ? (
-					<IconButton
-						lightweight
-						icon={faPen}
-						label={`Edit ${description}`}
-						size="sm"
-						onClick={onEdit}
-					/>
+					<IconButton icon={faPen} label={`Edit ${description}`} size="sm" onClick={onEdit} />
 				) : null}
 				{onDelete ? (
-					<IconButton
-						lightweight
-						icon={faTrash}
-						label={`Delete ${description}`}
-						size="sm"
-						onClick={onDelete}
-					/>
+					<IconButton icon={faTrash} label={`Delete ${description}`} size="sm" onClick={onDelete} />
 				) : null}
 			</div>
-		</div>
+		</GlassCard>
 	);
 }
 
@@ -216,7 +202,7 @@ export function CommitmentRow({
 	busy = false,
 }: CommitmentRowProps) {
 	return (
-		<div className="ss-surface ss-card-interactive ss-row-enter flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+		<GlassCard className="ss-row-enter flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
 			<div className="flex min-w-0 items-center gap-3">
 				<span
 					aria-hidden="true"
@@ -234,11 +220,10 @@ export function CommitmentRow({
 					</p>
 				</div>
 			</div>
-			<div className="flex shrink-0 items-center gap-1.5">
+			<div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
 				<StatusPill tone={status === "Paid" ? "positive" : "neutral"}>{status}</StatusPill>
 				{status === "Unpaid" && onPay ? (
 					<IconButton
-						lightweight
 						icon={faCheck}
 						label={`Mark ${label} as paid`}
 						variant="accent"
@@ -249,7 +234,6 @@ export function CommitmentRow({
 				) : null}
 				{status === "Paid" && onUnpay ? (
 					<IconButton
-						lightweight
 						icon={faRotateLeft}
 						label={`Reverse payment for ${label}`}
 						size="sm"
@@ -259,7 +243,6 @@ export function CommitmentRow({
 				) : null}
 				{onEdit ? (
 					<IconButton
-						lightweight
 						icon={faPen}
 						label={`Edit ${label}`}
 						size="sm"
@@ -269,7 +252,6 @@ export function CommitmentRow({
 				) : null}
 				{status === "Unpaid" && onDelete ? (
 					<IconButton
-						lightweight
 						icon={faTrash}
 						label={`Delete ${label}`}
 						size="sm"
@@ -278,7 +260,7 @@ export function CommitmentRow({
 					/>
 				) : null}
 			</div>
-		</div>
+		</GlassCard>
 	);
 }
 

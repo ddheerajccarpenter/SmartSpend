@@ -76,7 +76,7 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 
 	return (
 		<div className="flex min-h-dvh w-full min-w-0 flex-col text-[var(--text)]">
-			<header className="ss-divider-bottom sticky top-0 z-30 bg-[var(--bg)]">
+			<header className="ss-divider-bottom ss-header sticky top-0 z-30">
 				<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-8">
 					<Link
 						href="/home"
@@ -133,7 +133,7 @@ function DesktopAppShellInner({ children }: DesktopAppShellProps) {
 							size="md"
 							className="font-primary mt-4 bg-[var(--accent)] text-[var(--accent-fg)]"
 						>
-							<Link href="/auth">Sign In</Link>
+							<Link href="/auth">Sign in</Link>
 						</GlassButton>
 					</div>
 				) : loading && !summary ? (

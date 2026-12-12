@@ -1,3 +1,4 @@
+import { GlassCard } from "@/components/liquid-glass";
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,12 +12,12 @@ type SectionHeaderProps = {
 
 export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3">
-			<div className="min-w-0">
-				<h2 className="font-primary text-sm font-semibold text-[var(--text)]">{title}</h2>
+		<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 [overflow-wrap:anywhere]">
+			<div className="min-w-0 flex-[1_1_8rem]">
+				<h2 className="font-primary text-base font-semibold text-[var(--text)]">{title}</h2>
 				{subtitle ? <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p> : null}
 			</div>
-			{action ? <div className="shrink-0">{action}</div> : null}
+			{action ? <div className="max-w-full">{action}</div> : null}
 		</div>
 	);
 }
@@ -38,7 +39,7 @@ export function StatusPill({ children, tone = "neutral" }: StatusPillProps) {
 
 	return (
 		<span
-			className={`font-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${toneClass}`}
+			className={`ss-glass-detail inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${toneClass}`}
 		>
 			{children}
 		</span>
@@ -54,7 +55,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
 	return (
-		<div className="ss-surface ss-row-enter flex flex-col items-center justify-center rounded-3xl px-5 py-8 text-center">
+		<GlassCard className="ss-row-enter flex flex-col items-center justify-center rounded-3xl px-5 py-8 text-center">
 			{icon ? (
 				<span
 					aria-hidden="true"
@@ -68,7 +69,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
 				{description}
 			</p>
 			{action ? <div className="mt-4">{action}</div> : null}
-		</div>
+		</GlassCard>
 	);
 }
 

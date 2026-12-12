@@ -55,11 +55,13 @@ export function MobileAuthView() {
 		<div className="flex min-h-dvh flex-col text-[var(--text)]">
 			<MobilePublicHeader activeRoute="/auth" />
 
-			<main className="ss-page-enter flex w-full flex-1 flex-col items-center px-4 py-8">
+			<main className="ss-page-enter flex w-full flex-1 flex-col items-center px-4 py-5">
 				<GlassCard className="my-auto w-full max-w-sm rounded-[32px] p-5">
 					<div className="border-b border-[var(--border)] pb-3.5">
-						<h1 className="font-display text-xl font-bold text-[var(--text)]">Sign In / Up</h1>
-						<p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+						<h1 className="font-display text-xl font-bold text-[var(--text)]">
+							Sign in to SmartSpend
+						</h1>
+						<p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
 							Access your personal budget and expense history.
 						</p>
 					</div>
@@ -101,7 +103,7 @@ export function MobileAuthView() {
 								}}
 							>
 								<FontAwesomeIcon icon={faEnvelope} className="text-xs" />
-								<span>Continue with Email</span>
+								<span>Continue with email</span>
 							</SecondaryButton>
 						</div>
 					) : null}
@@ -127,7 +129,7 @@ export function MobileAuthView() {
 									}}
 								/>
 								<span className="font-primary text-xs font-semibold uppercase text-[var(--text-muted)]">
-									Continue with Email
+									Continue with email
 								</span>
 							</div>
 							<TextField
@@ -154,7 +156,7 @@ export function MobileAuthView() {
 							}}
 							className="ss-row-enter mt-5 flex flex-col gap-4"
 						>
-							<div className="flex items-center justify-between gap-2">
+							<div className="flex flex-wrap items-center justify-between gap-2">
 								<div className="flex min-w-0 items-center gap-2">
 									<IconButton
 										icon={faArrowLeft}
@@ -165,22 +167,25 @@ export function MobileAuthView() {
 											setStep("email");
 										}}
 									/>
-									<span className="truncate text-xs font-medium text-[var(--text)]">{email}</span>
+									<span className="[overflow-wrap:anywhere] text-xs font-medium text-[var(--text)]">
+										{email}
+									</span>
 								</div>
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									onClick={() =>
 										setEmailIntent((prev) => (prev === "signin" ? "signup" : "signin"))
 									}
-									className="ss-focus font-primary shrink-0 text-[11px] font-semibold text-[var(--text)] underline underline-offset-4"
+									className="!px-3 !text-xs min-h-11 shrink-0 text-xs font-semibold text-[var(--text)] underline underline-offset-4"
 								>
 									{emailIntent === "signin" ? "Create account" : "Sign in instead"}
-								</button>
+								</SecondaryButton>
 							</div>
 							<div className="flex flex-col gap-1.5">
 								<label
 									htmlFor={passwordId}
-									className="font-primary text-xs font-semibold uppercase tracking-wide text-[var(--text)]"
+									className="font-primary text-sm font-semibold text-[var(--text)]"
 								>
 									Password
 								</label>
@@ -199,7 +204,7 @@ export function MobileAuthView() {
 											type="button"
 											aria-label={showPassword ? "Hide password" : "Show password"}
 											onClick={() => setShowPassword((prev) => !prev)}
-											className="ss-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
+											className="ss-glass-detail ss-focus inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)]"
 										>
 											<FontAwesomeIcon
 												icon={showPassword ? faEyeSlash : faEye}
@@ -214,14 +219,15 @@ export function MobileAuthView() {
 								{busy ? "Please wait..." : emailIntent === "signin" ? "Sign in" : "Create account"}
 							</PrimaryButton>
 							{emailIntent === "signin" ? (
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									disabled={busy}
 									onClick={() => void sendPasswordReset(email)}
-									className="ss-focus font-primary text-center text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+									className="!px-3 !text-xs text-center text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
 								>
 									Forgot password?
-								</button>
+								</SecondaryButton>
 							) : null}
 						</form>
 					) : null}

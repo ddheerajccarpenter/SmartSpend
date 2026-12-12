@@ -274,8 +274,9 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 
 			{expanded ? (
 				<div className="mt-4 flex flex-col gap-4 border-t border-[var(--border)] pt-4">
-					<div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+					<div className="ss-chip-strip">
 						<GlassTabs
+							scrollable
 							aria-label="Planning sections"
 							value={activeTab}
 							onValueChange={(next) => {
@@ -700,7 +701,6 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											{item.status === "active" ? "Pause" : "Resume"}
 										</SecondaryButton>
 										<IconButton
-											lightweight
 											icon={faTrash}
 											label={`Delete ${item.name}`}
 											size="sm"
@@ -793,7 +793,6 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 													+ ₹500
 												</SecondaryButton>
 												<IconButton
-													lightweight
 													icon={faTrash}
 													label={`Delete ${goal.name}`}
 													size="sm"
@@ -867,7 +866,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 								{rules.map((rule) => (
 									<span
 										key={rule.id}
-										className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 text-xs"
+										className="ss-glass-detail inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 text-xs"
 									>
 										<span>
 											<strong>{rule.keyword}</strong> → {rule.category}
@@ -876,7 +875,7 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											type="button"
 											aria-label={`Remove rule ${rule.keyword}`}
 											onClick={() => void deletePlanning("rule", rule.id)}
-											className="ss-focus cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:text-[var(--danger)]"
+											className="ss-glass-detail ss-focus min-h-11 min-w-11 cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:text-[var(--danger)]"
 										>
 											×
 										</button>
@@ -966,7 +965,6 @@ export function BudgetPlanningWorkspace({ compact = false }: { compact?: boolean
 											</p>
 										</div>
 										<IconButton
-											lightweight
 											icon={faTrash}
 											label={`Delete ${acc.name}`}
 											size="sm"

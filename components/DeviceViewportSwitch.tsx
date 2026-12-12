@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { FinanceProvider } from "@/lib/finance/client-context";
 
 const ViewportActiveContext = createContext<boolean>(true);
@@ -8,6 +8,15 @@ const ViewportActiveContext = createContext<boolean>(true);
 export function useIsViewportActive(): boolean {
 	return useContext(ViewportActiveContext);
 }
+
+const desktopQuery = "(min-width: 48rem)";
+function subscribeViewport(update: () => void) {
+	const media = window.matchMedia(desktopQuery);
+	media.addEventListener("change", update);
+	return () => media.removeEventListener("change", update);
+}
+const readDesktop = () => window.matchMedia(desktopQuery).matches;
+const serverViewport = () => null;
 
 type DeviceViewportSwitchProps = {
 	phone: ReactNode;
@@ -21,30 +30,24 @@ type DeviceViewportSwitchProps = {
  * duplicate API or Gemini requests.
  */
 export function DeviceViewportSwitch({ phone, desktop }: DeviceViewportSwitchProps) {
-	const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
-
-	useEffect(() => {
-		if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-			setIsDesktop(false);
-			return;
-		}
-		const media = window.matchMedia("(min-width: 768px)");
-		const sync = () => setIsDesktop(media.matches);
-		sync();
-		media.addEventListener("change", sync);
-		return () => media.removeEventListener("change", sync);
-	}, []);
+	// CSS chooses the first paint on the server. After hydration mount only the
+	// matching shell so hidden forms, glass effects and speech listeners stop.
+	const isDesktop = useSyncExternalStore<boolean | null>(
+		subscribeViewport,
+		readDesktop,
+		serverViewport,
+	);
 
 	return (
 		<>
 			<ViewportActiveContext.Provider value={isDesktop === false}>
 				<div data-ui-variant="phone" className="min-w-0 md:hidden">
-					{phone}
+					{isDesktop !== true && phone}
 				</div>
 			</ViewportActiveContext.Provider>
 			<ViewportActiveContext.Provider value={isDesktop === true}>
 				<div data-ui-variant="desktop" className="hidden min-w-0 md:block">
-					{desktop}
+					{isDesktop !== false && desktop}
 				</div>
 			</ViewportActiveContext.Provider>
 		</>

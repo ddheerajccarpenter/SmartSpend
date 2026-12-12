@@ -86,7 +86,7 @@ export function Switch({
 	} | null>(null);
 	const pointerToggled = useRef(false);
 
-	const { canvasRef } = useGlassCanvas(
+	const { canvasRef, failed } = useGlassCanvas(
 		{
 			width: (TRACK.w + MARGIN.x * 2) * unit,
 			height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
@@ -146,6 +146,7 @@ export function Switch({
 		!lowGpu,
 	);
 
+	const fallback = lowGpu || failed;
 	const localX = (e: PointerEvent<HTMLButtonElement>) =>
 		e.clientX - e.currentTarget.getBoundingClientRect().left;
 	const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
@@ -212,19 +213,20 @@ export function Switch({
 			onPointerUp={onPointerUp}
 			onPointerCancel={onPointerUp}
 			className={`relative inline-flex shrink-0 cursor-pointer items-center touch-none rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${
-				lowGpu ? (on ? "bg-[var(--accent)]" : "bg-black/15 dark:bg-white/20") : ""
+				fallback ? (on ? "bg-[var(--accent)]" : "bg-black/15 dark:bg-white/20") : ""
 			}`}
 			style={{
 				width: w,
 				height: h,
-				backgroundColor: lowGpu && on && color ? color : undefined,
+				backgroundColor: fallback && on && color ? color : undefined,
 			}}
 		>
-			{lowGpu ? (
+			{fallback ? (
 				<span
 					aria-hidden="true"
-					className="pointer-events-none block rounded-full bg-white shadow-sm transition-transform duration-150"
+					className="pointer-events-none block rounded-full shadow-sm transition-transform duration-150"
 					style={{
+						backgroundColor: on && !color ? "var(--accent-fg)" : "white",
 						width: h - 4,
 						height: h - 4,
 						transform: `translateX(${on ? w - h + 2 : 2}px)`,

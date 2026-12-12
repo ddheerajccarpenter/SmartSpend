@@ -8,7 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMemo, useState } from "react";
-import { GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { GlassCard, GlassTabs, GlassLayer } from "@/components/liquid-glass";
 import { IconButton } from "@/components/ui/Buttons";
 import { calculateCategorySummaries } from "@/lib/finance/calculations";
 import { getCategoryIcon } from "@/lib/finance/categories";
@@ -174,7 +174,7 @@ export function SpendingByDay() {
 												type="button"
 												aria-expanded={isOpen}
 												onClick={() => setExpandedDay(isOpen ? null : day)}
-												className="ss-focus grid w-full min-w-0 cursor-pointer grid-cols-[5.2rem_minmax(0,1fr)_auto] items-center gap-2 text-left text-xs"
+												className="ss-focus grid min-h-11 w-full min-w-0 cursor-pointer grid-cols-[5.2rem_minmax(0,1fr)_auto] items-center gap-2 text-left text-xs"
 											>
 												<span className="tabular-nums font-medium text-[var(--text)]">
 													{day === todayDate ? "Today" : day.slice(5)}{" "}
@@ -247,18 +247,18 @@ export function SpendingByDay() {
 												setSelectedDay(bar.iso);
 												setGranularity("daily");
 											}}
-											className="ss-pressable ss-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1"
+											className="ss-glass-detail ss-pressable ss-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1"
 											title={`${bar.iso}: ${formatPaise(bar.total, currency)}`}
 										>
-											<span className="tabular-nums truncate text-[11px] font-medium text-[var(--text-muted)]">
+											<span className="tabular-nums w-full truncate text-[11px] font-medium text-[var(--text-muted)]">
 												{bar.total > 0 ? formatPaise(bar.total, currency) : "—"}
 											</span>
 											<div className="flex h-24 w-full items-end justify-center rounded-xl bg-[var(--surface-2)]/80 p-1">
 												<div
-													className={`w-full rounded-lg transition-[height] duration-300 ease-[var(--ease-md3)] ${
+													className={`w-full h-full origin-bottom rounded-lg transition-transform duration-200 ease-[var(--ease-md3)] ${
 														bar.total > 0 ? "bg-[var(--accent)]" : "bg-[var(--border)]"
 													}`}
-													style={{ height: `${heightPct}%` }}
+													style={{ transform: `scaleY(${heightPct / 100})` }}
 												/>
 											</div>
 											<span
@@ -285,7 +285,7 @@ export function SpendingByDay() {
 			{granularity === "daily" ? (
 				<div key="daily" className="ss-row-enter mt-3">
 					<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-						<div className="flex items-center gap-1.5">
+						<div className="flex w-full min-w-0 items-center justify-between gap-1.5 sm:w-auto">
 							{activeDailyDate ? (
 								<IconButton
 									icon={faChevronLeft}
@@ -294,13 +294,17 @@ export function SpendingByDay() {
 									onClick={() => setSelectedDay(addDaysIso(activeDailyDate, -1))}
 								/>
 							) : null}
-							<div className="ss-surface-secondary relative flex min-h-10 items-center rounded-full px-3">
+							<div
+								data-glass-host=""
+								className="ss-surface-secondary relative flex min-h-10 items-center rounded-full px-3"
+							>
+								<GlassLayer swell={false} tint={0.62} />
 								<input
 									type="date"
 									aria-label="Insights day"
 									value={activeDailyDate}
 									onChange={(e) => setSelectedDay(e.target.value)}
-									className="ss-focus tabular-nums max-w-full bg-transparent text-xs font-medium text-[var(--text)] outline-none"
+									className="ss-focus tabular-nums min-w-0 max-w-full bg-transparent text-xs font-medium text-[var(--text)] outline-none"
 								/>
 							</div>
 							{activeDailyDate ? (

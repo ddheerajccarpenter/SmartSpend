@@ -324,7 +324,7 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 									<div className="flex items-start justify-between gap-3">
 										<div className="min-w-0">
 											<div className="flex flex-wrap items-center gap-2">
-												<h2 className="font-display truncate text-lg font-bold text-[var(--text)]">
+												<h2 className="font-display text-lg font-bold text-[var(--text)]">
 													{room.name}
 												</h2>
 												<StatusPill>{room.roomType}</StatusPill>
@@ -339,7 +339,7 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 										</span>
 									</div>
 
-									<div className="ss-surface-secondary grid grid-cols-3 gap-2 rounded-2xl p-3 text-xs">
+									<div className="ss-surface-secondary grid grid-cols-1 gap-2 rounded-2xl p-3 text-xs min-[420px]:grid-cols-3 max-[420px]:[&>div]:flex max-[420px]:[&>div]:justify-between max-[420px]:[&>div]:gap-3">
 										<div>
 											<span className="block text-[11px] font-medium text-[var(--text-muted)]">
 												Owed to you
@@ -462,20 +462,21 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						/>
 						{showCurrencyPicker ? (
 							<div className="flex flex-col gap-1">
-								<div className="flex items-center justify-between">
+								<div className="flex flex-wrap gap-2 items-center justify-between">
 									<span className="font-primary text-xs font-semibold uppercase">
 										Room currency
 									</span>
-									<button
+									<SecondaryButton
+										size="sm"
 										type="button"
 										onClick={() => {
 											setCurrencyCode(defaultCurrency);
 											setShowCurrencyPicker(false);
 										}}
-										className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+										className="!px-3 !text-xs text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
 									>
 										Use default ({defaultCurrency})
-									</button>
+									</SecondaryButton>
 								</div>
 								<GlassSelect
 									label={<span className="sr-only">Room currency</span>}
@@ -489,19 +490,20 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 								/>
 							</div>
 						) : (
-							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
+							<div className="flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Currency:{" "}
 									<strong className="font-semibold text-[var(--text)]">{currencyCode}</strong>{" "}
 									(default)
 								</span>
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									onClick={() => setShowCurrencyPicker(true)}
-									className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+									className="!px-3 !text-xs font-semibold text-[var(--text)] underline-offset-2 hover:underline"
 								>
 									Change
-								</button>
+								</SecondaryButton>
 							</div>
 						)}
 					</div>
@@ -536,7 +538,7 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						/>
 					</div>
 					{createErr ? <ErrorState title="Could not create Room" description={createErr} /> : null}
-					<div className="flex justify-end gap-2 pt-2">
+					<div className="flex flex-wrap justify-end gap-2 pt-2">
 						<SecondaryButton size="sm" onClick={closeCreate} disabled={createBusy}>
 							Cancel
 						</SecondaryButton>
@@ -580,7 +582,7 @@ export function RoomsLandingContent({ isDesktop }: { isDesktop: boolean }) {
 						</div>
 					) : null}
 					{joinErr ? <ErrorState title="Invitation error" description={joinErr} /> : null}
-					<div className="flex justify-end gap-2 pt-2">
+					<div className="flex flex-wrap justify-end gap-2 pt-2">
 						<SecondaryButton size="sm" onClick={closeJoin} disabled={joinBusy}>
 							Cancel
 						</SecondaryButton>

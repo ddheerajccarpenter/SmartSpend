@@ -27,9 +27,13 @@ const answers = [
 
 export default function Guide() {
 	return (
-		<main className="mx-auto max-w-2xl space-y-6 px-5 py-12 text-[var(--text)]">
-			<div className="flex items-center justify-between gap-3">
-				<Link href="/" className="ss-focus rounded-full">
+		<main className="mx-auto max-w-2xl space-y-6 px-4 py-5 sm:px-5 sm:py-12 text-[var(--text)]">
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<Link
+					href="/"
+					aria-label="SmartSpend Home"
+					className="ss-focus inline-flex min-h-11 items-center rounded-full max-sm:[&>span>span:last-child]:hidden"
+				>
 					<BrandMark />
 				</Link>
 				<GlassButton

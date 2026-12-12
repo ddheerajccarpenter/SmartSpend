@@ -462,8 +462,9 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 					/>
 				</div>
 
-				<div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+				<div className="ss-chip-strip">
 					<GlassTabs
+						scrollable
 						aria-label="Room sections"
 						value={activeTab}
 						onValueChange={setActiveTab}
@@ -1247,10 +1248,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 								</form>
 								<ul className="mt-2 flex flex-col gap-1.5">
 									{room.shoppingList.map((item) => (
-										<li
-											key={item.id}
-											className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3 py-2 text-xs"
-										>
+										<li key={item.id} className="ss-surface-secondary rounded-xl px-3 text-sm">
 											<button
 												type="button"
 												onClick={() =>
@@ -1265,7 +1263,12 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 															if (next.room) setView(next);
 														})
 												}
-												className={item.completed ? "line-through text-[var(--text-muted)]" : ""}
+												aria-pressed={item.completed}
+												className={
+													item.completed
+														? "w-full min-h-11 text-left line-through text-[var(--text-muted)]"
+														: "w-full min-h-11 text-left"
+												}
 											>
 												{item.name}
 											</button>
@@ -1323,33 +1326,35 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 									onChange={(e) => setExpDate(e.target.value)}
 								/>
 								<div className="flex justify-end">
-									<button
+									<SecondaryButton
+										size="sm"
 										type="button"
 										onClick={() => {
 											setExpDate(todayDate);
 											setShowExpDateEditor(false);
 										}}
-										className="ss-focus font-primary text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+										className="!px-3 !text-xs text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
 									>
 										Reset to today ({todayDate})
-									</button>
+									</SecondaryButton>
 								</div>
 							</div>
 						) : (
-							<div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
+							<div className="flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-3.5 py-2 text-xs">
 								<span className="text-[var(--text-muted)]">
 									Date:{" "}
 									<strong className="font-semibold text-[var(--text)]">
 										{expDate === todayDate ? "Today" : expDate}
 									</strong>
 								</span>
-								<button
+								<SecondaryButton
+									size="sm"
 									type="button"
 									onClick={() => setShowExpDateEditor(true)}
-									className="ss-focus font-primary font-semibold text-[var(--text)] underline-offset-2 hover:underline"
+									className="!px-3 !text-xs font-semibold text-[var(--text)] underline-offset-2 hover:underline"
 								>
 									Change date
-								</button>
+								</SecondaryButton>
 							</div>
 						)}
 					</div>
@@ -1417,7 +1422,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 						))}
 					</div>
 					{actionErr ? <ErrorState title="Check expense" description={actionErr} /> : null}
-					<div className="flex justify-end gap-2 pt-2">
+					<div className="flex flex-wrap justify-end gap-2 pt-2">
 						<SecondaryButton size="sm" onClick={closeExpModal} disabled={busy}>
 							Cancel
 						</SecondaryButton>
@@ -1504,7 +1509,7 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 						placeholder="Deliver by Sunday evening"
 					/>
 					{actionErr ? <ErrorState title="Invalid proposal" description={actionErr} /> : null}
-					<div className="flex justify-end gap-2 pt-2">
+					<div className="flex flex-wrap justify-end gap-2 pt-2">
 						<SecondaryButton size="sm" onClick={closeSettleModal} disabled={busy}>
 							Cancel
 						</SecondaryButton>

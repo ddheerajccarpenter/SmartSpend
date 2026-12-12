@@ -342,7 +342,7 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 						<h2 className="font-primary text-xs font-bold uppercase text-[var(--text)]">
 							Profile & Identity
 						</h2>
-						<p className="truncate text-xs text-[var(--text-muted)]">
+						<p className="[overflow-wrap:anywhere] text-xs text-[var(--text-muted)]">
 							{accountMeta?.email ?? summary?.email ?? "Authenticated user"}
 						</p>
 					</div>
@@ -830,13 +830,13 @@ export function SettingsWorkspace({ twoColumn = false }: { twoColumn?: boolean }
 	return (
 		<>
 			{twoColumn ? (
-				<div className="grid grid-cols-12 items-start gap-6">
-					<div className="col-span-7 flex flex-col gap-5">
+				<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+					<div className="xl:col-span-7 flex min-w-0 flex-col gap-5">
 						{profileCard}
 						{regionalCard}
 						{securityCard}
 					</div>
-					<div className="col-span-5 flex flex-col gap-5">
+					<div className="xl:col-span-5 flex min-w-0 flex-col gap-5">
 						{appearanceCard}
 						{aiAndAlertsCard}
 						{privacyCard}

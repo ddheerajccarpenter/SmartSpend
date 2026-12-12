@@ -11,11 +11,10 @@ import {
 	faStop,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { DistortionWave } from "distortion-waves";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TransactionRow } from "@/components/financial/FinancialDisplay";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard, GlassLayer } from "@/components/liquid-glass";
 import { IconButton, PrimaryButton, SecondaryButton } from "@/components/ui/Buttons";
 import { pushToast } from "@/components/ui/Toast";
 import { getCategoryIcon } from "@/lib/finance/categories";
@@ -26,7 +25,6 @@ import {
 	prepareAudioForTranscription,
 	stopAfterSpeech,
 } from "@/lib/gemini/voice";
-import { useGlassPerf } from "@/lib/glass-perf";
 import { useTabWorkspace } from "@/lib/navigation/tab-context";
 import type { ExpenseRow } from "@/lib/supabase/types";
 
@@ -81,11 +79,11 @@ function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
 		case "listening":
 			return `Listening live (${formatElapsedSeconds(elapsedSeconds)} / 0:30) — speak naturally, brief pauses won't cut you off.`;
 		case "encoding":
-			return "Preparing & optimizing your audio clip…";
+			return "Preparing audio…";
 		case "transcribing":
-			return "Gemini is transcribing English, Hindi, or Hinglish speech…";
+			return "Transcribing your recording…";
 		case "extracting":
-			return "Extracting amounts, dates & categories…";
+			return "Checking amounts, dates and categories…";
 		case "saving":
 			return "Saving your expenses…";
 		default:
@@ -96,7 +94,6 @@ function describeStage(stage: PipelineStage, elapsedSeconds: number): string {
 export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const { summary, refresh, deleteExpense, setPeriodMonth } = useFinance();
 	const tabWorkspace = useTabWorkspace();
-	const { lowGpu } = useGlassPerf();
 	const [text, setText] = useState("");
 	const [status, setStatus] = useState("");
 	const [statusIsError, setStatusIsError] = useState(false);
@@ -106,14 +103,11 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	const [listening, setListening] = useState(false);
 	const [stage, setStage] = useState<PipelineStage>("idle");
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
-	const [waveOrigin, setWaveOrigin] = useState<"mic" | "submit">("mic");
 	const [savedBatch, setSavedBatch] = useState<{
 		summaryText: string;
 		items: SavedBatchItem[];
 		totalMinor: number;
 	} | null>(null);
-	const micSourceRef = useRef<HTMLDivElement>(null);
-	const submitSourceRef = useRef<HTMLSpanElement>(null);
 	const lock = useRef(false);
 	const stop = useRef<null | (() => void)>(null);
 	const mounted = useRef(false);
@@ -156,11 +150,11 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 		setBusy(true);
 		setStatusIsError(false);
 		setNeedsClarification(false);
-		setWaveOrigin(source === "ai_voice" ? "mic" : "submit");
 		setStage(source === "ai_voice" ? "saving" : "extracting");
 		setStatus(source === "ai_voice" ? "Saving expense…" : "Understanding and saving…");
 
 		const prior = pending.current;
+		let clarify = false;
 		const batch =
 			prior?.text === note && prior.source === source
 				? prior
@@ -183,7 +177,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 				items?: SavedBatchItem[];
 			};
 			if (!response.ok || !data.result?.count) {
-				setNeedsClarification(response.status === 422);
+				clarify = response.status === 422;
 				throw new Error(data.error || "Save could not be confirmed. Retry.");
 			}
 			pending.current = null;
@@ -233,10 +227,7 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 			if (e instanceof DOMException && e.name === "AbortError") {
 				return;
 			}
-			setErrorStatus(
-				e,
-				needsClarification || (e instanceof Error && /amount|date|separate/i.test(e.message)),
-			);
+			setErrorStatus(e, clarify || (e instanceof Error && /amount|date|separate/i.test(e.message)));
 		} finally {
 			if (activeAbort.current === controller) {
 				activeAbort.current = null;
@@ -481,78 +472,100 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 	return (
 		<div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-5">
 			<GlassCard className="w-full min-w-0 overflow-hidden rounded-[28px] !p-0">
-				<DistortionWave
-					revealed={Boolean(savedBatch)}
-					type="vertical"
-					source={waveOrigin === "submit" ? submitSourceRef : micSourceRef}
-					palette="colorful"
-					prewarm={!lowGpu}
-					reducedMotion={lowGpu ? "always" : "system"}
-					style={{ borderRadius: 28, overflow: "hidden" }}
-					revealedContent={
-						<div className="flex h-full min-w-0 flex-col justify-between gap-4 bg-[var(--surface)] p-4 sm:p-5">
-							<div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
-								<div className="flex items-center gap-3">
-									<span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--positive-soft)] text-[var(--positive)]">
-										<FontAwesomeIcon icon={faCheck} className="text-sm" />
-									</span>
-									<div className="min-w-0">
-										<h2 className="font-display text-lg font-bold text-[var(--text)]">
-											Expense saved
-										</h2>
-										<p className="text-xs text-[var(--text-muted)]">
-											{savedBatch?.summaryText || status}
-										</p>
-									</div>
+				{savedBatch ? (
+					<div
+						key="saved"
+						role="status"
+						className="ss-row-enter flex min-w-0 flex-col justify-between gap-4 p-3 min-[360px]:p-4 sm:p-5"
+					>
+						<div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+							<div className="flex items-center gap-3">
+								<span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--positive-soft)] text-[var(--positive)]">
+									<FontAwesomeIcon icon={faCheck} className="text-sm" />
+								</span>
+								<div className="min-w-0">
+									<h2 className="font-display text-lg font-bold text-[var(--text)]">
+										Expense saved
+									</h2>
+									<p className="text-xs text-[var(--text-muted)]">{savedBatch.summaryText}</p>
 								</div>
-								{savedBatch && savedBatch.totalMinor > 0 ? (
-									<span className="font-display tabular-nums text-lg font-bold text-[var(--text)]">
-										{formatPaise(savedBatch.totalMinor)}
-									</span>
-								) : null}
 							</div>
-
-							{savedBatch && savedBatch.items.length > 0 ? (
-								<div className="flex flex-col gap-2">
-									{savedBatch.items.slice(0, 4).map((item, idx) => (
-										<div
-											key={`${item.expenseDate}-${item.amountMinor}-${idx}`}
-											className="ss-surface-secondary flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs"
-										>
-											<span className="flex min-w-0 items-center gap-2.5">
-												<FontAwesomeIcon
-													icon={getCategoryIcon(item.category)}
-													className="shrink-0 text-[var(--text-muted)]"
-												/>
-												<span className="truncate font-medium text-[var(--text)]">
-													{item.description || item.category}
-												</span>
-											</span>
-											<span className="tabular-nums shrink-0 font-semibold text-[var(--text)]">
-												{formatPaise(item.amountMinor)}
-											</span>
-										</div>
-									))}
-								</div>
+							{savedBatch.totalMinor > 0 ? (
+								<span className="font-display tabular-nums text-lg font-bold text-[var(--text)]">
+									{formatPaise(savedBatch.totalMinor)}
+								</span>
 							) : null}
-
-							<div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-								{undo ? (
-									<SecondaryButton size="sm" disabled={busy} onClick={() => void reverse()}>
-										Undo
-									</SecondaryButton>
-								) : null}
-								<PrimaryButton size="sm" onClick={() => setSavedBatch(null)}>
-									Add another
-								</PrimaryButton>
-							</div>
 						</div>
-					}
-				>
-					<div className="w-full min-w-0 bg-[var(--surface)] p-4 sm:p-5">
+
+						{savedBatch.items.length > 0 ? (
+							<div className="flex flex-col gap-2">
+								{savedBatch.items.slice(0, 4).map((item, idx) => (
+									<div
+										key={`${item.expenseDate}-${item.amountMinor}-${idx}`}
+										className="ss-surface-secondary flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs"
+									>
+										<span className="flex min-w-0 items-center gap-2.5">
+											<FontAwesomeIcon
+												icon={getCategoryIcon(item.category)}
+												className="shrink-0 text-[var(--text-muted)]"
+											/>
+											<span className="truncate font-medium text-[var(--text)]">
+												{item.description || item.category}
+											</span>
+										</span>
+										<span className="tabular-nums shrink-0 font-semibold text-[var(--text)]">
+											{formatPaise(item.amountMinor)}
+										</span>
+									</div>
+								))}
+							</div>
+						) : null}
+
+						{statusIsError && (
+							<p role="alert" className="text-sm text-[var(--danger)]">
+								{status}
+							</p>
+						)}
+						<div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+							{undo ? (
+								<SecondaryButton size="sm" disabled={busy} onClick={() => void reverse()}>
+									Undo
+								</SecondaryButton>
+							) : null}
+							<PrimaryButton
+								size="sm"
+								disabled={busy}
+								onClick={() => {
+									setSavedBatch(null);
+									setStatus("");
+								}}
+							>
+								Add another
+							</PrimaryButton>
+						</div>
+					</div>
+				) : (
+					<div key="entry" className="w-full min-w-0 p-3 min-[360px]:p-4 sm:p-6">
 						<div className="flex flex-wrap items-center justify-between gap-2">
-							<h1 className="font-display text-xl">Add an expense</h1>
-							<div className="flex items-center gap-1.5">
+							<h1 className="font-primary text-base font-semibold tracking-tight min-[380px]:text-lg sm:text-2xl">
+								Add an expense
+							</h1>
+							{onManual ? (
+								<GlassButton
+									type="button"
+									material="clear"
+									tint={0.68}
+									size="sm"
+									tempo="quick"
+									icon={<FontAwesomeIcon icon={faPlus} className="text-[11px]" />}
+									iconPosition="start"
+									onClick={() => onManual(day || summary?.todayDate || "")}
+									className="font-primary !h-11 !px-3 !text-[13px]"
+								>
+									Manual
+								</GlassButton>
+							) : null}
+							<div className="order-last flex min-w-0 basis-full empty:hidden sm:basis-auto">
 								{typeof remainingMinor === "number" ? (
 									<GlassButton
 										asChild
@@ -560,35 +573,22 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 										tint={0.68}
 										size="sm"
 										tempo="quick"
-										className="font-primary !h-9 px-3 text-[11px]"
+										className="font-primary !h-auto min-h-10 !px-3 py-2 !text-[13px] !whitespace-normal"
 									>
 										<Link
 											href="/budget"
 											onClick={(event) => tabWorkspace?.onTabLinkClick("/budget", event)}
 										>
-											Left: {formatPaise(remainingMinor)}
+											{remainingMinor < 0
+												? `${formatPaise(-remainingMinor)} over budget`
+												: `${formatPaise(remainingMinor)} left`}
 										</Link>
-									</GlassButton>
-								) : null}
-								{onManual ? (
-									<GlassButton
-										type="button"
-										material="clear"
-										tint={0.68}
-										size="sm"
-										tempo="quick"
-										icon={<FontAwesomeIcon icon={faPlus} className="text-[11px]" />}
-										iconPosition="start"
-										onClick={() => onManual(day || summary?.todayDate || "")}
-										className="font-primary !h-9 px-3 text-[11px]"
-									>
-										Manual
 									</GlassButton>
 								) : null}
 							</div>
 						</div>
 						<form
-							className="my-3 flex w-full min-w-0 items-center gap-2"
+							className="mt-3 mb-3 grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2"
 							onSubmit={(e) => {
 								e.preventDefault();
 								void save(
@@ -598,13 +598,15 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							}}
 						>
 							<div
-								className={`ss-surface-secondary relative flex min-w-0 flex-1 items-center transition-[border-radius] duration-200 ${
-									expanded ? "rounded-2xl" : "rounded-full"
+								data-glass-host=""
+								className={`ss-surface-secondary relative flex min-w-0 flex-1 items-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] ${
+									expanded ? "col-span-full rounded-2xl sm:col-span-1" : "rounded-full"
 								}`}
 							>
+								<GlassLayer swell={false} tint={0.62} />
 								<textarea
 									cols={1}
-									rows={expanded ? 4 : 1}
+									rows={1}
 									onKeyDown={(e) => {
 										if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
 											e.preventDefault();
@@ -612,8 +614,8 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 										}
 									}}
 									aria-label="Expense note"
-									className="ss-focus min-w-0 w-full flex-1 resize-none bg-transparent px-4 py-3 text-base leading-snug text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] sm:px-5 sm:py-3.5 sm:text-lg"
-									placeholder="₹84 bus and ₹45 cab"
+									className={`min-w-0 w-full resize-none bg-transparent px-3 py-3 text-base leading-snug text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] sm:px-5 sm:py-3.5 sm:text-lg transition-[height] duration-150 ${expanded ? "h-32" : "h-12 sm:h-14"}`}
+									placeholder="₹150 lunch"
 									value={text}
 									disabled={busy}
 									maxLength={500}
@@ -628,9 +630,9 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								label={expanded ? "Collapse expense editor" : "Expand expense editor"}
 								aria-expanded={expanded}
 								onClick={() => setExpanded((v) => !v)}
-								className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
+								className="col-start-2 !h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
 							/>
-							<span ref={submitSourceRef} className="inline-flex shrink-0">
+							<span className="inline-flex shrink-0">
 								<IconButton
 									className="!h-11 !w-11 !text-base sm:!h-14 sm:!w-14 sm:!text-xl"
 									variant="accent"
@@ -642,34 +644,17 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							</span>
 						</form>
 
-						{!text && !busy && !listening ? (
-							<div className="mb-3 flex flex-wrap items-center gap-1.5">
-								{QUICK_EXAMPLES.map((sample) => (
-									<GlassButton
-										key={sample}
-										type="button"
-										material="clear"
-										tint={0.62}
-										size="sm"
-										tempo="quick"
-										onClick={() => setText(sample)}
-										className="!h-8 px-3 text-[11px] font-medium"
-									>
-										{sample}
-									</GlassButton>
-								))}
-							</div>
-						) : null}
-
-						<div ref={micSourceRef} className="w-full">
+						<div className="w-full">
 							<GlassButton
 								type="button"
 								material="tinted"
 								size="xl"
+								pull={false}
+								optics={{ shadow: 0, inner: 0.12, bevel: 0.4, rim: 0.4, caustic: 0 }}
 								tempo="quick"
 								disabled={busy && !listening}
 								onClick={() => void record()}
-								className={`!h-auto min-h-16 w-full rounded-3xl bg-[var(--accent)] px-4 py-3.5 text-base font-semibold text-[var(--accent-fg)] sm:min-h-20 sm:gap-4 sm:px-6 sm:py-4 sm:text-xl [&_svg]:!size-6 sm:[&_svg]:!size-7 ${
+								className={`ss-voice-control !h-auto min-h-16 w-full !gap-3 !whitespace-normal rounded-[20px] bg-[var(--accent)] !px-3 py-3.5 !text-base font-semibold text-[var(--accent-fg)] sm:min-h-[72px] sm:!text-lg [&_svg]:!size-6 ${
 									listening ? "ss-voice-listening" : ""
 								}`}
 							>
@@ -683,7 +668,10 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 										: "Speak an expense"}
 								</span>
 								{listening ? (
-									<span aria-hidden="true" className="inline-flex items-center gap-1">
+									<span
+										aria-hidden="true"
+										className="hidden items-center gap-1 min-[380px]:inline-flex"
+									>
 										<span className="ss-eq-bar" />
 										<span className="ss-eq-bar" />
 										<span className="ss-eq-bar" />
@@ -691,6 +679,25 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								) : null}
 							</GlassButton>
 						</div>
+
+						{!text && !busy && !listening ? (
+							<div className="ss-chip-strip mt-2 flex items-center gap-2">
+								{QUICK_EXAMPLES.map((sample) => (
+									<GlassButton
+										key={sample}
+										type="button"
+										material="clear"
+										tint={0.62}
+										size="sm"
+										tempo="quick"
+										onClick={() => setText(sample)}
+										className="!h-9 !px-3 !text-xs font-medium"
+									>
+										{sample}
+									</GlassButton>
+								))}
+							</div>
+						) : null}
 
 						{stage !== "idle" ? (
 							<div
@@ -740,9 +747,8 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							</div>
 						) : null}
 
-						<p className="mt-2 text-xs text-[var(--text-muted)]">
-							Tap to send up to 30 seconds of audio to Google for transcription. Pause when finished
-							to save.
+						<p className="mt-3 text-[13px] leading-5 text-[var(--text-muted)]">
+							Record up to 30 seconds. Audio goes to Google for transcription. Pause to save.
 						</p>
 						{status && stage === "idle" ? (
 							<div
@@ -754,14 +760,15 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							>
 								<span>{status}</span>
 								{undo ? (
-									<button
+									<SecondaryButton
+										size="sm"
 										type="button"
 										className="ss-focus font-primary font-semibold underline"
 										disabled={busy}
 										onClick={() => void reverse()}
 									>
 										Undo
-									</button>
+									</SecondaryButton>
 								) : null}
 								{needsClarification && onClarify && text.trim() ? (
 									<SecondaryButton
@@ -774,15 +781,20 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 							</div>
 						) : null}
 					</div>
-				</DistortionWave>
+				)}
 			</GlassCard>
 			<section className="w-full min-w-0">
 				<div className="flex flex-wrap items-center justify-between gap-2.5">
-					<h2 className="font-display text-xl">
+					<h2 className="font-primary tabular-nums text-lg font-semibold tracking-tight">
 						{day === summary?.todayDate ? "Today" : day} ·{" "}
 						{formatPaise(rows.reduce((n, r) => n + r.amount_minor, 0))}
 					</h2>
-					<div className="flex flex-wrap items-center gap-1.5">
+					{selected && summary?.todayDate && selected !== summary.todayDate ? (
+						<SecondaryButton size="sm" onClick={() => setSelected("")}>
+							Today
+						</SecondaryButton>
+					) : null}
+					<div className="flex min-w-0 w-full items-center justify-between gap-1.5 sm:w-auto">
 						{day ? (
 							<IconButton
 								icon={faChevronLeft}
@@ -791,18 +803,17 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 								onClick={() => setSelected(shiftIsoDay(day, -1))}
 							/>
 						) : null}
-						{selected && summary?.todayDate && selected !== summary.todayDate ? (
-							<SecondaryButton size="sm" onClick={() => setSelected("")}>
-								Today
-							</SecondaryButton>
-						) : null}
-						<div className="ss-surface flex min-h-10 items-center rounded-full px-3">
+						<div
+							data-glass-host=""
+							className="ss-surface flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-2"
+						>
+							<GlassLayer swell={false} tint={0.62} />
 							<input
 								type="date"
 								aria-label="Expense day"
 								value={day}
 								onChange={(e) => setSelected(e.target.value)}
-								className="ss-focus tabular-nums max-w-full bg-transparent py-1.5 text-xs font-medium text-[var(--text)] outline-none"
+								className="ss-focus tabular-nums min-h-11 min-w-0 max-w-full bg-transparent py-1.5 text-sm font-medium text-[var(--text)] outline-none"
 							/>
 						</div>
 						{day ? (
@@ -839,7 +850,9 @@ export function ExpenseHome({ onEdit, onClarify, onManual }: ExpenseHomeProps) {
 						</div>
 					))}
 					{!rows.length && (
-						<p className="text-sm text-[var(--text-muted)]">No expenses for this day.</p>
+						<p className="ss-divider-top py-5 text-sm text-[var(--text-muted)]">
+							No expenses for this day.
+						</p>
 					)}
 				</div>
 			</section>
