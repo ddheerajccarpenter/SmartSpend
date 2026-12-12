@@ -2770,7 +2770,9 @@ function createEngine(): GlassEngine | null {
 	 * shaders take them) changed, and those whose `near` changed, which must paint what lies behind again.
 	 */
 	const cohere = (lensOf: Map<GlassView, GlassLens | null>) => {
-		const pool: Melt[] = [];
+		// A bridge belongs to sibling controls. Screen coordinates alone also
+		// match unrelated buttons underneath dialogs, menus and sticky headers.
+		const groups = new Map<Element | null, Melt[]>();
 		const showing = new Set<GlassView>();
 		for (const v of views) {
 			if (v.button !== true || !v.visible) continue;
@@ -2778,51 +2780,59 @@ function createEngine(): GlassEngine | null {
 			let m = lensOf.get(v);
 			if (m === undefined) lensOf.set(v, (m = v.lens(false)));
 			const at = measure(v, m);
-			if (at) pool.push(at);
+			if (!at) continue;
+			const parent = at.host.parentElement;
+			const siblings = groups.get(parent);
+			if (siblings) siblings.push(at);
+			else groups.set(parent, [at]);
 		}
 		shownButtons = showing;
 		const changed = new Set<GlassView>();
 		const regrouped = new Set<GlassView>();
 		const melted = new Set<GlassView>();
-		for (const a of pool) {
-			const found: { b: Melt; gap: number; k: number; join: number }[] = [];
-			for (const b of pool) {
-				if (b === a || a.host.contains(b.host) || b.host.contains(a.host)) continue;
-				const soft = cohesionSoftness(Math.min(a.rest, b.rest));
-				if (soft <= 0) continue;
-				const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy);
-				// The bridge eases in as they near each other: none at `soft` apart, all of it at half that.
-				const k = soft * (1 - smooth(0.5, 1, gap / soft));
-				// Joined from the moment the bridge forms (half of `soft` apart), fully once it has some body
-				// (a quarter of `soft` apart); for the light, by as much as COHESION.light lets it run on.
-				if (k > 0.05)
-					found.push({
-						b,
-						gap,
-						k,
-						join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light),
-					});
+		for (const pool of groups.values())
+			for (const a of pool) {
+				const found: { b: Melt; gap: number; k: number; join: number }[] = [];
+				for (const b of pool) {
+					if (b === a) continue;
+					const soft = cohesionSoftness(Math.min(a.rest, b.rest));
+					if (soft <= 0) continue;
+					const gap = Math.max(
+						Math.abs(b.x - a.x) - a.hx - b.hx,
+						Math.abs(b.y - a.y) - a.hy - b.hy,
+					);
+					// The bridge eases in as they near each other: none at `soft` apart, all of it at half that.
+					const k = soft * (1 - smooth(0.5, 1, gap / soft));
+					// Joined from the moment the bridge forms (half of `soft` apart), fully once it has some body
+					// (a quarter of `soft` apart); for the light, by as much as COHESION.light lets it run on.
+					if (k > 0.05)
+						found.push({
+							b,
+							gap,
+							k,
+							join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light),
+						});
+				}
+				found.sort((p, q) => p.gap - q.gap);
+				const values: number[] = [];
+				const hosts: Element[] = [];
+				for (const { b, k, join } of found.slice(0, NEAR)) {
+					nearValues(a, b, k, join, values);
+					hosts.push(b.host);
+				}
+				const was = nears.get(a.v);
+				if ((was?.length ?? 0) !== values.length || values.some((x, i) => x !== was![i]))
+					changed.add(a.v);
+				if (values.length) {
+					nears.set(a.v, values);
+					melted.add(a.v);
+				} else nears.delete(a.v);
+				const before = a.v.near ?? [];
+				if (before.length !== hosts.length || hosts.some((h) => !before.includes(h))) {
+					a.v.near = hosts.length ? hosts : undefined;
+					regrouped.add(a.v);
+				}
 			}
-			found.sort((p, q) => p.gap - q.gap);
-			const values: number[] = [];
-			const hosts: Element[] = [];
-			for (const { b, k, join } of found.slice(0, NEAR)) {
-				nearValues(a, b, k, join, values);
-				hosts.push(b.host);
-			}
-			const was = nears.get(a.v);
-			if ((was?.length ?? 0) !== values.length || values.some((x, i) => x !== was![i]))
-				changed.add(a.v);
-			if (values.length) {
-				nears.set(a.v, values);
-				melted.add(a.v);
-			} else nears.delete(a.v);
-			const before = a.v.near ?? [];
-			if (before.length !== hosts.length || hosts.some((h) => !before.includes(h))) {
-				a.v.near = hosts.length ? hosts : undefined;
-				regrouped.add(a.v);
-			}
-		}
 		// A button that has left the screen (or the page) melts into nothing any more.
 		for (const v of [...nears.keys()]) {
 			if (melted.has(v)) continue;

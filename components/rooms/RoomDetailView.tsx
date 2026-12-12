@@ -421,10 +421,10 @@ function RoomDetailContent({ roomId, isDesktop }: { roomId: string; isDesktop: b
 		<>
 			<div className="flex flex-col gap-4 sm:gap-6">
 				<div className="border-b border-[var(--border)] pb-4">
-					<div className="mb-2 flex items-center gap-2">
+					<div className="mb-2 flex flex-wrap items-center gap-2">
 						<Link
 							href="/rooms"
-							className="ss-focus font-primary inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+							className="ss-focus font-primary inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
 						>
 							<FontAwesomeIcon icon={faArrowLeft} className="text-[11px]" />
 							<span>All Rooms</span>

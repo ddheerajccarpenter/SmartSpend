@@ -145,6 +145,9 @@ button {
 	transition: none !important;
 }
 
+html[data-theme-transition]::view-transition {
+	pointer-events: none;
+}
 html[data-theme-transition]::view-transition-old(root),
 html[data-theme-transition]::view-transition-new(root) {
 	animation: none;
@@ -178,11 +181,11 @@ html[data-theme-transition]::view-transition-new(root) {
 }
 
 html[data-theme-transition="reveal"]::view-transition-new(root) {
-	animation: ss-theme-reveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: ss-theme-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html[data-theme-transition="fade"]::view-transition-new(root) {
-	animation: ss-theme-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: ss-theme-fade 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Focus indicators */
@@ -246,7 +249,7 @@ html[data-theme-transition="fade"]::view-transition-new(root) {
 	box-shadow:
 		inset 0 1px var(--glass-edge),
 		inset 0 0 0 1px var(--border);
-	transition: scale 240ms cubic-bezier(.18,1.5,.36,1);
+	transition: scale 240ms cubic-bezier(0.18, 1.5, 0.36, 1);
 }
 html[data-theme="dark"] .ss-pill-face {
 	background-color: #414141;
@@ -254,7 +257,7 @@ html[data-theme="dark"] .ss-pill-face {
 .ss-dock:has(.ss-dock-link:active) .ss-pill-face,
 [data-dragging] > .ss-pill-face {
 	scale: 1.045 1.055;
- transition-duration: 90ms;
+	transition-duration: 90ms;
 }
 .ss-dock-link {
 	color: var(--text-muted);
@@ -765,7 +768,7 @@ html[data-motion="reduce"] .ss-glass-button:active {
 }
 
 .ss-voice-control {
- min-height: 4rem;
+	min-height: 4rem;
 	overflow: clip;
 }
 .ss-voice-control > canvas {
@@ -803,7 +806,7 @@ html[data-low-gpu="true"] :is(.ss-header, .ss-dock) {
 		0 2px 6px -4px var(--glass-shadow);
 }
 /* Dialog controls use a local tint, so text below the sheet cannot shine through. */
-:is([role="dialog"],[role="alertdialog"]) [data-glass-host] {
+:is([role="dialog"], [role="alertdialog"]) [data-glass-host] {
 	--glass-tint: var(--surface-2);
 }
 /* Canvas shadows extend beyond the control. Keep them out of scroll measurements. */
@@ -849,6 +852,7 @@ html[data-keyboard="open"] [role="dialog"] {
 	-webkit-tap-highlight-color: transparent;
 }
 @media (width < 48rem), (pointer: coarse) {
+	[data-glass-host]:has(> input:not([type="hidden"], [type="radio"], [type="checkbox"])),
 	.ss-glass-tabs [role="radio"],
 	[role="toolbar"] button,
 	[data-glass-popup] [role="option"] {

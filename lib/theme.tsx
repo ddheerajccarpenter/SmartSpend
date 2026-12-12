@@ -140,7 +140,11 @@ export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
 			const docWithVT = document as Document & {
 				startViewTransition?: (cb: () => void | Promise<void>) => ViewTransition;
 			};
+			// A whole-page snapshot can swallow the next tap while the phone is
+			// painting its new glass textures. Let the controls update in place.
 			const canAnimate =
+				!window.matchMedia("(max-width: 47.999rem), (pointer: coarse)").matches &&
+				root.dataset.lowGpu !== "true" &&
 				!document.hidden &&
 				nextResolved !== prevResolved &&
 				!isReducedMotionPreferred() &&
